@@ -122,15 +122,17 @@ public partial class Main
             float twilight = 1-Mathf.SmoothStep(.01f,.43f,alt);
             float limit=quality?1910:1180;
             env.FogMode=Godot.Environment.FogModeEnum.Depth;
-            env.FogDepthBegin=Flying ? Max(0,altitude*.35f) : 0;
+            // Distance fog builds late (curve above 1): nearby and middle distance stay crisp, far hills
+            // fade, and it still reaches full at the edge of the streamed world. Storms bring it close.
+            env.FogDepthBegin=Flying ? Max(60,altitude*.35f) : 60;
             env.FogDepthEnd=Mathf.Lerp(limit,495,storm);
-            env.FogDepthCurve=.68f-.105f*low+.14f*(1-low);
+            env.FogDepthCurve=Mathf.Lerp(1.8f+.2f*(1-low),1f,storm);
             env.FogDensity=1;
             env.FogHeight=8;
-            env.FogHeightDensity=.003f+.006f*twilight+.005f*storm;
+            env.FogHeightDensity=.0008f+.004f*twilight+.005f*storm;   // a trace by day; mist is a dawn event
             env.FogLightColor=C("354462").Lerp(C("a7cbe3").Lerp(C("ffaf77"),twilight).Lerp(C("8fa4b2"),storm),day);
-            env.FogLightEnergy=.15f+.66f*day;
-            env.FogSunScatter=.19f;
+            env.FogLightEnergy=.12f+.48f*day;   // dimmer, so far land fades toward the sky instead of milk-white
+            env.FogSunScatter=.07f;
             env.FogSkyAffect=.15f;
             // Valley mist: height fog sits on the local valley floor, thickest after dawn
             // and burnt off by mid-morning. Distance takes on the colour of the sky.
@@ -139,7 +141,7 @@ public partial class Main
             valleyFloor=Mathf.Abs(floorTarget-valleyFloor)>40 ? floorTarget : Mathf.Lerp(valleyFloor,floorTarget,.08f);
             env.FogHeight=valleyFloor+4+14*mist;
             env.FogHeightDensity+=.016f*mist;
-            env.FogAerialPerspective=.35f*day;
+            env.FogAerialPerspective=.2f*day;
             env.VolumetricFogEnabled=quality;
             env.VolumetricFogDensity=.006f*mist+.003f*twilight*day+.006f*storm;
         }
