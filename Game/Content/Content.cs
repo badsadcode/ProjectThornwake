@@ -26,7 +26,8 @@ public readonly record struct Opening(float HalfWidth, float Top, float Bottom);
 public sealed record RecipeBox(V Centre, V Size, string Color, float Tilt, float Roll, int Repeat, V Step, float[] Tints,
     float Yaw = 0, V[] Polygon = null, V Extrude = default);
 
-public sealed record Item(string Id, string Name, string Plural);
+// Label: the short name in the pack display. Always: shown in the pack even at zero.
+public sealed record Item(string Id, string Name, string Plural, string Label, bool Always);
 
 // A material a piece can be built in (X cycles them in the workshop): its name, and palette colours
 // it overrides in the piece's recipe (slate turns the "tile" colour slate-grey).
@@ -93,6 +94,9 @@ public sealed class Part
     public static IReadOnlyList<string> Categories { get; private set; }
     public static IReadOnlyDictionary<string, Color> Palette { get; private set; }
     public static IReadOnlyDictionary<string, Item> Items { get; private set; }
+    public static IReadOnlyList<Item> ItemOrder { get; private set; }
+    // What gathering each kind of thing yields: source -> item -> count.
+    public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Gather { get; private set; }
     public static IReadOnlyDictionary<string, BuildMaterial> MaterialsById { get; private set; }
     static Dictionary<string, (string Piece, string Material)> aliases;
     // A piece id, or a retired id now meaning a piece in a material ("thatch" is a roof in thatch).
@@ -114,9 +118,14 @@ public sealed class Part
     static void Load()
     {
         using var items = JsonDocument.Parse(Read("items.json"));
-        Items = items.RootElement.GetProperty("items").EnumerateArray()
-            .Select(e => new Item(e.GetProperty("id").GetString(), e.GetProperty("name").GetString(), e.GetProperty("plural").GetString()))
-            .ToDictionary(i => i.Id);
+        ItemOrder = items.RootElement.GetProperty("items").EnumerateArray()
+            .Select(e => new Item(e.GetProperty("id").GetString(), e.GetProperty("name").GetString(), e.GetProperty("plural").GetString(),
+                e.TryGetProperty("label", out var l) ? l.GetString() : e.GetProperty("name").GetString(),
+                e.TryGetProperty("always", out var a) && a.GetBoolean()))
+            .ToArray();
+        Items = ItemOrder.ToDictionary(i => i.Id);
+        Gather = items.RootElement.GetProperty("gather").EnumerateObject().ToDictionary(g => g.Name,
+            g => (IReadOnlyDictionary<string, int>)g.Value.EnumerateObject().ToDictionary(i => i.Name, i => i.Value.GetInt32()));
 
         using var doc = JsonDocument.Parse(Read("pieces.json"));
         var root = doc.RootElement;

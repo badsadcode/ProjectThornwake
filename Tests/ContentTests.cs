@@ -13,7 +13,14 @@ public partial class Main
         Check(parts.Select(p=>p.Id).Distinct().Count()==parts.Count,"piece ids are unique");
         Check(Part.Categories.All(c=>parts.Any(p=>p.Category==c)) && parts.All(p=>Part.Categories.Contains(p.Category)),"every category has pieces and every piece a category");
         Check(parts.All(p=>p.Cost.Keys.All(Part.Items.ContainsKey)),"costs name known items");
-        Check(parts.All(p=>p.Cost.Keys.Concat(p.MaterialCosts.Values.SelectMany(c=>c.Keys)).All(k=>k is "wood" or "stone")),"costs use items the pack can hold (wood, stone)");
+        Check(parts.All(p=>p.MaterialCosts.Values.SelectMany(c=>c.Keys).All(Part.Items.ContainsKey)),"material costs name known items");
+        Check(Part.Gather.Values.SelectMany(g=>g.Keys).All(Part.Items.ContainsKey),"gathering yields known items");
+        // The pack: saves from before it stored wood, stone, meals and raw meat as fields.
+        var oldPack=JsonSerializer.Deserialize<Journey>("{\"Wood\":7,\"Stone\":3,\"Food\":1,\"Raw\":2}");
+        Check(oldPack.Count("wood")==7 && oldPack.Count("stone")==3 && oldPack.Count("meal")==1 && oldPack.Count("raw_meat")==2,"old saves' wood, stone, meals and raw meat move into the pack");
+        string written=JsonSerializer.Serialize(oldPack);
+        Check(!written.Contains("\"Wood\"") && JsonSerializer.Deserialize<Journey>(written).Items.Count==4,"the pack is saved as items only");
+        Check(new Journey().Count("meal")==2,"a new traveller sets out with two meals");
         Check(parts.All(p=>p.Materials.All(Part.MaterialsById.ContainsKey) && p.MaterialCosts.Keys.Concat(p.MaterialShapes.Keys).All(p.Materials.Contains)),"materials are defined and belong to their pieces");
         Check(parts.All(p=>p.Materials.All(m=>Build(p,m).points.Count>0)),"every piece builds in every material");
         // Folded roofs: the recipes reproduce the original hand-made roof, slate and thatch exactly.

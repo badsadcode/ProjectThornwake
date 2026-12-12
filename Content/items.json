@@ -1,9 +1,21 @@
 {
-  "_comment": "Items a traveller can carry. id is what costs and recipes refer to. Add an item here, then use its id anywhere.",
+  "_comment": [
+    "Items a traveller can carry. id is what costs, recipes and gathering refer to; add an item here, then use its id anywhere.",
+    "name and plural are the words used in messages; label is the short name in the pack display; always shows it even at zero.",
+    "gather: what each kind of thing in the world yields when gathered (tree, fallen_log, rock, berry_bush)."
+  ],
   "items": [
-    { "id": "wood",        "name": "Wood",        "plural": "wood" },
-    { "id": "stone",       "name": "Stone",       "plural": "stone" },
-    { "id": "branch",      "name": "Branch",      "plural": "branches" },
-    { "id": "plant_fibre", "name": "Plant fibre", "plural": "plant fibre" }
-  ]
+    {"id": "wood", "name": "Wood", "plural": "wood", "always": true},
+    {"id": "stone", "name": "Stone", "plural": "stone", "always": true},
+    {"id": "branch", "name": "Branch", "plural": "branches", "label": "Branches"},
+    {"id": "plant_fibre", "name": "Plant fibre", "plural": "plant fibre", "label": "Fibre"},
+    {"id": "meal", "name": "Meal", "plural": "meals", "label": "Meals", "always": true},
+    {"id": "raw_meat", "name": "Raw meat", "plural": "raw meat", "label": "Raw", "always": true}
+  ],
+  "gather": {
+    "tree": {"wood": 5, "branch": 2},
+    "fallen_log": {"wood": 2, "branch": 1},
+    "rock": {"stone": 2},
+    "berry_bush": {"meal": 3, "plant_fibre": 2}
+  }
 }

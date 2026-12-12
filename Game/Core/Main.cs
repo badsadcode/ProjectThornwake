@@ -23,10 +23,22 @@ public class Journey
 	public int Day { get; set; } = 1;
 	public float Yaw { get; set; } = .39f;
 	public float Vitality { get; set; } = 90;
-	public int Wood { get; set; } = 0;
-	public int Stone { get; set; } = 0;
-	public int Food { get; set; } = 2;
-	public int Raw { get; set; } = 0;
+	// The pack: item id (Content/items.json) -> count. A new traveller sets out with two meals.
+	public Dictionary<string, int> Items { get; set; } = new() { ["meal"] = 2 };
+	public int Count(string item) => Items.TryGetValue(item, out int n) ? n : 0;
+	public void Add(string item, int n) => SetCount(item, Count(item) + n);
+	public void SetCount(string item, int n) { if (n > 0) Items[item] = n; else Items.Remove(item); }
+	// Shortcuts for the items the survival code uses by name.
+	[System.Text.Json.Serialization.JsonIgnore] public int Wood { get => Count("wood"); set => SetCount("wood", value); }
+	[System.Text.Json.Serialization.JsonIgnore] public int Stone { get => Count("stone"); set => SetCount("stone", value); }
+	[System.Text.Json.Serialization.JsonIgnore] public int Food { get => Count("meal"); set => SetCount("meal", value); }
+	[System.Text.Json.Serialization.JsonIgnore] public int Raw { get => Count("raw_meat"); set => SetCount("raw_meat", value); }
+	// Saves from before the pack stored these four as fields: read them into Items, never write them.
+	const System.Text.Json.Serialization.JsonIgnoreCondition Unwritten = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+	[System.Text.Json.Serialization.JsonPropertyName("Wood"), System.Text.Json.Serialization.JsonIgnore(Condition = Unwritten)] public int? OldWood { get => null; set { if (value is int n) Wood = n; } }
+	[System.Text.Json.Serialization.JsonPropertyName("Stone"), System.Text.Json.Serialization.JsonIgnore(Condition = Unwritten)] public int? OldStone { get => null; set { if (value is int n) Stone = n; } }
+	[System.Text.Json.Serialization.JsonPropertyName("Food"), System.Text.Json.Serialization.JsonIgnore(Condition = Unwritten)] public int? OldFood { get => null; set { if (value is int n) Food = n; } }
+	[System.Text.Json.Serialization.JsonPropertyName("Raw"), System.Text.Json.Serialization.JsonIgnore(Condition = Unwritten)] public int? OldRaw { get => null; set { if (value is int n) Raw = n; } }
 	public HashSet<string> Taken { get; set; } = new();
 	public List<Build> Camp { get; set; } = new();
 }
@@ -249,9 +261,11 @@ public partial class Main : Node3D
 		if (Hunt()) return;
 		if (focus.Id == null) { if (close?.Tier > 0) Rest(); return; }
 		data.Taken.Add(focus.Id);
-		if (focus.Kind == 3) { data.Stone += 2; Tell("+2 stone"); }
-		else if (focus.Kind == 4) { data.Food += 3; Tell("+3 wild berries"); }
-		else { int n = focus.Kind == 8 ? 2 : 5; data.Wood += n; Tell($"+{n} wood"); }
+		// What each thing in the world yields comes from "gather" in Content/items.json.
+		string source = focus.Kind switch { 3 => "rock", 4 => "berry_bush", 8 => "fallen_log", _ => "tree" };
+		var yield = Part.Gather.TryGetValue(source, out var y) ? y : new Dictionary<string, int>();
+		foreach (var (item, n) in yield) data.Add(item, n);
+		Tell(string.Join("   ", yield.Select(g => $"+{g.Value} {ItemWord(g.Key, g.Value)}")));
 		Do(focus.Kind < 3 ? "Craft" : "SearchLow");
 		var tile = loaded[((int)Floor(focus.X / 64), (int)Floor(focus.Z / 64))]; Mount(tile.key, tile.tile);
 		focus = default;

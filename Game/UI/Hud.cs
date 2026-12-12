@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 using static Shape;
 using P = Godot.Vector2;
 public partial class Main
@@ -115,8 +116,12 @@ public partial class Main
                 Text($"Day {d.Day}   /   {(int)d.Hour:00}:{(int)(d.Hour % 1 * 60):00}   /   {(g.storm > .3 ? "Rain" : "Fair")}", 52, 64, 21, paper, true);
                 DrawRect(new(53, 83, 225, 6), new Color(paper, .28f));
                 DrawRect(new(53, 83, d.Vitality * 2.25f, 6), d.Vitality < 28 ? C("fb7354") : gold);
-                Panel(1030, 31, 536, 56, .69f);
-                Text($"Wood   {d.Wood}       Stone   {d.Stone}       Meals   {d.Food}       Raw   {d.Raw}", 1298, 67, 21, paper, false, true);
+                // The pack: items marked "always" in Content/items.json, then anything else carried.
+                // The panel grows leftward from the right edge to fit however many items there are.
+                string pack = string.Join("       ", Part.ItemOrder.Where(i => i.Always || d.Count(i.Id) > 0).Select(i => $"{i.Label}   {d.Count(i.Id)}"));
+                float packWidth = sans.GetStringSize(pack, HorizontalAlignment.Left, -1, 21).X + 64;
+                Panel(1566 - packWidth, 31, packWidth, 56, .69f);
+                Text(pack, 1566 - packWidth / 2, 67, 21, paper, false, true);
                 if (!g.watch)
                 {
                     Panel(34, 815, 1532, 53, .64f);

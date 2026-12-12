@@ -89,7 +89,9 @@ public partial class Main
             Text(g.choosing?(tabs.Length>9?"1–9, 0   Switch category":$"1–{tabs.Length}   Switch category"):g.selected.Materials.Count>1?"V   Next piece      X   Material":"V   Next piece",1127,706,19,paper);
             Text(g.choosing?"Click a picture to build":"Q / E   Joint on new piece",1127,738,19,paper);
             Text(g.choosing?"Esc   Back":"Ctrl + Q / E   Target joint",1127,770,19,paper);
-            Text(g.creative?"Creative   ·   no material cost":$"You carry   {g.data.Wood} wood   ·   {g.data.Stone} stone",1127,801,17,gold);
+            // What the pack holds of the items this category's pieces cost.
+            var needed=list.SelectMany(p=>p.Materials.Count>0?p.Materials.Select(m=>p.CostFor(m)):[p.Cost]).SelectMany(c=>c.Keys).Distinct();
+            Text(g.creative?"Creative   ·   no material cost":"You carry   "+string.Join("   ·   ",needed.Select(i=>$"{g.data.Count(i)} {ItemWord(i,g.data.Count(i))}")),1127,801,17,gold);
             Text(g.choosing?$"Select a category above to browse all {Part.All.Count} pieces":"Left click   Place      Middle click   Dismantle      Right click   Close      Ctrl + wheel   Zoom      F7   Creative",800,848,20,paper,false,true);
         }
     }

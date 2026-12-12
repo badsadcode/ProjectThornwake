@@ -148,7 +148,7 @@ A first complete test home is a timber cottage on a riverbank with a working fir
 
 **Materials (13 December 2026).** A piece can come in several materials, defined in `Content/pieces.json`: a material overrides palette colours, and a piece can give a material its own cost or shape. X cycles materials in the workshop and placed pieces remember theirs. Every roof shape comes in tile, thatch and slate. The separate thatch and slate roofs are now materials of the roof, and their old ids still load as aliases.
 
-**Still to add from the original Thornwake.** A working door, camp pieces in the workshop, stations (workbench, carpenter, kiln, forge, cooking, oven) with recipes, and decor (chair, table, planter, painting, lantern, rug). Thatch should eventually cost branches and plant fibre, as in the original, once the pack can carry them.
+**Still to add from the original Thornwake.** A working door, camp pieces in the workshop, stations (workbench, carpenter, kiln, forge, cooking, oven) with recipes, and decor (chair, table, planter, painting, lantern, rug). **The pack (13 December 2026).** The traveller's pack holds any item in `Content/items.json` (wood, stone, branches, plant fibre, meals, raw meat), and gathering yields come from the same file: a tree gives wood and branches, a fallen log wood and a branch, a berry bush meals and plant fibre. Costs can name any item, so thatch costs branches and plant fibre as in the original. Older saves' wood, stone, meals and raw meat move into the pack on load.
 
 **Open.** How should moving terrain affect foundations, water and neighbours? Which options belong in creative mode and which should be available everywhere?
 

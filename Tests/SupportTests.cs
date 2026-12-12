@@ -76,6 +76,14 @@ public partial class Main
         Check(data.Wood==wood+1 && data.Stone==stone+2,"a paid piece refunds in full");
         Refund(fourth);
         Check(data.Wood==wood+1 && data.Stone==stone+2,"a free piece refunds nothing");
+        // Thatch costs branches and plant fibre, as in the original Thornwake.
+        selected=Part.Get("roof"); material="thatch"; data.Items.Remove("branch"); data.Items.Remove("plant_fibre");
+        Check(Shortfall(selected,material)=="Needs 2 more branches and 5 more plant fibre","thatch names the branches and fibre it needs");
+        data.Add("branch",2); data.Add("plant_fibre",5);
+        Check(Affordable(selected,material),"with branches and fibre the thatch can be built");
+        Spend(selected,material);
+        Check(data.Count("branch")==0 && data.Count("plant_fibre")==0,"building thatch spends them");
+        material=null;
         data.Pieces.Add(new Timber(Part.Get("floor"),bx+out4.X,deck,bz+out4.Z,yaw,Paid:true));
 
         // A floating piece from an older save stays, and does not count as support.
