@@ -13,6 +13,9 @@ public enum PieceType { Deck, Panel, Post, Beam }
 public enum Surface { None, Floor, Stairs, Roof }   // decks: what kind of surface the top is
 // Decks: a full rectangle, or the half of it on the -X side of the diagonal from (+x, +z) to (-x, -z).
 public enum Footprint { Rectangle, Triangle }
+// Decks: how the top rises. slope climbs toward -Z; ridge peaks along the middle (an A-frame);
+// outer is a hip corner (eaves on +Z and +X); inner is a valley corner; peak is a pyramid.
+public enum Profile { Slope, Ridge, Outer, Inner, Peak }
 
 // A gap in a panel (doorway, window, portico), used by collision and aiming.
 public readonly record struct Opening(float HalfWidth, float Top, float Bottom);
@@ -43,6 +46,7 @@ public sealed class Part
     public float Lift { get; init; }        // height above bare ground when placed freely
     public float Legs { get; init; }        // foundations: how far legs reach below the top
     public Footprint Footprint { get; init; }
+    public Profile Profile { get; init; }
     // Per joint: the outward direction (yaw, local) of the deck edge it sits on, NaN for corners.
     public float[] EdgeYaw { get; set; }
     public float HalfWidth => Width / 2;
@@ -123,6 +127,7 @@ public sealed class Part
                 Height = F("height", 2),
                 Legs = F("legs", 0),
                 Footprint = e.TryGetProperty("footprint", out var fp) ? Enum.Parse<Footprint>(fp.GetString(), true) : Footprint.Rectangle,
+                Profile = e.TryGetProperty("profile", out var pr) ? Enum.Parse<Profile>(pr.GetString(), true) : Profile.Slope,
                 // Floors and beams sit just above the ground by default, everything else just into it.
                 Lift = F("lift", type == PieceType.Beam || surface == Surface.Floor ? .19f : -.04f),
                 GableOutline = e.TryGetProperty("outline", out var ol) && ol.GetString() == "gable",

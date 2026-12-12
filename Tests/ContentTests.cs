@@ -29,7 +29,7 @@ public partial class Main
         var narrow=Part.Get("narrow_wall");
         Check(Inside(narrow,new Godot.Vector3(.45f,1,0),0) && !Inside(narrow,new Godot.Vector3(.7f,1,0),0) && narrow.Joints[2].IsEqualApprox(new Godot.Vector3(.5f,0,0)),"narrow wall is 1 m wide");
         var steep=Part.Get("steep_stairs");
-        Check(Mathf.IsEqualApprox(Rise(steep,-.5f),2) && Mathf.IsEqualApprox(Rise(steep,.5f),0) && Mathf.IsEqualApprox(Rise(Part.Get("stairs"),-1),2),"stairs climb their rise across their depth");
+        Check(Mathf.IsEqualApprox(Top(steep,0,-.5f),2) && Mathf.IsEqualApprox(Top(steep,0,.5f),0) && Mathf.IsEqualApprox(Top(Part.Get("stairs"),0,-1),2),"stairs climb their rise across their depth");
         var low=Part.Get("low_gable");
         Check(Inside(low,new Godot.Vector3(0,.4f,0),0) && !Inside(low,new Godot.Vector3(.9f,.4f,0),0),"low gable follows its outline");
         Check(Part.Get("log_foundation").Feet.Length==4 && Part.Get("floor").Feet.Length==0,"foundations have feet, floors do not");
@@ -48,6 +48,23 @@ public partial class Main
         Check(across.DistanceTo(new Godot.Vector3(.7071f,0,-.7071f))<.01f,"a triangle extends outward across a triangle's long edge");
         Snap("triangle_floor","diagonal_wall",new Godot.Vector3(.05f,0,-.05f),out float a2);
         Check(Mathf.IsEqualApprox(Mathf.PosMod(a2,Mathf.Pi),Mathf.Pi*.75f),"a diagonal wall runs along a triangle's long edge");
+        // Roof profiles: heights at any point, and roofs that continue sideways keep their orientation.
+        bool Near(float a,float b) => Mathf.Abs(a-b)<.001f;
+        Check(Near(Top(Part.Get("ridge"),0,0),.5f) && Near(Top(Part.Get("ridge"),0,1),0) && Near(Top(Part.Get("ridge"),0,-1),0),"a ridge peaks along its middle");
+        var hip=Part.Get("steep_outer_corner");
+        Check(Near(Top(hip,-1,-1),2) && Near(Top(hip,1,1),0) && Near(Top(hip,1,-1),0) && Near(Top(hip,-1,1),0),"an outer corner rises to its inner corner");
+        var valley=Part.Get("inner_corner");
+        Check(Near(Top(valley,1,1),0) && Near(Top(valley,-1,1),1) && Near(Top(valley,1,-1),1),"an inner corner falls to its valley");
+        Check(Near(Top(Part.Get("roof_peak"),0,0),.5f) && Near(Top(Part.Get("roof_peak"),1,0),0),"a roof peak is a pyramid");
+        var sideways=Snap("ridge","ridge",new Godot.Vector3(.98f,0,0),out float ridgeAngle);
+        Check(sideways.IsEqualApprox(new Godot.Vector3(2,0,0)) && Near(Mathf.PosMod(ridgeAngle,Mathf.Tau),0),"a ridge continues sideways along its line");
+        var slope=Snap("roof","roof",new Godot.Vector3(.98f,.5f,0),out float slopeAngle);
+        Check(slope.IsEqualApprox(new Godot.Vector3(2,0,0)) && Near(Mathf.PosMod(slopeAngle,Mathf.Tau),0),"a roof continues its slope sideways");
+        var downhill=Snap("roof","roof",new Godot.Vector3(0,0,.98f),out float downAngle);
+        Check(downhill.IsEqualApprox(new Godot.Vector3(0,-1,2)) && Near(Mathf.PosMod(downAngle,Mathf.Tau),0),"a roof continues downhill from its eave");
+        Snap("floor","floor",new Godot.Vector3(.98f,0,0),out float floorAngle);
+        Check(Near(Mathf.PosMod(floorAngle,Mathf.Tau),0),"a floor beside a floor keeps its planks' direction");
+
         var tri=Part.Get("triangle_floor");
         Check(tri.Covers(-.5f,.5f,0) && !tri.Covers(.5f,-.5f,0) && tri.Feet.Length==0 && Part.Get("triangle_foundation").Feet.Length==3,"triangles cover their half of the square");
 

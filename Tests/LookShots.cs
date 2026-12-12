@@ -123,6 +123,23 @@ public partial class Main
             StreamTimber();
             Look(31.5f,-9,4.5f,.36f,Mathf.Pi+.2f); // from the triangle side, looking back at the house
         }));
+        // Roofs: a hip roof from four outer corners turned around a centre, and a ridge line
+        // extended sideways with the real snapping code (it must keep the ridge's orientation).
+        lookShots.Enqueue(("pieces-roofs",()=>
+        {
+            data.Pieces.Clear();
+            double hx=ox0+45, hz=oz0;
+            float y=land.Height(hx,hz)+2.2f;
+            foreach(var (dx,dz,turn) in new[]{(1,1,0f),(-1,1,-Mathf.Pi/2),(-1,-1,Mathf.Pi),(1,-1,Mathf.Pi/2)})
+                data.Pieces.Add(new Timber(Part.Get("outer_corner"),hx+dx,y,hz+dz,turn));
+            var ridge=new Timber(Part.Get("steep_ridge"),hx+6,y,hz,0);
+            data.Pieces.Add(ridge);
+            selected=Part.Get("steep_ridge"); socket=-1; anchorOffset=0; twist=0;
+            V t=Connect(ridge,Origin(ridge)+new V(.98f,0,0));
+            data.Pieces.Add(new Timber(selected,ox+(double)t.X,t.Y,oz+(double)t.Z,angle));
+            StreamTimber();
+            Look(48,8,3.8f,.2f,-.1f);
+        }));
         lookShots.Enqueue(("pieces-assembly-back",()=>Look(30.5f,9,4.5f,.36f,-.15f)));
         lookShots.Enqueue(("pieces-catalogue",()=>
         {

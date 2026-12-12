@@ -175,7 +175,10 @@ public partial class Main
         if(k.Footprint==Footprint.Triangle)
             return ([back,V.Up*rise/2,left+V.Up*rise/2, back+left,back+right,high+left],
                     [0,Mathf.Atan2(k.HalfDepth,-k.HalfWidth),-pi/2, float.NaN,float.NaN,float.NaN]);
-        return ([back,high,left+V.Up*rise/2,right+V.Up*rise/2, back+left,back+right,high+left,high+right],
+        V[] flat=[V.Back*k.HalfDepth,V.Forward*k.HalfDepth,V.Left*k.HalfWidth,V.Right*k.HalfWidth,
+            V.Back*k.HalfDepth+V.Left*k.HalfWidth,V.Back*k.HalfDepth+V.Right*k.HalfWidth,
+            V.Forward*k.HalfDepth+V.Left*k.HalfWidth,V.Forward*k.HalfDepth+V.Right*k.HalfWidth];
+        return (flat.Select(p=>p+V.Up*Top(k,p.X,p.Z)).ToArray(),
                 [0,pi,-pi/2,pi/2, float.NaN,float.NaN,float.NaN,float.NaN]);
     }
     // Test oriented local volumes. Sloped panels use their actual incline.
@@ -192,11 +195,24 @@ public partial class Main
         }
         if(Abs(q.Z)>(kind.Type==PieceType.Beam?.1f:kind.HalfDepth)+margin) return false;
         if(kind.Deck && !kind.Covers(q.X,q.Z,margin)) return false;
-        float height = Rise(kind,q.Z);
+        float height = Top(kind,q.X,q.Z);
         return q.Y>=height-.2f-margin && q.Y<=height+margin+(kind.Stairs?.18f:0);
     }
-    // Height of a deck's top at local z: it climbs Rise metres across its depth toward -Z.
-    static float Rise(Part k,float z) => k.Rise==0?0:Clamp(k.HalfDepth-z,0,k.Depth)*k.Rise/k.Depth;
+    // Height of a deck's top at local (x, z). The pitch is Rise metres across the full depth, so a
+    // slope climbs Rise toward -Z, a ridge or peak rises Rise/2 to its middle, a hip or valley corner Rise.
+    static float Top(Part k,float x,float z)
+    {
+        if(k.Rise==0) return 0;
+        float pitch=k.Rise/k.Depth, fromBack=Clamp(k.HalfDepth-z,0,k.Depth), fromSide=Clamp(k.HalfWidth-x,0,k.Width);
+        return k.Profile switch
+        {
+            Profile.Ridge => pitch*Clamp(k.HalfDepth-Abs(z),0,k.HalfDepth),
+            Profile.Outer => pitch*Min(fromBack,fromSide),
+            Profile.Inner => Min(pitch*Max(fromBack,fromSide),k.Rise),
+            Profile.Peak  => pitch*Clamp(Min(k.HalfDepth-Abs(z),k.HalfWidth-Abs(x)),0,k.HalfDepth),
+            _             => pitch*fromBack
+        };
+    }
     float WaterAtFeet() => land.Level(data.X,data.Z) - WalkingSurface(data.X,data.Z,land.Height(data.X,data.Z));
     float WalkingSurface(double x,double z,float ground)
     {
@@ -207,7 +223,7 @@ public partial class Main
             if((!Flat(p.Kind) && !p.Kind.Stairs) || Abs(x-p.X)>3 || Abs(z-p.Z)>3) continue;
             V q=Turn(new((float)(x-p.X),0,(float)(z-p.Z)),-p.Angle);
             if(!p.Kind.Covers(q.X,q.Z,.035f)) continue;
-            float top=p.Y+Rise(p.Kind,q.Z);
+            float top=p.Y+Top(p.Kind,q.X,q.Z);
             if(top<=limit) ground=Max(ground,top);
         }
         return ground;
@@ -224,8 +240,8 @@ public partial class Main
             {
                 if(Inside(p.Kind,q+V.Up*.3f,.18f)||Inside(p.Kind,q+V.Up*1.41f,.18f)) return true;
             }
-            else if((Flat(p.Kind)||p.Kind.Stairs) && Rise(p.Kind,q.Z)-q.Y>.4f &&
-                    Rise(p.Kind,q.Z)-q.Y<1.85f && p.Kind.Covers(q.X,q.Z,0)) return true;
+            else if((Flat(p.Kind)||p.Kind.Stairs) && Top(p.Kind,q.X,q.Z)-q.Y>.4f &&
+                    Top(p.Kind,q.X,q.Z)-q.Y<1.85f && p.Kind.Covers(q.X,q.Z,0)) return true;
         }
         return false;
     }

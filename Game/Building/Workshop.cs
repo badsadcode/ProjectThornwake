@@ -165,11 +165,15 @@ public partial class Main
             float edge=host.Kind.EdgeYaw[index];
             if(Deck(selected))
             {
-                basis+=edge+Mathf.Pi;                // a new deck reaches out across the edge, by its back edge
+                // Prefer to keep the host's orientation, joining by the new deck's edge that faces this
+                // one: floors keep their planks, roofs continue their slope sideways or downhill.
+                int facing=Array.FindIndex(selected.EdgeYaw,y=>!float.IsNaN(y) && Abs(Mathf.AngleDifference(y,edge+Mathf.Pi))<.01f);
                 if(selected.Stairs && Flat(host.Kind))
                 {
-                    basis-=Mathf.Pi; source=1;       // stairs hang down from the edge by their top
+                    basis+=edge; source=1;           // stairs hang down from a floor's edge by their top
                 }
+                else if(facing>=0) source=facing;
+                else basis+=edge+Mathf.Pi;           // no facing edge (a triangle's long edge): reach across
             }
             else basis+=Mathf.PosMod(edge,Mathf.Pi); // walls and beams run along the edge
         }

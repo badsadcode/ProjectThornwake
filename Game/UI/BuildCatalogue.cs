@@ -65,7 +65,7 @@ public partial class Main
                 bool active=g.category==i;
                 DrawRect(rect,active?gold:new Color(paper,g.choosing && rect.HasPoint(mouse)?.22f:.06f));
                 int tabSize=TabWidth<150?16:20;
-                Text((g.choosing?$"{i+1}  ":"")+tabs[i],rect.GetCenter().X,663,tabSize,active?dark:paper,false,true);
+                Text((g.choosing?$"{(i+1)%10}  ":"")+tabs[i],rect.GetCenter().X,663,tabSize,active?dark:paper,false,true);
             }
             var list=groups[g.category];
             for(int i=0;i<list.Length;i++)
@@ -84,7 +84,7 @@ public partial class Main
                 Text(price,rect.End.X-6-sans.GetStringSize(price,HorizontalAlignment.Left,-1,priceSize).X,700,priceSize,g.Affordable(k)?paper:new Color("ff997c"));
             }
             Text(g.choosing?"Choose a piece":"Tab   Choose a piece",1127,664,23,gold,true);
-            Text(g.choosing?$"1–{tabs.Length}   Switch category":"V   Next piece",1127,706,19,paper);
+            Text(g.choosing?(tabs.Length>9?"1–9, 0   Switch category":$"1–{tabs.Length}   Switch category"):"V   Next piece",1127,706,19,paper);
             Text(g.choosing?"Click a picture to build":"Q / E   Joint on new piece",1127,738,19,paper);
             Text(g.choosing?"Esc   Back":"Ctrl + Q / E   Target joint",1127,770,19,paper);
             Text(g.creative?"Creative   ·   no material cost":$"You carry   {g.data.Wood} wood   ·   {g.data.Stone} stone",1127,801,17,gold);
