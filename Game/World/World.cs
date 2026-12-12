@@ -17,7 +17,7 @@ public partial class Main
     int ox, oz, cx = int.MinValue, cz;
     Mesh[] assets = new Mesh[25];
     StandardMaterial3D solid = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled, Roughness = 1 };
-    ShaderMaterial water = new(), sky = new(), spray;
+    ShaderMaterial water = new(), sky = new(), spray, terrain;
     MeshInstance3D lake;
     Camera3D cam = new() { Near = .08f, Far = 2450, Fov = 66 };
     DirectionalLight3D sun = new() { ShadowEnabled = true, DirectionalShadowMaxDistance = 108, ShadowBlur = 1.6f, ShadowBias = .05f };
@@ -38,6 +38,7 @@ public partial class Main
         // Foam masks; a StreamedTexture2D, so its mipmaps load by on-screen size.
         water.SetShaderParameter("foam", GD.Load<Texture2D>("res://Assets/Textures/Water/foam.png"));
         spray = ShaderOf("Spray"); spray.RenderPriority = 1;
+        terrain = ShaderOf("Terrain"); // ground of the streamed tiles
         lake = Model(this, new PlaneMesh { Size = new(1700, 1700), Material = water });
         lake.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         env = new()
@@ -91,6 +92,7 @@ public partial class Main
         sun.LookAt(-dir);
         sun.LightColor = C("ff9952").Lerp(C("fff2d5"), Mathf.SmoothStep(.06f, .64f, alt));
         sun.LightEnergy = day * (1 - storm * .85f) * (2.27f - .88f * Mathf.Max(0, alt));
+        sun.LightSpecular = 1 - .95f * Mathf.SmoothStep(.2f, .8f, storm); // overcast light makes no sharp glints
         env.AmbientLightEnergy = .16f + .48f * day;
         env.FogLightColor = C("445579").Lerp(C("ffc694").Lerp(C("a7c7de"), Mathf.SmoothStep(.07f, .43f, alt)).Lerp(C("9caebb"), storm), day);
         env.FogLightEnergy = .22f + .61f * day;
@@ -135,8 +137,10 @@ public partial class Main
             distantMaterial.SetShaderParameter("sunlight",dir);
             distantMaterial.SetShaderParameter("day",day*(1-storm*.79f));
         }
+        terrain.SetShaderParameter("wet", Mathf.SmoothStep(.15f, .8f, storm));
         sky.SetShaderParameter("sun", dir); sky.SetShaderParameter("day", day); sky.SetShaderParameter("storm", storm);
-        spray.SetShaderParameter("daylight", day); water.SetShaderParameter("sunlight", dir); water.SetShaderParameter("day", day * (1 - storm * .79f));
+        // Spray is unshaded, so its brightness follows the light level by hand.
+        spray.SetShaderParameter("daylight", day * (1 - .65f * storm) * (.55f + .45f * Mathf.SmoothStep(.05f, .45f, alt))); water.SetShaderParameter("sunlight", dir); water.SetShaderParameter("day", day * (1 - storm * .79f));
     }
     float valleyFloor, floorTarget; int floorTimer;
     // The lowest ground within 300 m of the camera, where cold air and mist collect.
@@ -166,6 +170,7 @@ public partial class Main
             lake.Position = new(x * 64 - ox, 0, z * 64 - oz);
             water.SetShaderParameter("channels", land.Highlands);
             water.SetShaderParameter("offset", new Vector2(ox % 6283, oz % 6283));
+            terrain.SetShaderParameter("offset", new Vector2(ox % 6283, oz % 6283));
             wanted.Clear(); queue.Clear();
             for (int d = 0; d <= radius; d++)
                 for (int i = -d; i <= d; i++) for (int j = -d; j <= d; j++)
@@ -224,7 +229,7 @@ public partial class Main
             var mist = Model(node, tile.Spray.Bake(spray)); mist.ExtraCullMargin = 5;
             mist.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         }
-        var ground = Model(node, tile.Ground.Bake(solid));
+        var ground = Model(node, tile.Ground.Bake(terrain));
         if (key.Lod > 0) ground.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         List<Transform3D>[] groups = new List<Transform3D>[assets.Length];
         for (int index = 0; index < tile.Things.Count; index++)

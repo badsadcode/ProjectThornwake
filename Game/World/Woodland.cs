@@ -11,6 +11,33 @@ partial class Land
         if(Height(x,z)>104+RidgeLine(x,z)) return Region.Frostfell;
         return i%3==0 ? Biome(x+Sin(spin)*29,z+Cos(spin)*29,bank) : zone;
     }
+    // Wake ground colours on the corner grid of a tile. Slope comes from neighbouring corners,
+    // so one ring of extra heights is sampled outside the tile.
+    Color[] GroundCorners(int x0,int z0,int step,int n)
+    {
+        var h=new float[(n+2)*(n+2)];
+        for(int j=-1;j<=n;j++) for(int i=-1;i<=n;i++) h[(j+1)*(n+2)+i+1]=Height(x0+i*step,z0+j*step);
+        float H(int i,int j)=>h[(j+1)*(n+2)+i+1];
+        var col=new Color[n*n];
+        for(int j=0;j<n;j++) for(int i=0;i<n;i++)
+        {
+            // Same measure as the old per-square slope: steepest change across two steps.
+            float slope=Max(Abs(H(i+1,j)-H(i-1,j)),Abs(H(i,j+1)-H(i,j-1)))/(2*step)*1.41f;
+            col[j*n+i]=WakeGround(x0+i*step,z0+j*step,H(i,j),slope);
+        }
+        return col;
+    }
+    Color WakeGround(double x,double z,float y,float slope)
+    {
+        var water=SampleDivide(x,z,false).Water;
+        float n=(float)Noise(x,z,17);
+        float cliff=(float)S((slope-.42)*1.32);
+        var banded=C("90402a").Lerp(C("d38c57"),.5f+.24f*System.MathF.Sin(y*.245f+.65f*n));
+        var stone=C("747477").Lerp(banded,Redness(x,z,water.Bank,y));
+        var col=Tint(Soil(x,z,water.Bank,y),.77f+.4f*n).Lerp(stone,cliff);
+        // Beaches only on gentle ground near the waterline.
+        return col.Lerp(C("b59b70"),(float)(S((2.1-(y-water.Level))*.8)*(1-S((slope-.3)*2.2))));
+    }
     // How strongly a place reads as Redrock, 0 to 1, with the same soft borders as soils.
     // Wake uses it to blend cliff stone, so a rock face never changes colour along a line.
     float Redness(double x,double z,double bank,float elevation)

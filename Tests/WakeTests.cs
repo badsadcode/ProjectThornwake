@@ -30,6 +30,29 @@ partial class Land
     }
 }
 
+partial class Land
+{
+    // Distant sectors must have finite positions and valid colours. One NaN colour becomes a
+    // white firefly that bloom spreads into a glowing orb.
+    public bool InspectSkyline(int cx,int cz,int radius)
+    {
+        int bad=0, negative=0, nan=0, badPos=0; string first=null;
+        for(int i=-radius;i<=radius;i++) for(int j=-radius;j<=radius;j++)
+        {
+            var m=Skyline((cx/256+i)*256,(cz/256+j)*256);
+            for(int k=0;k<m.points.Count;k++)
+            {
+                var c=m.colors[k]; var p=m.points[k];
+                bool cn=float.IsNaN(c.R)||float.IsNaN(c.G)||float.IsNaN(c.B), cneg=c.R<0||c.G<0||c.B<0, pn=!p.IsFinite();
+                if(cn) nan++; if(cneg) negative++; if(pn) badPos++;
+                if((cn||cneg||pn) && bad++==0) first=$"sector {(cx/256+i)*256},{(cz/256+j)*256} point {p} colour {c}";
+            }
+        }
+        GD.Print($"Skyline {seed} ({(wake?"wake":"old")}): NaN colours {nan}, negative {negative}, bad positions {badPos}"+(first!=null?$", first: {first}":""));
+        return bad==0;
+    }
+}
+
 public partial class Main
 {
     // Sum of Headwaters 911 heights on a fixed grid. Existing saves depend on it: if this
@@ -55,6 +78,9 @@ public partial class Main
                 Check(wake.InspectClimate(),"Wake climate follows elevation "+id);
             }
             Check(land.InspectRiverWidths(),"Wake rivers widen downstream");
+            var river=land.Viewpoint(0);
+            Check(land.InspectSkyline((int)river.X,(int)river.Z,8),"Wake distant landscape has valid colours");
+            new Land(911,atlas:true,divide:true,headwaters:true).InspectSkyline((int)river.X,(int)river.Z,8); // comparison only
             double print=HeadwatersFingerprint();
             GD.Print("Headwaters fingerprint "+print.ToString("R",System.Globalization.CultureInfo.InvariantCulture));
             Check(print==HeadwatersPrint,"existing Headwaters worlds keep their geography");

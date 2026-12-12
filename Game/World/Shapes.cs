@@ -17,6 +17,15 @@ partial class Shape
         for (int i = 0; i < 3; i++) { normals.Add(n); colors.Add(color); }
     }
     public void Quad(V a, V b, V c, V d, Color col) { Tri(a, b, c, col); Tri(a, c, d, col); }
+    // Flat-shaded facet with a colour per corner: the shape stays faceted, the colour flows.
+    public void Tri(V a, V b, V c, Color ca, Color cb, Color cc)
+    {
+        var n = (c - a).Cross(b - a).Normalized();
+        points.Add(a); points.Add(b); points.Add(c);
+        normals.Add(n); normals.Add(n); normals.Add(n);
+        colors.Add(ca); colors.Add(cb); colors.Add(cc);
+    }
+    public void Quad(V a, V b, V c, V d, Color ca, Color cb, Color cc, Color cd) { Tri(a, b, c, ca, cb, cc); Tri(a, c, d, ca, cc, cd); }
     public void Box(V p, V size, Color c, float roll = 0, float pitch = 0)
     {
         V[] v = new V[8];

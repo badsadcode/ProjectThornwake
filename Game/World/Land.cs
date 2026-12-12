@@ -65,6 +65,10 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
         int x0 = cell.X * Span, z0 = cell.Z * Span;
         V Pt(int x, int z) => new(x, Height(x0 + x, z0 + z), z);
         var green = C("7d903e"); var moss = C("516e39"); var sand = C("b59b70"); var rock = C("747477");
+        // Wake: one ground colour per corner instead of per square (see WakeGround).
+        int corners = Span / step + 1;
+        Color[] tint = wake ? GroundCorners(x0, z0, step, corners) : null;
+        Color Corner(V p) => tint[(int)p.Z / step * corners + (int)p.X / step];
         V[] row = new V[Span / step + 1];
         for (int x = 0; x <= Span; x += step) row[x / step] = Pt(x, 0);
         for (int z = 0; z < Span; z += step)
@@ -122,6 +126,14 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
                             }
                         }
                     }
+                }
+                if (wake)
+                {
+                    t.Ground.Quad(a, b, c, d, Corner(a), Corner(b), Corner(c), Corner(d));
+                    void Side(V p, V q) => t.Ground.Quad(p, q, q + V.Down * 6, p + V.Down * 6, Corner(p), Corner(q), Corner(q), Corner(p));
+                    if (z == 0) Side(a, b); if (z + step == Span) Side(c, d); if (x == 0) Side(d, a); if (x + step == Span) Side(b, c);
+                    a = b; d = c;
+                    continue;
                 }
                 float slope = Max(Abs(c.Y - a.Y), Abs(b.Y - d.Y)) / step;
                 float n = (float)Noise(x0 + x, z0 + z, 17);

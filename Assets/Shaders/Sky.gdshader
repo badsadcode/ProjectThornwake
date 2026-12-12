@@ -38,5 +38,6 @@ void sky(){
     vec2 star=d.xz/(1.+h)*580.;
     night+=step(.996,hash(floor(star)))*(1.-smoothstep(.06,.32,length(fract(star)-.5)))*smoothstep(.03,.24,h)*(1.-cover);
     c=mix(night,c,day);
-    COLOR=mix(c,vec3(.23,.30,.39)*(.09+day)*(.49+vapour*.68),storm*.96);
+    // Full overcast by storm .85, so the very bright sun disc cannot shine through heavy rain.
+    COLOR=mix(c,vec3(.23,.30,.39)*(.09+day)*(.49+vapour*.68),smoothstep(0.,.85,storm));
 }

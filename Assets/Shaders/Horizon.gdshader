@@ -12,16 +12,14 @@ void vertex(){
     wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
 void fragment(){
-    ALBEDO=pow(COLOR.rgb,vec3(2.2));
+    ALBEDO=pow(max(COLOR.rgb,vec3(0.)),vec3(2.2)); // pow of a negative is NaN: a white firefly that bloom turns into an orb
     ROUGHNESS=1.;
     if (COLOR.a<.5) {
-        vec3 v=normalize(CAMERA_POSITION_WORLD-wp);
-        float f=pow(1.-max(v.y,0.),4.);
-        vec3 col=mix(vec3(.025,.185,.165),mix(vec3(.21,.41,.53),vec3(.8,.49,.25),1.-smoothstep(.05,.4,sunlight.y)),f);
-        float light=pow(max(0.,dot(reflect(-v,vec3(0.,1.,0.)),sunlight)),130.);
-        ALBEDO=col*.35;
-        EMISSION=(col*.78+light*vec3(3.,1.65,.53))*(.065+day);
+        // Distant water: lit like the near water's deep body. The sky reflection and sun glint
+        // come from the engine, so they follow the weather (no hand-made glint that ignores clouds).
+        ALBEDO=vec3(.02,.12,.12);
         NORMAL=mat3(VIEW_MATRIX)*vec3(0.,1.,0.);
-        ROUGHNESS=.29;
+        ROUGHNESS=.18;
+        SPECULAR=.5;
     }
 }

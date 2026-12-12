@@ -59,7 +59,8 @@ public partial class Main
         lookShots.Enqueue(($"{seed}-riverside",()=>View(0,14,.2f)));
         lookShots.Enqueue(($"{seed}-wading",()=>{ data.Hour=15; View(0,3.2f,.42f); }));
         lookShots.Enqueue(($"{seed}-eyelevel",()=>View(0,1.7f,.04f)));
-        lookShots.Enqueue(($"{seed}-dawn",()=>{ data.Hour=6.7f; View(0,30,.12f); }));
+        lookShots.Enqueue(($"{seed}-rain",()=>{ data.Hour=14; storm=1; View(0,9,.3f); }));
+        lookShots.Enqueue(($"{seed}-dawn",()=>{ storm=0; data.Hour=6.7f; View(0,30,.12f); }));
         lookShots.Enqueue(($"{seed}-dusk",()=>{ data.Hour=17.7f; View(2,60,.22f); }));
     }
 
