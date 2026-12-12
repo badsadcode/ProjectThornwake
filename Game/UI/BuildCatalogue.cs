@@ -28,9 +28,10 @@ public partial class Main
         camera.Environment=new Godot.Environment { AmbientLightSource=Godot.Environment.AmbientSource.Color,
             AmbientLightColor=Colors.White,AmbientLightEnergy=.68f };
         Add(icons,new DirectionalLight3D { Rotation=new(-.82f,-.58f,0),LightEnergy=1.5f });
-        foreach(var (part,mesh) in kit)
+        foreach(var part in Part.All)   // each piece once, in its default material
         {
             int i=part.Index;
+            var mesh=KitFor(part,null);
             var model=Model(icons,mesh);
             model.Rotation=new(.43f,-.6f,0);
             model.Position=new V((i%5-2)*3.5f,((rows-1)/2f-i/5)*3.5f,0)-model.Basis*mesh.GetAabb().GetCenter();
@@ -79,12 +80,13 @@ public partial class Main
                 int nameSize=rect.Size.X<200?15:21;
                 Text(k.Name,rect.GetCenter().X,795,nameSize,active?gold:paper,true,true);
                 // Cost in the card's top corner, coral when the pack is short of it.
-                string price=g.creative?"free":CostText(k);
+                string chosen=k==g.selected?g.material:null;   // the selected card shows its chosen material's cost
+                string price=g.creative?"free":CostText(k,chosen);
                 int priceSize=rect.Size.X<200?12:15;
-                Text(price,rect.End.X-6-sans.GetStringSize(price,HorizontalAlignment.Left,-1,priceSize).X,700,priceSize,g.Affordable(k)?paper:new Color("ff997c"));
+                Text(price,rect.End.X-6-sans.GetStringSize(price,HorizontalAlignment.Left,-1,priceSize).X,700,priceSize,g.Affordable(k,chosen)?paper:new Color("ff997c"));
             }
             Text(g.choosing?"Choose a piece":"Tab   Choose a piece",1127,664,23,gold,true);
-            Text(g.choosing?(tabs.Length>9?"1–9, 0   Switch category":$"1–{tabs.Length}   Switch category"):"V   Next piece",1127,706,19,paper);
+            Text(g.choosing?(tabs.Length>9?"1–9, 0   Switch category":$"1–{tabs.Length}   Switch category"):g.selected.Materials.Count>1?"V   Next piece      X   Material":"V   Next piece",1127,706,19,paper);
             Text(g.choosing?"Click a picture to build":"Q / E   Joint on new piece",1127,738,19,paper);
             Text(g.choosing?"Esc   Back":"Ctrl + Q / E   Target joint",1127,770,19,paper);
             Text(g.creative?"Creative   ·   no material cost":$"You carry   {g.data.Wood} wood   ·   {g.data.Stone} stone",1127,801,17,gold);

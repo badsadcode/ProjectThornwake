@@ -8,7 +8,44 @@ using V = Godot.Vector3;
 
 // Part (a workshop piece) is defined in Content/pieces.json; see Game/Content/Content.cs.
 // Paid: built with materials (refunds when dismantled). False for creative builds and older saves.
-public record Timber(Part Kind, double X, float Y, double Z, float Angle, bool Paid = false);
+// Material: which of the piece's materials it is built in (null: the piece's default).
+[System.Text.Json.Serialization.JsonConverter(typeof(TimberJson))]
+public record Timber(Part Kind, double X, float Y, double Z, float Angle, bool Paid = false, string Material = null);
+
+// Saves store a piece by id (older saves by number), and a retired id stands for a piece in a
+// material: a saved "thatch" loads as a roof in thatch (see "aliases" in pieces.json).
+public sealed class TimberJson : System.Text.Json.Serialization.JsonConverter<Timber>
+{
+    public override Timber Read(ref System.Text.Json.Utf8JsonReader r, Type type, System.Text.Json.JsonSerializerOptions o)
+    {
+        string id=null, material=null; double x=0, z=0; float y=0, angle=0; bool paid=false;
+        while(r.Read() && r.TokenType!=System.Text.Json.JsonTokenType.EndObject)
+        {
+            string name=r.GetString(); r.Read();
+            switch(name)
+            {
+                case "Kind": id=r.TokenType==System.Text.Json.JsonTokenType.Number?Part.LegacyId(r.GetInt32()):r.GetString(); break;
+                case "X": x=r.GetDouble(); break;
+                case "Y": y=r.GetSingle(); break;
+                case "Z": z=r.GetDouble(); break;
+                case "Angle": angle=r.GetSingle(); break;
+                case "Paid": paid=r.GetBoolean(); break;
+                case "Material": material=r.TokenType==System.Text.Json.JsonTokenType.Null?null:r.GetString(); break;
+                default: r.Skip(); break;
+            }
+        }
+        var (part,aliasMaterial)=Part.Lookup(id);
+        return new Timber(part,x,y,z,angle,paid,material??aliasMaterial);
+    }
+    public override void Write(System.Text.Json.Utf8JsonWriter w, Timber t, System.Text.Json.JsonSerializerOptions o)
+    {
+        w.WriteStartObject();
+        w.WriteString("Kind",t.Kind.Id); w.WriteNumber("X",t.X); w.WriteNumber("Y",t.Y); w.WriteNumber("Z",t.Z);
+        w.WriteNumber("Angle",t.Angle); w.WriteBoolean("Paid",t.Paid);
+        if(t.Material!=null) w.WriteString("Material",t.Material);
+        w.WriteEndObject();
+    }
+}
 
 public partial class Main
 {
@@ -132,7 +169,9 @@ public partial class Main
         return m;
     }
 
-    readonly Dictionary<Part,Mesh> kit = new();
+    // One mesh per piece and material (material null for pieces without materials).
+    readonly Dictionary<(Part,string),Mesh> kit = new();
+    Mesh KitFor(Part p,string material) => kit[(p,p.Resolve(material))];
     readonly Dictionary<Timber,MeshInstance3D> rendered = new();
     void StreamTimber()
     {
@@ -146,7 +185,7 @@ public partial class Main
             if(Dist(piece.X,piece.Z)>460) continue;
             if(!rendered.TryGetValue(piece,out var node))
             {
-                node = rendered[piece] = Model(this,kit[piece.Kind]);
+                node = rendered[piece] = Model(this,KitFor(piece.Kind,piece.Material));
                 node.Rotation = V.Up*piece.Angle;
             }
             node.Position = Origin(piece);

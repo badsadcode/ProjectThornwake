@@ -28,6 +28,10 @@ public sealed record RecipeBox(V Centre, V Size, string Color, float Tilt, float
 
 public sealed record Item(string Id, string Name, string Plural);
 
+// A material a piece can be built in (X cycles them in the workshop): its name, and palette colours
+// it overrides in the piece's recipe (slate turns the "tile" colour slate-grey).
+public sealed record BuildMaterial(string Id, string Name, IReadOnlyDictionary<string, Color> Palette);
+
 // A workshop part, defined by Content/pieces.json.
 [JsonConverter(typeof(PartJson))]
 public sealed class Part
@@ -64,6 +68,14 @@ public sealed class Part
     public IReadOnlyDictionary<string, int> Cost { get; init; }
     public string Builder { get; init; }    // a hand-made mesh in Joinery.cs, or null for a recipe
     public IReadOnlyList<RecipeBox> Recipe { get; init; }
+    // Materials it comes in (first is the default; empty for none), with optional cost and shape per material.
+    public IReadOnlyList<string> Materials { get; init; } = [];
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> MaterialCosts { get; init; }
+    public IReadOnlyDictionary<string, (string Builder, IReadOnlyList<RecipeBox> Recipe)> MaterialShapes { get; init; }
+    public string DefaultMaterial => Materials.Count > 0 ? Materials[0] : null;
+    public string Resolve(string material) => Materials.Count == 0 ? null : material != null && Materials.Contains(material) ? material : DefaultMaterial;
+    public IReadOnlyDictionary<string, int> CostFor(string material) =>
+        Resolve(material) is { } m && MaterialCosts.TryGetValue(m, out var c) ? c : Cost;
     public V[] Joints { get; set; }
 
     public bool Deck => Type == PieceType.Deck;
@@ -81,6 +93,16 @@ public sealed class Part
     public static IReadOnlyList<string> Categories { get; private set; }
     public static IReadOnlyDictionary<string, Color> Palette { get; private set; }
     public static IReadOnlyDictionary<string, Item> Items { get; private set; }
+    public static IReadOnlyDictionary<string, BuildMaterial> MaterialsById { get; private set; }
+    static Dictionary<string, (string Piece, string Material)> aliases;
+    // A piece id, or a retired id now meaning a piece in a material ("thatch" is a roof in thatch).
+    public static (Part Part, string Material) Lookup(string id)
+    {
+        Ensure();
+        if (aliases.TryGetValue(id, out var a)) return (Get(a.Piece), a.Material);
+        return (Get(id), null);
+    }
+    public static string LegacyId(int number) { Ensure(); return legacy[number]; }
     public static Part Get(string id) { Ensure(); return byId.TryGetValue(id, out var p) ? p : throw new KeyNotFoundException($"No piece '{id}' in Content/pieces.json"); }
     public static Part BySlot(int slot) { Ensure(); return all.FirstOrDefault(p => p.Slot == slot); }
     public static Part FromLegacy(int number) { Ensure(); return Get(legacy[number]); }
@@ -101,6 +123,12 @@ public sealed class Part
         Palette = root.GetProperty("palette").EnumerateObject().ToDictionary(p => p.Name, p => new Color(p.Value.GetString()));
         Categories = root.GetProperty("categories").EnumerateArray().Select(c => c.GetString()).ToArray();
         legacy = root.GetProperty("legacy").EnumerateArray().Select(c => c.GetString()).ToArray();
+        MaterialsById = root.GetProperty("materials").EnumerateObject().ToDictionary(m => m.Name, m => new BuildMaterial(m.Name,
+            m.Value.GetProperty("name").GetString(),
+            m.Value.GetProperty("palette").EnumerateObject().ToDictionary(c => c.Name, c => new Color(c.Value.GetString()))));
+        aliases = root.TryGetProperty("aliases", out var al)
+            ? al.EnumerateObject().ToDictionary(a => a.Name, a => (a.Value[0].GetString(), a.Value[1].GetString()))
+            : new();
         all = new();
         foreach (var e in root.GetProperty("pieces").EnumerateArray())
         {
@@ -133,14 +161,25 @@ public sealed class Part
                 GableOutline = e.TryGetProperty("outline", out var ol) && ol.GetString() == "gable",
                 Opening = opening,
                 Cost = e.GetProperty("cost").EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32()),
-                Builder = shape.TryGetProperty("builder", out var bld) ? bld.GetString() : null,
-                Recipe = shape.TryGetProperty("recipe", out var rec) ? rec.EnumerateArray().Select(ReadBox).ToArray() : null,
+                Builder = ReadShape(shape).Builder,
+                Recipe = ReadShape(shape).Recipe,
+                Materials = e.TryGetProperty("materials", out var mats) ? mats.EnumerateArray().Select(m => m.GetString()).ToArray() : [],
+                MaterialCosts = e.TryGetProperty("materialCosts", out var mc)
+                    ? mc.EnumerateObject().ToDictionary(m => m.Name, m => (IReadOnlyDictionary<string, int>)m.Value.EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32()))
+                    : new Dictionary<string, IReadOnlyDictionary<string, int>>(),
+                MaterialShapes = e.TryGetProperty("materialShapes", out var ms)
+                    ? ms.EnumerateObject().ToDictionary(m => m.Name, m => ReadShape(m.Value))
+                    : new Dictionary<string, (string, IReadOnlyList<RecipeBox>)>(),
             };
             (part.Joints, part.EdgeYaw) = Main.Sockets(part);
             all.Add(part);
         }
         byId = all.ToDictionary(p => p.Id);
     }
+
+    static (string Builder, IReadOnlyList<RecipeBox> Recipe) ReadShape(JsonElement shape) =>
+        (shape.TryGetProperty("builder", out var b) ? b.GetString() : null,
+         shape.TryGetProperty("recipe", out var r) ? r.EnumerateArray().Select(ReadBox).ToArray() : null);
 
     static RecipeBox ReadBox(JsonElement e)
     {
@@ -168,15 +207,21 @@ public sealed class Part
 
 public partial class Main
 {
-    // A part's mesh: its hand-made builder, or its recipe of boxes.
-    static Shape Build(Part part) => part.Builder != null ? Hew(part.Builder) : FromRecipe(part.Recipe);
-    static Shape FromRecipe(IReadOnlyList<RecipeBox> recipe)
+    // A part's mesh in a material: its hand-made builder, or its recipe of boxes and polygons, with
+    // the material's own shape if it has one and its palette colours in place of the piece's.
+    static Shape Build(Part part, string material = null)
+    {
+        material = part.Resolve(material);
+        var (builder, recipe) = material != null && part.MaterialShapes.TryGetValue(material, out var own) ? own : (part.Builder, part.Recipe);
+        return builder != null ? Hew(builder) : FromRecipe(recipe, material != null ? Part.MaterialsById[material].Palette : null);
+    }
+    static Shape FromRecipe(IReadOnlyList<RecipeBox> recipe, IReadOnlyDictionary<string, Color> overrides = null)
     {
         Shape m = new();
         foreach (var box in recipe)
             for (int i = 0; i < box.Repeat; i++)
             {
-                var colour = Part.Palette[box.Color];
+                var colour = overrides != null && overrides.TryGetValue(box.Color, out var swap) ? swap : Part.Palette[box.Color];
                 if (box.Tints != null) colour = Shape.Tint(colour, box.Tints[i % box.Tints.Length]);
                 if (box.Polygon != null) { Prism(m, box.Polygon.Select(p => p + box.Step * i).ToArray(), box.Extrude, colour); continue; }
                 if (box.Yaw == 0) { m.Box(box.Centre + box.Step * i, box.Size, colour, box.Roll, box.Tilt); continue; }

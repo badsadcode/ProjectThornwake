@@ -14,15 +14,27 @@
     "  and roll (about Z) in radians, optional repeat with step [dx, dy, dz], and tints cycled per copy.",
     "  yaw turns a box about Y. Or a polygon: convex points [[x, y, z], ...] in one plane, extruded by [dx, dy, dz].",
     "footprint (decks): rectangle (default) or triangle, the half on the -X side of the diagonal from (+x, +z) to (-x, -z).",
-    "profile (roof decks): slope (default), ridge, outer (hip corner, eaves on +Z and +X), inner (valley corner) or peak (pyramid). rise is the pitch across the full depth."
+    "profile (roof decks): slope (default), ridge, outer (hip corner, eaves on +Z and +X), inner (valley corner) or peak (pyramid). rise is the pitch across the full depth.",
+    "materials (top level): id -> name and the palette colours it overrides. A piece lists its materials (first is the default),",
+    "with optional materialCosts and materialShapes per material. X cycles materials in the workshop.",
+    "aliases: a retired piece id -> [piece, material], so saves that used it still load: 'thatch' is a roof in thatch."
   ],
   "palette": {"heart": "75442c", "edge": "523226", "plank": "b57948", "stone": "998f83", "masonry": "9d938b", "thatch": "dbaf58", "slate": "526072", "tile": "874437", "shutter": "446b67"},
+  "materials": {
+    "tile": {"name": "Tile", "palette": {}},
+    "thatch": {"name": "Thatch", "palette": {"tile": "dbaf58"}},
+    "slate": {"name": "Slate", "palette": {"tile": "526072"}}
+  },
   "categories": ["Floors", "Foundations", "Stairs", "Framing", "Walls", "Fences", "Openings", "Roofs", "Roof shapes", "Gables"],
   "pieces": [
-    {"id": "floor", "name": "Floor", "category": "Floors", "slot": 1, "type": "deck", "surface": "floor", "rise": 0, "cost": {"wood": 2}, "shape": {"builder": "Floor"} },
-    {"id": "slats", "name": "Slats", "category": "Floors", "type": "deck", "surface": "floor", "rise": 0, "cost": {"wood": 2}, "shape": {"builder": "Slats"} },
-    {"id": "flagstone", "name": "Flagstone", "category": "Floors", "type": "deck", "surface": "floor", "rise": 0, "cost": {"stone": 3}, "shape": {"builder": "Flagstone"} },
-    {"id": "stairs", "name": "Stairs", "category": "Stairs", "slot": 7, "type": "deck", "surface": "stairs", "rise": 2, "cost": {"wood": 3}, "shape": {"builder": "Stairs"} },
+    {"id": "floor", "name": "Floor", "category": "Floors", "slot": 1, "type": "deck", "surface": "floor", "rise": 0, "cost": {"wood": 2},
+      "shape": {"builder": "Floor"} },
+    {"id": "slats", "name": "Slats", "category": "Floors", "type": "deck", "surface": "floor", "rise": 0, "cost": {"wood": 2},
+      "shape": {"builder": "Slats"} },
+    {"id": "flagstone", "name": "Flagstone", "category": "Floors", "type": "deck", "surface": "floor", "rise": 0, "cost": {"stone": 3},
+      "shape": {"builder": "Flagstone"} },
+    {"id": "stairs", "name": "Stairs", "category": "Stairs", "slot": 7, "type": "deck", "surface": "stairs", "rise": 2, "cost": {"wood": 3},
+      "shape": {"builder": "Stairs"} },
     {"id": "post", "name": "Post", "category": "Framing", "slot": 2, "type": "post", "cost": {"wood": 1},
       "shape": { "recipe": [
         {"box": [0, 1, 0, 0.195, 2, 0.195], "color": "heart"},
@@ -30,15 +42,24 @@
     {"id": "beam", "name": "Beam", "category": "Framing", "slot": 3, "type": "beam", "cost": {"wood": 1},
       "shape": { "recipe": [
         {"box": [0, -0.09, 0, 2, 0.18, 0.186], "color": "heart"} ] } },
-    {"id": "cross_frame", "name": "Cross frame", "category": "Framing", "type": "panel", "height": 2, "cost": {"wood": 2}, "shape": {"builder": "CrossFrame"} },
-    {"id": "portico", "name": "Portico", "category": "Framing", "type": "panel", "height": 2, "cost": {"wood": 2}, "opening": {"halfWidth": 0.81, "top": 1.78}, "shape": {"builder": "Portico"} },
-    {"id": "wall", "name": "Wall", "category": "Walls", "slot": 4, "type": "panel", "height": 2, "cost": {"wood": 3}, "shape": {"builder": "Wall"} },
-    {"id": "half_wall", "name": "Half wall", "category": "Walls", "type": "panel", "height": 1, "cost": {"wood": 2}, "shape": {"builder": "HalfWall"} },
-    {"id": "rail", "name": "Rail", "category": "Fences", "type": "panel", "height": 1, "cost": {"wood": 1}, "shape": {"builder": "Rail"} },
-    {"id": "masonry", "name": "Masonry", "category": "Walls", "type": "panel", "height": 2, "cost": {"stone": 4}, "shape": {"builder": "Masonry"} },
-    {"id": "doorway", "name": "Doorway", "category": "Openings", "slot": 5, "type": "panel", "height": 2, "cost": {"wood": 2}, "opening": {"halfWidth": 0.53, "top": 1.88}, "shape": {"builder": "Doorway"} },
-    {"id": "window", "name": "Window", "category": "Openings", "slot": 6, "type": "panel", "height": 2, "cost": {"wood": 3}, "opening": {"halfWidth": 0.53, "bottom": 0.84, "top": 1.88}, "shape": {"builder": "Window"} },
-    {"id": "shutter", "name": "Shutter", "category": "Openings", "type": "panel", "height": 2, "cost": {"wood": 4}, "shape": {"builder": "Shutter"} },
+    {"id": "cross_frame", "name": "Cross frame", "category": "Framing", "type": "panel", "height": 2, "cost": {"wood": 2},
+      "shape": {"builder": "CrossFrame"} },
+    {"id": "portico", "name": "Portico", "category": "Framing", "type": "panel", "height": 2, "cost": {"wood": 2}, "opening": {"halfWidth": 0.81, "top": 1.78},
+      "shape": {"builder": "Portico"} },
+    {"id": "wall", "name": "Wall", "category": "Walls", "slot": 4, "type": "panel", "height": 2, "cost": {"wood": 3},
+      "shape": {"builder": "Wall"} },
+    {"id": "half_wall", "name": "Half wall", "category": "Walls", "type": "panel", "height": 1, "cost": {"wood": 2},
+      "shape": {"builder": "HalfWall"} },
+    {"id": "rail", "name": "Rail", "category": "Fences", "type": "panel", "height": 1, "cost": {"wood": 1},
+      "shape": {"builder": "Rail"} },
+    {"id": "masonry", "name": "Masonry", "category": "Walls", "type": "panel", "height": 2, "cost": {"stone": 4},
+      "shape": {"builder": "Masonry"} },
+    {"id": "doorway", "name": "Doorway", "category": "Openings", "slot": 5, "type": "panel", "height": 2, "cost": {"wood": 2}, "opening": {"halfWidth": 0.53, "top": 1.88},
+      "shape": {"builder": "Doorway"} },
+    {"id": "window", "name": "Window", "category": "Openings", "slot": 6, "type": "panel", "height": 2, "cost": {"wood": 3}, "opening": {"halfWidth": 0.53, "bottom": 0.84, "top": 1.88},
+      "shape": {"builder": "Window"} },
+    {"id": "shutter", "name": "Shutter", "category": "Openings", "type": "panel", "height": 2, "cost": {"wood": 4},
+      "shape": {"builder": "Shutter"} },
     {"id": "diagonal_window", "name": "Diagonal window", "category": "Openings", "type": "panel", "width": 2.828, "height": 2, "cost": {"wood": 4}, "opening": {"halfWidth": 0.53, "bottom": 0.84, "top": 1.88},
       "shape": { "recipe": [
         {"box": [1.347, 1, 0, 0.134, 2, 0.154], "color": "heart", "repeat": 2, "step": [-2.694, 0, 0]},
@@ -57,10 +78,22 @@
         {"box": [0.905, 0.1, 0, 0.75, 0.197, 0.091], "color": "plank", "repeat": 10, "step": [0, 0.2, 0], "tints": [0.81, 0.994, 0.902, 0.856, 0.948]},
         {"box": [-0.905, 0.1, 0, 0.75, 0.197, 0.091], "color": "plank", "repeat": 10, "step": [0, 0.2, 0], "tints": [0.902, 0.856, 0.948, 0.81, 0.994]},
         {"box": [0.59, 1, 0, 0.109, 2, 0.166], "color": "heart", "repeat": 2, "step": [-1.18, 0, 0]} ] } },
-    {"id": "roof", "name": "Roof", "category": "Roofs", "slot": 8, "type": "deck", "surface": "roof", "rise": 1, "cost": {"wood": 2}, "shape": {"builder": "Roof"} },
-    {"id": "thatch", "name": "Thatch", "category": "Roofs", "type": "deck", "surface": "roof", "rise": 1, "cost": {"wood": 2}, "shape": {"builder": "Thatch"} },
-    {"id": "slate", "name": "Slate", "category": "Roofs", "type": "deck", "surface": "roof", "rise": 1, "cost": {"wood": 1, "stone": 2}, "shape": {"builder": "Slate"} },
-    {"id": "gable", "name": "Gable", "category": "Gables", "type": "panel", "height": 1, "outline": "gable", "cost": {"wood": 2}, "shape": {"builder": "Gable"} },
+    {"id": "roof", "name": "Roof", "category": "Roofs", "slot": 8, "type": "deck", "surface": "roof", "rise": 1, "cost": {"wood": 2}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 2}},
+      "shape": { "recipe": [
+        {"box": [-0.863, 0.393, 0, 0.144, 0.156, 2.236], "color": "heart", "tilt": 0.463648, "repeat": 2, "step": [1.726, 0, 0]},
+        {"box": [-0.8, 0.036, 0.9, 0.397, 0.078, 0.274], "color": "tile", "tilt": 0.32, "repeat": 10, "step": [0, 0.1, -0.2], "tints": [0.8, 0.865, 0.93, 0.995, 1.06, 1.125, 0.8, 0.865, 0.93, 0.995]},
+        {"box": [-0.4, 0.036, 0.9, 0.397, 0.078, 0.274], "color": "tile", "tilt": 0.32, "repeat": 10, "step": [0, 0.1, -0.2], "tints": [0.995, 1.06, 1.125, 0.8, 0.865, 0.93, 0.995, 1.06, 1.125, 0.8]},
+        {"box": [0.0, 0.036, 0.9, 0.397, 0.078, 0.274], "color": "tile", "tilt": 0.32, "repeat": 10, "step": [0, 0.1, -0.2], "tints": [0.8, 0.865, 0.93, 0.995, 1.06, 1.125, 0.8, 0.865, 0.93, 0.995]},
+        {"box": [0.4, 0.036, 0.9, 0.397, 0.078, 0.274], "color": "tile", "tilt": 0.32, "repeat": 10, "step": [0, 0.1, -0.2], "tints": [0.995, 1.06, 1.125, 0.8, 0.865, 0.93, 0.995, 1.06, 1.125, 0.8]},
+        {"box": [0.8, 0.036, 0.9, 0.397, 0.078, 0.274], "color": "tile", "tilt": 0.32, "repeat": 10, "step": [0, 0.1, -0.2], "tints": [0.8, 0.865, 0.93, 0.995, 1.06, 1.125, 0.8, 0.865, 0.93, 0.995]} ] },
+      "materialShapes": {
+        "thatch": { "recipe": [
+          {"box": [-0.9583, 0.43, 0, 0.085, 0.151, 2.24], "color": "thatch", "tilt": 0.463648, "repeat": 8, "step": [0.25, 0, 0], "tints": [0.73, 0.91, 0.73, 0.91, 0.73, 0.91, 0.73, 0.91]},
+          {"box": [-0.874967, 0.43, 0, 0.085, 0.151, 2.305], "color": "thatch", "tilt": 0.463648, "repeat": 8, "step": [0.25, 0, 0], "tints": [1.03, 0.85, 1.03, 0.85, 1.03, 0.85, 1.03, 0.85]},
+          {"box": [-0.791633, 0.43, 0, 0.085, 0.151, 2.37], "color": "thatch", "tilt": 0.463648, "repeat": 8, "step": [0.25, 0, 0], "tints": [0.97, 0.79, 0.97, 0.79, 0.97, 0.79, 0.97, 0.79]},
+          {"box": [0, 0.271, 0.49, 2, 0.043, 0.074], "color": "heart", "tilt": 0.463648, "repeat": 2, "step": [0, 0.488, -0.98]} ] } } },
+    {"id": "gable", "name": "Gable", "category": "Gables", "type": "panel", "height": 1, "outline": "gable", "cost": {"wood": 2},
+      "shape": {"builder": "Gable"} },
     {"id": "half_floor", "name": "Half floor", "category": "Floors", "type": "deck", "surface": "floor", "depth": 1, "cost": {"wood": 1},
       "shape": { "recipe": [
         {"box": [-0.875, -0.044, 0, 0.244, 0.088, 1], "color": "plank", "repeat": 8, "step": [0.25, 0, 0], "tints": [1, 0.865, 0.955, 0.82, 0.91]},
@@ -175,31 +208,25 @@
         {"box": [1.344, 0.5, 0, 0.13, 1, 0.14], "color": "edge", "repeat": 3, "step": [-1.344, 0, 0]},
         {"box": [0, 0.3, 0, 2.828, 0.17, 0.092], "color": "plank", "repeat": 2, "step": [0, 0.45, 0]},
         {"box": [0, 0.96, 0, 2.828, 0.08, 0.194], "color": "heart"} ] } },
-    {"id": "steep_roof", "name": "Steep roof", "category": "Roofs", "type": "deck", "surface": "roof", "rise": 2, "cost": {"wood": 3},
+    {"id": "steep_roof", "name": "Steep roof", "category": "Roofs", "type": "deck", "surface": "roof", "rise": 2, "cost": {"wood": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"box": [0.863, 0.93, 0, 0.144, 0.156, 2.828], "color": "heart", "tilt": 0.785, "repeat": 2, "step": [-1.726, 0, 0]},
         {"box": [-0.8, 0.09, 0.88, 0.397, 0.078, 0.31], "color": "tile", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [0.8, 1.06, 0.93, 0.87, 1.0, 0.9]},
         {"box": [-0.4, 0.09, 0.88, 0.397, 0.078, 0.31], "color": "tile", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [0.93, 0.8, 1.06, 1.0, 0.87, 0.95]},
         {"box": [0, 0.09, 0.88, 0.397, 0.078, 0.31], "color": "tile", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [1.06, 0.93, 0.8, 0.9, 1.0, 0.87]},
         {"box": [0.4, 0.09, 0.88, 0.397, 0.078, 0.31], "color": "tile", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [0.87, 1.0, 0.93, 0.8, 1.06, 0.9]},
-        {"box": [0.8, 0.09, 0.88, 0.397, 0.078, 0.31], "color": "tile", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [1.0, 0.87, 0.9, 1.06, 0.8, 0.93]} ] } },
-    {"id": "steep_thatch", "name": "Steep thatch", "category": "Roofs", "type": "deck", "surface": "roof", "rise": 2, "cost": {"wood": 3},
-      "shape": { "recipe": [
-        {"box": [-0.9583, 1.0, 0, 0.085, 0.151, 2.95], "color": "thatch", "tilt": 0.785, "repeat": 24, "step": [0.08333, 0, 0], "tints": [0.73, 0.79, 0.85, 0.91, 0.97, 1.03]},
-        {"box": [0, 0.6, 0.45, 2, 0.043, 0.074], "color": "heart", "tilt": 0.785, "repeat": 2, "step": [0, 0.8, -0.8]} ] } },
-    {"id": "steep_slate", "name": "Steep slate", "category": "Roofs", "type": "deck", "surface": "roof", "rise": 2, "cost": {"wood": 1, "stone": 3},
-      "shape": { "recipe": [
-        {"box": [0.863, 0.93, 0, 0.144, 0.156, 2.828], "color": "heart", "tilt": 0.785, "repeat": 2, "step": [-1.726, 0, 0]},
-        {"box": [-0.6, 0.09, 0.88, 0.6, 0.06, 0.31], "color": "slate", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [0.8, 1.06, 0.93, 0.87, 1.0, 0.9]},
-        {"box": [0, 0.09, 0.88, 0.6, 0.06, 0.31], "color": "slate", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [0.93, 0.8, 1.06, 1.0, 0.87, 0.95]},
-        {"box": [0.6, 0.09, 0.88, 0.6, 0.06, 0.31], "color": "slate", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [1.06, 0.93, 0.8, 0.9, 1.0, 0.87]} ] } },
+        {"box": [0.8, 0.09, 0.88, 0.397, 0.078, 0.31], "color": "tile", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [1.0, 0.87, 0.9, 1.06, 0.8, 0.93]} ] },
+      "materialShapes": {
+        "thatch": { "recipe": [
+          {"box": [-0.9583, 1.0, 0, 0.085, 0.151, 2.95], "color": "thatch", "tilt": 0.785, "repeat": 24, "step": [0.08333, 0, 0], "tints": [0.73, 0.79, 0.85, 0.91, 0.97, 1.03]},
+          {"box": [0, 0.6, 0.45, 2, 0.043, 0.074], "color": "heart", "tilt": 0.785, "repeat": 2, "step": [0, 0.8, -0.8]} ] } } },
     {"id": "flat_roof", "name": "Flat roof", "category": "Roofs", "type": "deck", "surface": "floor", "cost": {"wood": 2},
       "shape": { "recipe": [
         {"box": [-0.875, -0.05, 0, 0.244, 0.1, 2], "color": "slate", "repeat": 8, "step": [0.25, 0, 0], "tints": [0.62, 0.7, 0.66, 0.58, 0.68]},
         {"box": [0, 0.05, 0.95, 2.04, 0.1, 0.1], "color": "heart", "repeat": 2, "step": [0, 0, -1.9]},
         {"box": [0.95, 0.05, 0, 0.1, 0.1, 1.8], "color": "heart", "repeat": 2, "step": [-1.9, 0, 0]},
         {"box": [0, -0.16, 0, 2, 0.12, 0.18], "color": "edge", "repeat": 3, "step": [0, 0, 0], "tints": [1]} ] } },
-    {"id": "ridge", "name": "Ridge", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "ridge", "cost": {"wood": 2},
+    {"id": "ridge", "name": "Ridge", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "ridge", "cost": {"wood": 2}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"polygon": [[-1, 0.0, 1.0], [1, 0.0, 1.0], [1, 0.1, 0.8], [-1, 0.1, 0.8]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[-1, 0.0, -1.0], [1, 0.0, -1.0], [1, 0.1, -0.8], [-1, 0.1, -0.8]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -213,7 +240,7 @@
         {"polygon": [[-1, 0.4, -0.2], [1, 0.4, -0.2], [1, 0.5, -0.0], [-1, 0.5, -0.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
         {"box": [0, 0.53, 0, 2.04, 0.1, 0.22], "color": "heart"},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge", "repeat": 2, "step": [0, 0, -1.96]} ] } },
-    {"id": "steep_ridge", "name": "Steep ridge", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "ridge", "cost": {"wood": 3},
+    {"id": "steep_ridge", "name": "Steep ridge", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "ridge", "cost": {"wood": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"polygon": [[-1, 0.0, 1.0], [1, 0.0, 1.0], [1, 0.2, 0.8], [-1, 0.2, 0.8]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[-1, 0.0, -1.0], [1, 0.0, -1.0], [1, 0.2, -0.8], [-1, 0.2, -0.8]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -227,7 +254,7 @@
         {"polygon": [[-1, 0.8, -0.2], [1, 0.8, -0.2], [1, 1.0, -0.0], [-1, 1.0, -0.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
         {"box": [0, 1.03, 0, 2.04, 0.1, 0.22], "color": "heart"},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge", "repeat": 2, "step": [0, 0, -1.96]} ] } },
-    {"id": "outer_corner", "name": "Outer corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "outer", "cost": {"wood": 2},
+    {"id": "outer_corner", "name": "Outer corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "outer", "cost": {"wood": 2}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"polygon": [[-1, 0.0, 1.0], [1.0, 0.0, 1.0], [0.6, 0.2, 0.6], [-1, 0.2, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[1.0, 0.0, 1.0], [1.0, 0.0, -1], [0.6, 0.2, -1], [0.6, 0.2, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -242,7 +269,7 @@
         {"box": [0, 0.53, 0, 0.16, 0.1, 3.0], "color": "heart", "yaw": 0.7854, "tilt": 0.3398},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge"},
         {"box": [0.98, -0.06, 0, 0.06, 0.12, 2], "color": "edge"} ] } },
-    {"id": "steep_outer_corner", "name": "Steep outer corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "outer", "cost": {"wood": 3},
+    {"id": "steep_outer_corner", "name": "Steep outer corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "outer", "cost": {"wood": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"polygon": [[-1, 0.0, 1.0], [1.0, 0.0, 1.0], [0.6, 0.4, 0.6], [-1, 0.4, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[1.0, 0.0, 1.0], [1.0, 0.0, -1], [0.6, 0.4, -1], [0.6, 0.4, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -257,7 +284,7 @@
         {"box": [0, 1.03, 0, 0.16, 0.1, 3.4641], "color": "heart", "yaw": 0.7854, "tilt": 0.6155},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge"},
         {"box": [0.98, -0.06, 0, 0.06, 0.12, 2], "color": "edge"} ] } },
-    {"id": "inner_corner", "name": "Inner corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "inner", "cost": {"wood": 2},
+    {"id": "inner_corner", "name": "Inner corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "inner", "cost": {"wood": 2}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"polygon": [[1.0, 0.0, 1.0], [1, 0.0, 1.0], [1, 0.2, 0.6], [0.6, 0.2, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[1.0, 0.0, 1.0], [1.0, 0.0, 1], [0.6, 0.2, 1], [0.6, 0.2, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -270,7 +297,7 @@
         {"polygon": [[-0.6, 0.8, -0.6], [1, 0.8, -0.6], [1, 1.0, -1.0], [-1.0, 1.0, -1.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.0]},
         {"polygon": [[-0.6, 0.8, -0.6], [-0.6, 0.8, 1], [-1.0, 1.0, 1], [-1.0, 1.0, -1.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
         {"box": [0, 0.46, 0, 0.16, 0.1, 3.0], "color": "heart", "yaw": 0.7854, "tilt": 0.3398} ] } },
-    {"id": "steep_inner_corner", "name": "Steep inner corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "inner", "cost": {"wood": 3},
+    {"id": "steep_inner_corner", "name": "Steep inner corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "inner", "cost": {"wood": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"polygon": [[1.0, 0.0, 1.0], [1, 0.0, 1.0], [1, 0.4, 0.6], [0.6, 0.4, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[1.0, 0.0, 1.0], [1.0, 0.0, 1], [0.6, 0.4, 1], [0.6, 0.4, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -283,7 +310,7 @@
         {"polygon": [[-0.6, 1.6, -0.6], [1, 1.6, -0.6], [1, 2.0, -1.0], [-1.0, 2.0, -1.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.0]},
         {"polygon": [[-0.6, 1.6, -0.6], [-0.6, 1.6, 1], [-1.0, 2.0, 1], [-1.0, 2.0, -1.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
         {"box": [0, 0.96, 0, 0.16, 0.1, 3.4641], "color": "heart", "yaw": 0.7854, "tilt": 0.6155} ] } },
-    {"id": "roof_peak", "name": "Roof peak", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "peak", "cost": {"wood": 2},
+    {"id": "roof_peak", "name": "Roof peak", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "peak", "cost": {"wood": 2}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"polygon": [[-1.0, 0.0, 1.0], [1.0, 0.0, 1.0], [0.75, 0.125, 0.75], [-0.75, 0.125, 0.75]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[-0.75, 0.125, 0.75], [0.75, 0.125, 0.75], [0.5, 0.25, 0.5], [-0.5, 0.25, 0.5]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
@@ -304,7 +331,7 @@
         {"box": [0, 0.55, 0, 0.18, 0.18, 0.18], "color": "heart"},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge", "repeat": 2, "step": [0, 0, -1.96]},
         {"box": [0.98, -0.06, 0, 0.06, 0.12, 2], "color": "edge", "repeat": 2, "step": [-1.96, 0, 0]} ] } },
-    {"id": "steep_roof_peak", "name": "Steep roof peak", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "peak", "cost": {"wood": 3},
+    {"id": "steep_roof_peak", "name": "Steep roof peak", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "peak", "cost": {"wood": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"polygon": [[-1.0, 0.0, 1.0], [1.0, 0.0, 1.0], [0.75, 0.25, 0.75], [-0.75, 0.25, 0.75]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[-0.75, 0.25, 0.75], [0.75, 0.25, 0.75], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
@@ -347,6 +374,7 @@
         {"box": [0.25, 0.125, 0, 0.12, 0.56, 0.14], "color": "heart", "roll": 1.107},
         {"box": [-0.25, 0.125, 0, 0.12, 0.56, 0.14], "color": "heart", "roll": -1.107} ] } }
   ],
+  "aliases": {"thatch": ["roof", "thatch"], "slate": ["roof", "slate"], "steep_thatch": ["steep_roof", "thatch"], "steep_slate": ["steep_roof", "slate"]},
   "_legacy_order": "Saves from before content files stored pieces as numbers in this order:",
   "legacy": ["floor", "post", "beam", "wall", "doorway", "window", "stairs", "roof", "flagstone", "slats", "half_wall", "rail", "cross_frame", "masonry", "portico", "shutter", "gable", "thatch", "slate"]
 }

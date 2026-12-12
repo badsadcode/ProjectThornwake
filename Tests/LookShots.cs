@@ -140,6 +140,27 @@ public partial class Main
             StreamTimber();
             Look(48,8,3.8f,.2f,-.1f);
         }));
+        // Materials, rendered in isolation like the catalogue icons: five roof shapes, one row per material.
+        SubViewport showcase=null;
+        lookShots.Enqueue(("pieces-materials",()=>
+        {
+            showcase=Add(this,new SubViewport { Size=new(1250,760), OwnWorld3D=true, TransparentBg=false, Msaa3D=Viewport.Msaa.Msaa2X,
+                RenderTargetUpdateMode=SubViewport.UpdateMode.Always });
+            var camera=Add(showcase,new Camera3D { Projection=Camera3D.ProjectionType.Orthogonal,Size=11.5f,Position=new(0,7,9),Current=true });
+            camera.LookAt(new V(0,.5f,0));
+            camera.Environment=new Godot.Environment { BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new Color("46505a"),
+                AmbientLightSource=Godot.Environment.AmbientSource.Color, AmbientLightColor=Colors.White, AmbientLightEnergy=.6f };
+            Add(showcase,new DirectionalLight3D { Rotation=new(-.9f,-.5f,0),LightEnergy=1.4f });
+            string[] shapes=["roof","steep_roof","ridge","outer_corner","steep_roof_peak"];
+            string[] mats=["tile","thatch","slate"];
+            for(int r=0;r<mats.Length;r++) for(int c=0;c<shapes.Length;c++)
+                Model(showcase,KitFor(Part.Get(shapes[c]),mats[r]),new V((c-2)*3.3f,0,(r-1)*3.4f));
+        }));
+        lookShots.Enqueue(("pieces-materials-saved",()=>
+        {
+            showcase.GetTexture().GetImage().SavePng(CapturePath("RoofMaterials"));
+            showcase.QueueFree();
+        }));
         lookShots.Enqueue(("pieces-assembly-back",()=>Look(30.5f,9,4.5f,.36f,-.15f)));
         lookShots.Enqueue(("pieces-catalogue",()=>
         {

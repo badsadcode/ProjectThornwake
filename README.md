@@ -37,7 +37,7 @@ Follow the river north toward the lake near X −44, Z −296. The flight overla
 
 ## Timber workshop
 
-Press **B** for a live preview. **Tab** frees the cursor to pick one of five categories and click a picture. **V** cycles the current category. **Ctrl + wheel** zooms while building. Outside the workshop, use the wheel alone. Zoom all the way in for first person. Page Up and Page Down also adjust zoom. You can look vertically up or down.
+Press **B** for a live preview. **Tab** frees the cursor to pick a category and click a picture. **V** cycles the current category. **X** cycles the piece's material where it has several (roofs come in tile, thatch and slate). **Ctrl + wheel** zooms while building. Outside the workshop, use the wheel alone. Zoom all the way in for first person. Page Up and Page Down also adjust zoom. You can look vertically up or down.
 
 The original quick keys are available when the cursor is captured. Choose **1** floor, **2** post, **3** beam, **4** wall, **5** doorway, **6** window, **7** stairs, or **8** roof. **9** and **0** switch to the campfire and lean-to. Pieces cost wood or stone, shown on each catalogue card, with your stock below; a felled tree gives 5 wood. Dismantling refunds a piece in full. **F7** creative mode doubles your reach and makes building free for the session; pieces built in creative mode, or before costs existed, refund nothing.
 

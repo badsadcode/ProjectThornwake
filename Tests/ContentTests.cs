@@ -13,7 +13,15 @@ public partial class Main
         Check(parts.Select(p=>p.Id).Distinct().Count()==parts.Count,"piece ids are unique");
         Check(Part.Categories.All(c=>parts.Any(p=>p.Category==c)) && parts.All(p=>Part.Categories.Contains(p.Category)),"every category has pieces and every piece a category");
         Check(parts.All(p=>p.Cost.Keys.All(Part.Items.ContainsKey)),"costs name known items");
-        Check(parts.All(p=>p.Cost.Keys.All(k=>k is "wood" or "stone")),"costs use items the pack can hold (wood, stone)");
+        Check(parts.All(p=>p.Cost.Keys.Concat(p.MaterialCosts.Values.SelectMany(c=>c.Keys)).All(k=>k is "wood" or "stone")),"costs use items the pack can hold (wood, stone)");
+        Check(parts.All(p=>p.Materials.All(Part.MaterialsById.ContainsKey) && p.MaterialCosts.Keys.Concat(p.MaterialShapes.Keys).All(p.Materials.Contains)),"materials are defined and belong to their pieces");
+        Check(parts.All(p=>p.Materials.All(m=>Build(p,m).points.Count>0)),"every piece builds in every material");
+        // Folded roofs: the recipes reproduce the original hand-made roof, slate and thatch exactly.
+        bool Same(Shape a,Shape b) => a.points.Count==b.points.Count &&
+            a.points.Select(v=>v.Snapped(Vector3.One*.0001f).ToString()).OrderBy(x=>x).SequenceEqual(b.points.Select(v=>v.Snapped(Vector3.One*.0001f).ToString()).OrderBy(x=>x)) &&
+            a.colors.Select(c=>c.ToHtml()).OrderBy(x=>x).SequenceEqual(b.colors.Select(c=>c.ToHtml()).OrderBy(x=>x));
+        var roofPart=Part.Get("roof");
+        Check(Same(Build(roofPart,"tile"),Hew("Roof")) && Same(Build(roofPart,"slate"),Hew("Slate")) && Same(Build(roofPart,"thatch"),Hew("Thatch")),"roof in tile, slate and thatch match the original pieces");
         var slots=parts.Where(p=>p.Slot>0).Select(p=>p.Slot).ToArray();
         Check(slots.Distinct().Count()==slots.Length && slots.All(s=>s is >=1 and <=8),"quick keys are unique and 1-8");
         Check(parts.All(p=>Build(p).points.Count>0),"every piece builds a mesh");
@@ -73,5 +81,10 @@ public partial class Main
         Check(old.Pieces.Select(p=>p.Kind.Id).OrderBy(i=>i).SequenceEqual(new[]{"gable","wall"}),"old saves load their pieces");
         var again=JsonSerializer.Deserialize<Journey>(JsonSerializer.Serialize(old));
         Check(again.Pieces.SetEquals(old.Pieces),"pieces round-trip by id");
+        // Retired ids load as a piece in a material, by name or by the oldest numbers (17 was thatch).
+        var retired=JsonSerializer.Deserialize<Journey>("{\"Pieces\":[{\"Kind\":\"steep_slate\",\"X\":1,\"Y\":2,\"Z\":3,\"Angle\":0},{\"Kind\":17,\"X\":4,\"Y\":2,\"Z\":3,\"Angle\":0}]}");
+        Check(retired.Pieces.Any(p=>p.Kind.Id=="steep_roof" && p.Material=="slate") && retired.Pieces.Any(p=>p.Kind.Id=="roof" && p.Material=="thatch"),"retired roof pieces load as roofs in their material");
+        var kept=JsonSerializer.Deserialize<Journey>(JsonSerializer.Serialize(retired));
+        Check(kept.Pieces.SetEquals(retired.Pieces),"materials survive a save");
     }
 }

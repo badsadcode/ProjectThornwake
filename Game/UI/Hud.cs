@@ -140,7 +140,7 @@ public partial class Main
             Color status=g.valid?mint:coral;
             Panel(34,31,348,79,.87f);
             Text(g.creative?"CREATIVE    /    DOUBLE REACH":"WOODWORK    /    PRACTICE",53,61,17,gold);
-            Text(g.selected.Name,53,94,27,paper,true);
+            Text(g.selected.Resolve(g.material) is { } m ? $"{g.selected.Name}   ·   {Part.MaterialsById[m].Name}" : g.selected.Name,53,94,27,paper,true);
             Text($"{Mathf.PosMod(Mathf.RadToDeg(g.angle),360):0.#}°",278,92,21,paper);
             Panel(1030,31,536,56,.79f);
             Text("Wheel   Rotate      Alt   Fine      Shift   Free placement",1298,67,20,paper,false,true);

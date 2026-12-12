@@ -8,6 +8,7 @@ public partial class Main
 {
     bool workshop, creative, snapped, free;
     Part selected = Part.Get("floor");
+    string material;   // the selected piece's material (X cycles); null means its default
     int socket = -1, anchorOffset;
     float twist, angle;
     V joint;
@@ -15,7 +16,7 @@ public partial class Main
     string reason = "";
     void SelectPart(Part kind)
     {
-        plan = -1; map = false; workshop = true; selected = kind;
+        plan = -1; map = false; workshop = true; selected = kind; material = kind.DefaultMaterial;
         category=Array.FindIndex(groups,g=>g.Contains(kind));
         socket = -1; anchorOffset = 0; twist = 0; flash = 0;
     }
@@ -42,6 +43,13 @@ public partial class Main
         }
         if(!workshop) return false;
         if(code==Key.Tab) { Picker(true); return true; }
+        if(code==Key.X && selected.Materials.Count>1)
+        {
+            int next=(selected.Materials.ToList().IndexOf(selected.Resolve(material))+1)%selected.Materials.Count;
+            material=selected.Materials[next];
+            Tell($"{selected.Name}   ·   {Part.MaterialsById[material].Name}   ·   {CostText(selected,material)}");
+            return true;
+        }
         if(code==Key.V)
         {
             var list=groups[category];
@@ -92,8 +100,8 @@ public partial class Main
         else if(e.ButtonIndex==MouseButton.Left)
         {
             if(!valid) { Tell(reason); return; }
-            data.Pieces.Add(new(selected,ox+(double)target.X,target.Y,oz+(double)target.Z,angle,!creative));
-            if(!creative) Spend(selected);
+            data.Pieces.Add(new(selected,ox+(double)target.X,target.Y,oz+(double)target.Z,angle,!creative,selected.Resolve(material)));
+            if(!creative) Spend(selected,material);
         }
         else return;
         StreamTimber(); Do("Craft"); Save();
@@ -216,7 +224,7 @@ public partial class Main
         }
         reason=!ground && host==null && ray.Y>.08f ? "Aim at an existing piece" : PlacementError();
         valid=reason=="";
-        ghost.Mesh=kit[selected]; ghost.Position=target; ghost.Rotation=V.Up*angle; ghost.Visible=!choosing && (host!=null || ground || ray.Y<=.08f);
+        ghost.Mesh=KitFor(selected,material); ghost.Position=target; ghost.Rotation=V.Up*angle; ghost.Visible=!choosing && (host!=null || ground || ray.Y<=.08f);
         ((StandardMaterial3D)ghost.MaterialOverride).AlbedoColor=valid?new(.38f,1,.77f,.57f):new(1,.24f,.08f,.55f);
     }
     string PlacementError()
@@ -234,7 +242,7 @@ public partial class Main
             if(selected.Type==PieceType.Post || Abs(Math.IEEERemainder(angle-p.Angle,period))<.012) return "Already built";
         }
         if(!creative && !WouldStand(new(selected,x,target.Y,z,angle))) return "Needs support: touch the ground or a supported piece";
-        if(!Affordable(selected)) return Shortfall(selected);
+        if(!Affordable(selected,material)) return Shortfall(selected,material);
         return "";
     }
 }

@@ -146,7 +146,9 @@ A first complete test home is a timber cottage on a riverbank with a working fir
 
 **Added (batch C, 12 December 2026).** Ridges, outer (hip) and inner (valley) corners and roof peaks, each low (26.6°) and steep (45°), and a flat roof you can walk on. Roof decks take a profile (slope, ridge, outer, inner, peak) that gives their height at any point, so collision and joints follow the real surface. A deck snapped to another deck now keeps the host's orientation when it has an edge facing the host: floors keep their planks' direction, roofs continue their slope sideways or downhill, and ridges extend along their line. Decks without a facing edge, such as a triangle meeting a triangle's long edge, still turn to reach across.
 
-**Still to add from the original Thornwake.** Thatch and slate versions of the new roof shapes (better as a material choice per piece than as 16 more pieces), a working door, camp pieces in the workshop, stations (workbench, carpenter, kiln, forge, cooking, oven) with recipes, and decor (chair, table, planter, painting, lantern, rug).
+**Materials (13 December 2026).** A piece can come in several materials, defined in `Content/pieces.json`: a material overrides palette colours, and a piece can give a material its own cost or shape. X cycles materials in the workshop and placed pieces remember theirs. Every roof shape comes in tile, thatch and slate. The separate thatch and slate roofs are now materials of the roof, and their old ids still load as aliases.
+
+**Still to add from the original Thornwake.** A working door, camp pieces in the workshop, stations (workbench, carpenter, kiln, forge, cooking, oven) with recipes, and decor (chair, table, planter, painting, lantern, rug). Thatch should eventually cost branches and plant fibre, as in the original, once the pack can carry them.
 
 **Open.** How should moving terrain affect foundations, water and neighbours? Which options belong in creative mode and which should be available everywhere?
 

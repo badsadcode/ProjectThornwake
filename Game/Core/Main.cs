@@ -71,7 +71,8 @@ public partial class Main : Node3D
 		gcStress = testing && OS.GetCmdlineUserArgs().Contains("gcstress");
 		path = ProjectSettings.GlobalizePath("user://");
 		Setup(); SetupLife();
-		foreach (var part in Part.All) kit[part] = Build(part).Bake(solid); // pieces from Content/pieces.json
+		foreach (var part in Part.All) // pieces from Content/pieces.json, in each of their materials
+			foreach (var material in part.Materials.Count > 0 ? part.Materials : [null]) kit[(part, material)] = Build(part, material).Bake(solid);
 		MakeIcons(); Sound();
 		hero = Actor("Alden", out anim); keeper = Actor("Keeper", out keeperAnim);
 		ghost = Model(this, homes[0]); ghost.Visible = false;

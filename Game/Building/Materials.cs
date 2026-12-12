@@ -10,25 +10,29 @@ using System.Collections.Generic;
 public partial class Main
 {
     // Costs come from Content/pieces.json. The pack holds wood and stone so far.
-    static (int Wood, int Stone) Cost(Part k) => (k.Cost.GetValueOrDefault("wood"), k.Cost.GetValueOrDefault("stone"));
-    static string CostText(Part k)
+    static (int Wood, int Stone) Cost(Part k, string material = null)
     {
-        var (w, s) = Cost(k);
+        var cost = k.CostFor(material);
+        return (cost.GetValueOrDefault("wood"), cost.GetValueOrDefault("stone"));
+    }
+    static string CostText(Part k, string material = null)
+    {
+        var (w, s) = Cost(k, material);
         return w > 0 && s > 0 ? $"{w} wood · {s} stone" : w > 0 ? $"{w} wood" : $"{s} stone";
     }
-    bool Affordable(Part k) => creative || data.Wood >= Cost(k).Wood && data.Stone >= Cost(k).Stone;
-    string Shortfall(Part k)
+    bool Affordable(Part k, string material = null) => creative || data.Wood >= Cost(k, material).Wood && data.Stone >= Cost(k, material).Stone;
+    string Shortfall(Part k, string material = null)
     {
-        var (w, s) = Cost(k);
+        var (w, s) = Cost(k, material);
         string need = w > data.Wood && s > data.Stone ? $"{w - data.Wood} more wood and {s - data.Stone} more stone"
             : w > data.Wood ? $"{w - data.Wood} more wood" : $"{s - data.Stone} more stone";
         return $"Needs {need}";
     }
-    void Spend(Part k) { var (w, s) = Cost(k); data.Wood -= w; data.Stone -= s; }
+    void Spend(Part k, string material = null) { var (w, s) = Cost(k, material); data.Wood -= w; data.Stone -= s; }
     void Refund(Timber p)
     {
         if (!p.Paid) return;
-        var (w, s) = Cost(p.Kind); data.Wood += w; data.Stone += s;
+        var (w, s) = Cost(p.Kind, p.Material); data.Wood += w; data.Stone += s;
         Tell(w > 0 && s > 0 ? $"+{w} wood   +{s} stone" : w > 0 ? $"+{w} wood" : $"+{s} stone");
     }
 }

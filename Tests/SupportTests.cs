@@ -70,7 +70,7 @@ public partial class Main
         Check(PlacementError()=="Needs 1 more wood","workshop names the missing wood");
         data.Wood=5;
         Check(PlacementError()=="","with enough wood the floor can be built");
-        var paid=new Timber(Part.Get("slate"),bx,deck,bz,yaw,Paid:true);
+        var paid=new Timber(Part.Get("roof"),bx,deck,bz,yaw,Paid:true,Material:"slate");
         int wood=data.Wood, stone=data.Stone;
         Refund(paid);
         Check(data.Wood==wood+1 && data.Stone==stone+2,"a paid piece refunds in full");
