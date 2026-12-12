@@ -16,6 +16,11 @@ public partial class Main
     {
         if (pending.Count + queue.Count > 0 && frame == 0) return;
         frame++;
+        if(frame==1 && OS.GetCmdlineUserArgs().Contains("bench"))
+        {
+            Mode("play"); frame=BenchStart; TestBench(); return;
+        }
+        if(frame>BenchStart) { TestBench(); return; }
         if(frame==1 && OS.GetCmdlineUserArgs().Contains("headwaters"))
         {
             Mode("play"); frame=1462; TestHeadwaters(); return;
