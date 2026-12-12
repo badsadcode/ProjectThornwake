@@ -42,7 +42,7 @@ The original quick keys are available when the cursor is captured. Choose **1** 
 
 Aim at a corner or edge. The ring marks the joint. Turn with the wheel in 22.5° steps, or hold Alt for 2.5° steps. **Q / E** change the point on the new piece, **Ctrl + Q / E** change the point on the existing piece. Hold **Shift** to ignore snapping. Reselect a piece to restore automatic snapping and rotation. Left click places repeatedly, middle click dismantles the timber piece under the dot, and right click or **B** closes the workshop.
 
-Try building a pier. Lay a floor at the shoreline, look toward its far edge and click to extend. Select a post with **2**, press **Q** once to use the top end, and aim at a deck corner to extend it downward. Place stairs on the shoreward edge to walk up from below. The prototype allows overlapping and unsupported builds.
+Try building a pier. Lay a floor at the shoreline, look toward its far edge and click to extend. Select a post with **2**, press **Q** once to use the top end, and aim at a deck corner to extend it downward. Place stairs on the shoreward edge to walk up from below. Every piece needs support: it must touch the ground or a piece that does, through any chain of joints, so start a pier on the bank. A red ghost explains a missing support, and a piece that carries others cannot be dismantled until they are removed. **F7** creative mode ignores support. Overlaps are still allowed.
 
 ## Your first evening
 

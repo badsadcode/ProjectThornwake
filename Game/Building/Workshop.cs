@@ -82,6 +82,8 @@ public partial class Main
         if(e.ButtonIndex==MouseButton.Middle)
         {
             if(aimed==null) { Tell("Aim at a timber piece"); return; }
+            int hanging=creative?0:LeftHanging(aimed);
+            if(hanging>0) { Tell(hanging==1?"Remove the piece resting on this first":$"Remove the {hanging} pieces resting on this first"); return; }
             data.Pieces.Remove(aimed);
         }
         else if(e.ButtonIndex==MouseButton.Left)
@@ -221,6 +223,7 @@ public partial class Main
             float period=Flat(selected)?Mathf.Pi/2:Deck(selected)?Mathf.Tau:Mathf.Pi;
             if(selected==Part.Post || Abs(Math.IEEERemainder(angle-p.Angle,period))<.012) return "Already built";
         }
+        if(!creative && !WouldStand(new(selected,x,target.Y,z,angle))) return "Needs support: touch the ground or a supported piece";
         return "";
     }
 }

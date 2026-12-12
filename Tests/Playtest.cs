@@ -20,12 +20,13 @@ public partial class Main
         {
             Mode("play"); frame=BenchStart; TestBench(); return;
         }
-        if(frame>BenchStart && frame<LookStart) { TestBench(); return; }
+        // Only the requested mode runs, so a test that overruns its frames cannot fall into another.
+        if(frame>BenchStart && frame<LookStart) { if(OS.GetCmdlineUserArgs().Contains("bench")) TestBench(); else { Check(false,"test overran its frames"); GetTree().Quit(1); } return; }
         if(frame==1 && OS.GetCmdlineUserArgs().Contains("look"))
         {
             Mode("play"); frame=LookStart; TestLook(); return;
         }
-        if(frame>LookStart) { TestLook(); return; }
+        if(frame>LookStart) { if(OS.GetCmdlineUserArgs().Contains("look")) TestLook(); else { Check(false,"test overran its frames"); GetTree().Quit(1); } return; }
         if(frame==1 && OS.GetCmdlineUserArgs().Contains("headwaters"))
         {
             Mode("play"); frame=1462; TestHeadwaters(); return;
@@ -205,6 +206,7 @@ public partial class Main
         if(frame==649 && pending.Count+queue.Count>0) { frame--; return; }
         if(frame==650)
         {
+            creative=true; // reloading the world reset it; these are geometry checks (see TestJoinery)
             _Input(new InputEventKey { Pressed=true, Keycode=Key.B });
             _Input(new InputEventKey { Pressed=true, Keycode=Key.Key6 });
         }

@@ -10,6 +10,9 @@ public partial class Main
         void Press(Key key) => _Input(new InputEventKey { Pressed=true, Keycode=key });
         void Click(MouseButton b,bool fine=false) => _Input(new InputEventMouseButton { Pressed=true, ButtonIndex=b, AltPressed=fine });
         void Aim(V p) { cam.LookAt(p); Preview(); }
+        // These checks are about snapping geometry over open water, so they build in creative mode;
+        // the support rule has its own test (SupportTests.cs).
+        creative=true;
         Press(Key.B);
         Click(MouseButton.WheelUp);
         Check(workshop && Math.Abs(Mathf.RadToDeg(twist)-22.5)<.01,"open workshop and turn");

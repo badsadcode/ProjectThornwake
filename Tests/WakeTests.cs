@@ -113,7 +113,7 @@ public partial class Main
             var terrain=land.Height(data.X,data.Z);
             Save(); Begin(last);
             Check(land.Wake && land.Landing==point && land.Height(data.X,data.Z)==terrain,"Wake save round trip");
-            GetTree().Quit(fail?1:0);
         }
+        if(frame>=1640) TestSupport();
     }
 }

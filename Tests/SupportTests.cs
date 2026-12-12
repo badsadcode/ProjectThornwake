@@ -1,0 +1,87 @@
+using Godot;
+using System;
+using System.Linq;
+using V = Godot.Vector3;
+
+// The "simple chain" support rule (Game/Building/Support.cs), checked on a Wake world:
+// a post on the ground, a beam on the post, a beam in mid-air, a pier started on the bank,
+// refusal to dismantle a load-bearing piece, creative mode, and older floating pieces.
+public partial class Main
+{
+    void TestSupport()
+    {
+        if(frame==1640) { StartWorld(911,"wake"); data.Pieces.Clear(); }
+        if(frame==1641 && StreamBusy) { frame--; return; }
+        if(frame!=1650) return;
+        creative=false;
+        double gx=land.Landing.X, gz=land.Landing.Z;
+        float ground=land.Height(gx,gz);
+        var post=new Timber(Part.Post,gx,ground-.04f,gz,0);
+        Check(WouldStand(post),"post on the ground stands");
+        data.Pieces.Add(post);
+        // A beam whose end meets the top of the post.
+        var beam=new Timber(Part.Beam,gx+1,post.Y+2,gz,0);
+        Check(WouldStand(beam),"beam resting on a post stands");
+        data.Pieces.Add(beam);
+        var floating=new Timber(Part.Beam,gx+1,post.Y+4.5f,gz,0);
+        Check(!WouldStand(floating),"beam in mid-air is refused");
+        Check(LeftHanging(post)==1 && LeftHanging(beam)==0,"the post carries the beam; the beam carries nothing");
+
+        // The same through the workshop, with the hero standing a few metres away.
+        data.X=gx-4; data.Z=gz; Camera(0);
+        selected=Part.Beam; angle=0; target=Origin(floating);
+        Check(PlacementError().StartsWith("Needs support"),"workshop explains the missing support");
+        creative=true;
+        Check(PlacementError()=="","creative mode builds without support");
+        creative=false;
+
+        // A pier: the first floor on the bank, then outward over the water.
+        var shore=Shoreline();
+        if(shore==null) { Check(false,"found an open-water shore"); GetTree().Quit(1); return; }
+        var (bx,bz,yaw)=shore.Value;
+        float deck=land.Top(bx,bz)+.19f;
+        var first=new Timber(Part.Floor,bx,deck,bz,yaw);
+        Check(WouldStand(first),"first pier floor on the bank stands");
+        data.Pieces.Add(first);
+        V out2=Turn(V.Forward*2,yaw);
+        var second=new Timber(Part.Floor,bx+out2.X,deck,bz+out2.Z,yaw);
+        var third=new Timber(Part.Floor,bx+2*out2.X,deck,bz+2*out2.Z,yaw);
+        Check(WouldStand(second),"pier extends from the bank floor");
+        data.Pieces.Add(second);
+        Check(WouldStand(third),"and on outward over the water");
+        data.Pieces.Add(third);
+        var adrift=new Timber(Part.Floor,bx+8*out2.X,land.Level(bx+8*out2.X,bz+8*out2.Z)+.19f,bz+8*out2.Z,yaw);
+        Check(!WouldStand(adrift),"a floor floating out on the water is refused");
+        Check(LeftHanging(first)>0 || LeftHanging(second)>0,"pier floors carry the ones beyond them");
+
+        // A floating piece from an older save stays, and does not count as support.
+        data.Pieces.Add(floating);
+        Check(!Standing.Contains(floating) && LeftHanging(post)==1,"older floating pieces stay but carry nothing");
+        int count=data.Pieces.Count, standing=Standing.Count;
+        Save(); Begin(last);
+        Check(data.Pieces.Count==count && Standing.Count==standing,"support survives a save and reload");
+        GetTree().Quit(fail?1:0);
+    }
+
+    // A bank of the seed's lake: walk out from the lake lookout until the ground is dry, keeping a
+    // direction with open water (deep for the last 20 m before the bank). Heading points at the lake.
+    (double X,double Z,float Yaw)? Shoreline()
+    {
+        var lake=land.Viewpoint(1);
+        for(int k=0;k<32;k++)
+        {
+            float yaw=k*Mathf.Tau/32;
+            V dir=Turn(V.Forward,yaw);
+            for(int r=2;r<=1500;r+=2)
+            {
+                double x=lake.X+dir.X*r, z=lake.Z+dir.Z*r;
+                if(land.Depth(x,z)>0) continue;
+                bool open=r>24;
+                for(int s=4;s<=22 && open;s+=2) open=land.Depth(x-dir.X*s,z-dir.Z*s)>.7f;
+                if(open) return (x,z,yaw+Mathf.Pi);
+                break;
+            }
+        }
+        return null;
+    }
+}
