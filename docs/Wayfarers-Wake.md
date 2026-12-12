@@ -1,0 +1,259 @@
+# Wayfarer’s Wake
+
+**Game design handbook · 12 December 2026 · Internal project name Thornwake**
+
+> A world to live in, not a world to beat.
+
+Follow a river because you wonder where it goes. Stay because there is a good place for a house above the bend. Come back from a difficult voyage and recognise your own window through the rain. Someone else might spend those same weeks building a trade in books, rebuilding a bridge or drawing maps. All of them are playing the game properly.
+
+This is the record of our design conversations. **Playable** describes the current Windows prototype. **Direction** records what we want to protect as the game grows. **Ideas** are proposals worth remembering. **Open** means there is still a decision to make. The old project is a source of ideas and lessons. The current conversation takes precedence where the two disagree.
+
+[Play and controls](../README.md) · [Land and exploration](#land-and-exploration) · [Water and sailing](#water-and-sailing) · [Survival](#survival) · [Building](#building) · [Settlements and factions](#settlements-and-factions) · [Knowledge and craft](#knowledge-and-craft) · [Alden](#alden-wayfarer) · [Development and devlog](#development-and-devlog) · [Playtest questions](#playtest-questions)
+
+## What a good evening feels like
+
+A traveller follows the noise of rapids and spots a calmer stretch downstream. There are tracks near the trees, berries along the bank, and a village on the far shore. They gather enough timber for a rough shelter. By the next rain they have added a roof and a little covered porch. Weeks later the same site has stairs down to a jetty, a smoking chimney, a dry place for maps, and a spare bed for a friend.
+
+The settlement across the water has been busy too. A missing caravan has made supplies scarce. Someone has put up a notice about a damaged bridge. The player can help, sell timber, explore the hills or go fishing. The town should have a future even if the player sails away.
+
+That is a target experience. Several parts of it are still ahead of the prototype.
+
+## Land and exploration
+
+**Direction.** Geography should make sense at walking speed, from a boat and from a mountaintop. Different seeds should offer different lives. The same seed, world size and generator version should return you to the same places. A home, a felled tree and eventually a dug channel are changes the world remembers.
+
+| World property | Design intent |
+| --- | --- |
+| Size | Square worlds from 8 through 4,096 km per side, doubling each step. The largest covers 16,777,216 km². |
+| Landforms | Recognisable mountain chains, high passes, wooded foothills, eroded valleys, floodplains, cliffs, islands, irregular lakes, deltas and sheltered coves. Leave enough attractive, accessible land for building. |
+| Drainage | Relief should explain where water goes. Tributaries converge, channels grow downstream, lakes occupy basins and rivers find outlets. |
+| Starting places | Choose a viable dry site in the generated landscape. Preserve room for surprise. Avoid putting the same village, fork and two lakes beside every new character. |
+| Travel | Let distant silhouettes, water, smoke, windows, wildlife and roads suggest destinations. A player should be able to give directions by landmarks. |
+| Persistence | Save world changes independently of streamed scenery. Keep older geography available when changing the generator. |
+| Performance | A continuous walk from an open ridge into dense woodland matters more than a spectacular still image. Check frame times, streaming, collisions and visible changes between detail levels. |
+
+### How the terrain experiments relate
+
+The save prefix identifies the landscape a player settled. These development labels need not become final lore.
+
+| Save family | What it preserves |
+| --- | --- |
+| `valley` | Original playable valley in this project. |
+| `wild` | Wider wilderness and regional variety. |
+| `reach` | River highlands with a known starter river, fork, rapids, upper lake and lower lake. Useful for repeatable tests. |
+| `atlas` | Seed-dependent starting sites, broad folds, coasts, distant landscapes and varied woodland. The repeating watershed layout remained a weakness. |
+| `divide` | Previous terrain experiment. Shape uplands and shelves first, find outlets, accumulate runoff, cut valleys and route the water again. Sample the resulting landscape as the player travels. |
+| `headwaters` | Default for new worlds. Uses the original Thornwake approach to drainage and erosion on the Divide's regional terrain. |
+
+**Why the rivers changed.** The Divide sometimes carved the path of runoff through flooded basins, leaving narrow channels inside larger bodies of water. Headwaters counts the water flowing through a lake but stops carving at the shore. Where tributaries meet, they share one riverbed.
+
+**How it works.** Flood inland from sea level to find outlets, route water down the steepest of eight slopes and erode for ten passes. Rank basins by volume, keeping lakes at least four cells in area and eight metres deep within a 3% land budget. Fill smaller hollows with sediment. Trace and smooth streams between sources, junctions and shores. The upstream area needed for a stream is scaled to about 0.30 km² for these 8.192 km regions. The original game's continent generator remains separate.
+
+**Open.** Headwaters and the Divide use regional maps with deep water at their boundaries. This makes generation practical at large scales but can still produce repeating geography. Look for artificial channels, abrupt joins, excessive lakes, terrain that is too steep to inhabit and places where the distant coastline disagrees with the near shore. Keep the ability to compare old and new worlds. The goal is geographic plausibility. Determinism only answers whether a world repeats reliably.
+
+### Art direction and habitats
+
+Use Valheim as a visual reference for the way light, fog and atmosphere give simple forms emotional weight. Develop our own models, construction pieces, scenery and shaders. The lower panorama in [Alden’s original concept sheet](Art/Alden-Wayfarer.png) is a particularly useful target. Look for stacked mountain silhouettes, islands receding into haze, a thread of river, low cloud, colourful forest, long shadows and warm low sun.
+
+**Playable.** Godot Forward+ renders a stylised low-poly landscape with a changing sky, sunlight, rain, wind in foliage, water, fog and warm village lights. Headwaters, Atlas and the Divide use a coarser distant landscape beyond the detailed tiles. F3 trades some range and rendering detail for performance.
+
+| Habitat | Recognisable cues |
+| --- | --- |
+| Pinewood | Evergreen canopy, birch, fern, shade, deer and hares. |
+| Sunmeadow | Open grassy slopes, wildflowers, scattered trees and kestrels. |
+| Fen | Wet banks, willows, reeds, frogs and herons. |
+| Redrock | Rust-coloured stone, layered outcrops, sparse flat-topped trees and lizards. |
+| Frostfell | Snow, pale fir branches, owls and white hares. |
+| Amberwood | Gold and copper foliage, woodland clearings and deer. |
+
+**Direction.** Let elevation, exposure, moisture and water explain these communities. Mix species at borders. Vary tree age, density, silhouettes and understory. Keep bare rock on steep faces and preserve clearings, paths and views. Animals should graze, flee, forage and belong to their habitats. Further work includes believable routines and persistence beyond the immediate player area.
+
+## Water and sailing
+
+Water is a major reason to explore. Sailing is a long-term priority. A river should already be worth following on foot.
+
+**Playable.** Water has depth colour, moving surface detail and whitewater. Alden swims and can drift in a current. Some reaches have steep drops and spray. Generated water levels are an approximation. There are no playable sailing boats or player-dug waterways yet.
+
+**Direction for rivers.** The surface should tell the player what the current will do. Show the bed in the shallows, darker water in deep pools, warm reflections at sunset, ripples travelling downstream, foam collecting at rocks and lapping against the bank. Current should split around islands, speed up in narrows and leave quiet water behind obstacles. Include calm stretches, eddies, whitewater, falls, mist and eventually an underwater view.
+
+**Direction for oceans.** A calm morning, a stiff breeze and a storm should change both the view and how a captain sails. Give weather time to build. Open oceans can have enormous rolling waves, shorter wind chop, white crests, spray and poor visibility. Headlands, islands, bays and harbours should offer shelter. The test is whether reaching the lights of home feels like a relief.
+
+**Implementation idea.** Move the actual sea surface with animated vertex displacement. Use the same wave parameters and clock for visible crests and vessel buoyancy. Sample the bow, stern and both sides for pitch and roll. Shaders can add smaller ripples, glints, reflections, depth and foam. Boat classes, controls, navigation, crew roles and consequences of wrecks remain open.
+
+**Terraforming.** Preserve the pleasure of reshaping land and seeing water respond. Dig, raise, level and eventually cut a channel or make a harbour. Water needs to respect changed banks and connected levels. A convincing local response is the goal. The exact model, tools, ownership boundaries, costs and performance limits remain open. Save edits and revisit them after travelling away.
+
+## Survival
+
+**Direction.** Keep attention on the landscape. Hunger, cold, rain and fatigue should create reasons to prepare, eat and seek shelter without constant meter maintenance. A warm room should visibly and practically matter. Older notes describe harsher needs, sickness and injuries. Treat those as options to evaluate against the simpler brief.
+
+**Playable.** One vitality bar, meals, berries, gathered wood and stone, catching hares, cooking, trading with Mara, shelter upgrades, rest and porch harvesting. Rain and sprinting cost more energy. Exhaustion currently returns the character to shelter or the starting place. The campfire, lean-to, cabin and homestead are a temporary progression alongside the modular workshop.
+
+**Ideas.** Regrowth, growing food, fishing, hunting, tracking, drying or smoking food, spoilage, better storage and repairs. Let weather, daylight, tools and skill affect work where players can understand why. A future sandbox could offer different rates or severity. Permanent death and inheritance remain open.
+
+## Building
+
+> If someone in the world built it, the player should be able to build it too.
+
+This is the guiding rule for ordinary architecture, from a cottage or kennel to a bridge, market or harbour. A visitor should be able to walk around a beautiful village house, understand how the roof is carried and build their own interpretation. Alden’s one memorial is a deliberate exception.
+
+**Playable.** The workshop offers 19 pieces. Free pieces and permissive overlap let us test the feel of building. Structural support and a balanced materials economy are still ahead. A window, shutter or doorway piece describes a shape today. Working hinges, shelter detection and furnishing systems are separate work.
+
+| Category | Pieces |
+| --- | --- |
+| Floors | Plank floor, slatted floor, flagstone floor, stairs |
+| Framing | Post, beam, cross frame, portico |
+| Walls | Wall, half wall, railing, masonry wall |
+| Openings | Doorway, window, shutter |
+| Roofing | Roof panel, thatch, slate, gable |
+
+### What should feel effortless
+
+- Aim at an edge, face or corner. A transparent preview and visible joint explain the proposed connection. Show why a placement fails.
+- Keep automatic alignment, manual selection of both ends of a connection, free placement and intentional overlap for architectural tricks. Preserve fine rotation and non-square buildings.
+- Allow a player standing on a dock to choose the top end of a support and extend it downward. Avoid forcing them to swim underneath.
+- Zoom into first person and look straight up to install a beam or floor overhead. The preview should agree with what one click places.
+- Keep placing the same piece without reopening a menu. Dismantle the exact piece under the cursor. Recover materials when costs exist.
+- Preserve the old menu’s useful qualities. Categories, pictures of actual pieces, keyboard and mouse selection, material variants, costs beside available stock and legible snap feedback. The full material selector and cost display are future work.
+
+**Current shortcuts.** B opens the workshop. Tab releases the pointer for picture selection. V cycles a category. Q/E cycle the new piece’s connection point, Ctrl with Q/E changes the target point. Shift ignores snapping. Wheel turns 22.5°, Alt with wheel turns 2.5°, Ctrl with wheel zooms. Page Up and Page Down also zoom. Left click places, middle click dismantles, right click closes. F7 doubles reach and waives legacy camp costs. See the [control guide](../README.md#timber-workshop) for quick slots.
+
+### From shelter to home
+
+**Direction.** Build around the landscape. Use raised timber supports, stone footings and a terrace to make a hillside livable. Leave the slope and the view intact. Expand into half and angled sections, posts and braces, arches, roof pitches, corners, ridges and overhangs. Add operable doors, windows and shutters, chimneys, balconies, storage, fireplaces, beds, tables, shelves and lanterns. Let players upgrade, maintain, damage and repair individual pieces. Structural feedback should make intuitive sense.
+
+A first complete test home is a timber cottage on a riverbank with a working fireplace, a covered porch and a jetty. Sit on the porch during a thunderstorm. Check that the roof keeps the rain out, the chimney draws smoke, light escapes through windows, the jetty reaches usable water and the house survives a full trip away and back.
+
+**Open.** How forgiving should support be? How much material should dismantling return? How should moving terrain affect foundations, water and neighbours? Which options belong in creative mode and which should be available everywhere?
+
+## Settlements and factions
+
+**Playable.** Villages, lit houses and Mara’s basic exchange give the world signs of life. The current houses are assembled separately from player construction. NPCs should stand still when idle, with no side-to-side movement suggesting that they are walking. Use regular walk and run animations.
+
+**Direction.** Build settlement blueprints out of the same individual pieces and placement rules used by players. A blueprint describes how to assemble a building. Adapt it to terrain, culture, local resources and prosperity. A fishing cottage, merchant warehouse, mountain home, dog shelter and harbour should belong to the same construction system. Distant buildings could be batched for rendering while each piece retains its own saved state.
+
+The world should keep living beyond sight of the player. [BadFactions](https://github.com/badsadcode/BadFactions) is Tom’s separate simulation library, begun after the original Thornwake. The intended relationship is that factions can live, trade, disagree and fight while the game shows the consequences. Integration is future work. The original Thornwake documents do not define its interface.
+
+**Ideas for visible consequences**
+
+- A trading route fails. The shelves empty, prices move and a tavern rumour points toward a damaged wagon.
+- A village with enough supplies adds houses, repairs its bridge or replaces a timber storehouse with masonry.
+- A neglected settlement decays. A player can salvage, restore or help resupply it. A small fishing village may grow into a port.
+- Villagers should have routines, homes and work. A settlement needs to look occupied at different times of day and in different weather.
+- Players can participate without needing to direct every event. Trade, travel, domestic life and exploration should be viable choices alongside conflict.
+
+**Multiplayer direction.** Eventually friends should settle the same world, work on a shared house, exchange goods and knowledge, and return to what they built. Keep simulation, persistent identity and ownership in mind when designing world edits. Authority, hosting, time while offline, land claims, permissions, grief protection and conflict rules are open. The prototype is single-player.
+
+## Knowledge and craft
+
+> Learn by doing. Discover by exploring. Improve through practice. Share knowledge through teaching and writing. Leave something behind.
+
+**Direction.** Separate **skill**, the ability to do a job well, from **knowledge**, the techniques and recipes a person has learned. An inexperienced carpenter can know the design of a fine chair. A skilled carpenter might still want to learn how a particular mountain village builds a roof.
+
+These are design intentions for the new game. The old prototype had some basic skill advancement. It did not establish the full system described here.
+
+| Question | Preferred answer |
+| --- | --- |
+| Who can learn? | Anyone. Backgrounds, cultures or traits could offer a head start. Let people change professions. |
+| How does practice help? | Better quality, speed, efficiency, reliability and material use. Avoid turning every basic job into a level gate. |
+| What makes an item valuable? | The maker’s skill, tools, material, technique and perhaps a little luck. Quality can affect durability, performance and trade value. |
+| What makes exploration useful? | New ingredients, local techniques, a rare manual, a teacher, a ruined workshop, or a particularly clever roof joint. |
+| How does knowledge travel? | Demonstration, teaching, books, journals, recipes, maps and the work of scribes. |
+
+**Ideas.** Use a common way of describing work through inputs, tools, a station, time, conditions and results. A sawmill, kitchen, tannery, forge or brewery can draw on the same rules. Felling a tree should feel like a small achievement with a few satisfying actions. Avoid turning routine jobs into chores. Let players discover properties through experimentation, record useful recipes and sell the knowledge. Trade could support explorers, architects, craftspeople, cartographers, scholars and travelling booksellers.
+
+### Books as teachers
+
+The older design proposed books written in the voices of people in the world. Start with one or two practical guides. Find, buy, copy or trade other volumes. Let the author have opinions, jokes and local wisdom. A margin note should still give the player plain instructions. Optional hints can help anyone who gets stuck.
+
+One example from the original notes is *Notes on Felling, by Old Berta of the Marsh Woods*.
+
+> “Never fell into the wind, lad. The wind decides where a tree lands, not you.”
+
+That line describes a proposed mechanic. Books in a released build must give advice that works in that build. Some books might teach a small amount of skill or a technique. Rare master works could explain more. Architecture could be learned by examining a building, buying a manual, experimenting or studying under an NPC or another player.
+
+### Journals and legacy
+
+**Idea from the original design.** Writing is voluntary. A journal takes paper, ink, light and time. Writing updates a record of what the character knows and some of their practical experience. If a character dies permanently, someone who finds the book could learn back a share of that experience by reading it.
+
+The journal is a physical object. Leave it on a shelf, carry it on a dangerous trip, lose it with a body, copy it for a friend, sell it, steal it or watch it burn. A scribe could make a living from copies. An old diary in a ruin can carry a stranger’s story as well as a lesson.
+
+The old notes mention 50% recorded skill as an example and configurable automatic inheritance from 0 to 100%. These numbers are uncommitted. Whether permanent death exists in the standard game, what transfers automatically, who can read a journal and whether multiple copies stack are open.
+
+**Other possibilities from the old notes.** Hand-drawn maps, player-written recipe collections and, if magic belongs in the game, grimoires, runes and spell components learned through exploration. Magic, its costs and the possibility of mistakes or backfires are optional ideas. No magic system has been agreed for this build.
+
+## Alden Wayfarer
+
+**The First Explorer.** Alden began as a test character, a little blocky traveller in a green tunic, brown trousers and boots. Tom and Noor named him on 5 October 2026 according to the original Hall of Fame. He acquired a personality and a place in the history of the world. He has walked through versions of the landscape that nobody else can ever visit.
+
+Alden remains playable through development. Use the regular walk and run clips and keep the playable model free of staff and backpack. In the final game he should belong to the world’s history. Players will have their own characters.
+
+![Original Alden Wayfarer concept sheet, including the explorer, monument, belongings and mountain panorama](Art/Alden-Wayfarer.png)
+
+The historical artwork carries the working title Thornwake. The public game title is **Wayfarer’s Wake**. Preserve the artwork as drawn.
+
+### The words on the concept sheet
+
+> Before there were towns, roads, kingdoms, monsters, or stories, one man wandered the world simply because someone had to test it.
+>
+> He climbed the first mountains. Crossed the first rivers. Stood upon lands that no longer exist.
+>
+> Day One Explorer.
+
+### One statue in each world
+
+**Direction and prototype.** Exactly one monument per generated world, from the smallest to the largest. It belongs somewhere worth reaching, with an outlook over the world. Keep it unmarked. Visiting should feel like a personal discovery. Preserve its location through saves. Protect it from construction, destruction and future terrain edits. A player may recreate ordinary village architecture. This monument remains unique.
+
+The stone explorer carries his staff and backpack. Keep his blocky silhouette, mountain emblem, moss, wildflowers, worn steps, lantern, travel pack, bedroll, mug, map or field notes, and the small **EXPLORE · TEST · BREAK · REPEAT** detail.
+
+> **ALDEN WAYFARER**  
+> THE FIRST EXPLORER
+>
+> He went first  
+> because somebody had to.
+
+**Playable.** Approach the inscription on foot and press E. The camera moves close enough to read it. The current keepsake is a gold mountain seal on the local chart. It gives no location pin. F6 then K is a development shortcut for inspection. Flying there does not count as discovery.
+
+**Open.** Decide on the final prize, whether a discovery is personal or shared in multiplayer, and how much help a traveller should get. Possible clues include old paintings, journals, manuscripts, rumours and folklore. Keep the mystery intact when writing public updates.
+
+**Idea.** Alden’s scattered journals could carry sketches, practical discoveries, weather complaints and the occasional piece of questionable advice. A draft example from our conversation follows.
+
+> “Day 47. Discovered that the berries are edible. Further research is required to establish whether they should be eaten.”
+
+## Development and devlog
+
+**Technology.** Godot 4.8 Mono, C#, .NET 10 and Forward+. Keep absolute world coordinates precise and render nearby scenery around a moving local origin. Stream the nearby world, simplify distant geometry and store changes separately. Test the smallest and largest maps. Preserve the ability to load previous worlds when the generator changes. Keep a standalone Windows EXE available for playtesting.
+
+**Workflow.** Study what the earlier projects did well and write new implementations. Leave the character and animal generators unchanged. Keep code, assets, tests, captures, release builds and public stories organised separately. The [README](../README.md) contains controls, paths and build instructions.
+
+| Reference | Why it matters |
+| --- | --- |
+| `F:\Codex\ThornwakeNEW\` | Original Thornwake. Study landforms, water, terraforming, building, menu previews and design history. It has known flaws and is not the final specification. |
+| `docs/GAMEPLAY_DESIGN.md` in the old project | Agreed historical notes on professions, books, journals, practical skills, crafting and death. More specific than the old design bible. |
+| `Persistent_Fantasy_Life_RPG_Game_Design_Bible_v0.1.md` in the old project | Broader reference and possibilities. Reassess them against the present game. |
+| `docs/HALL_OF_FAME.md` in the old project | Alden’s naming, original role and mountain panorama art direction. |
+| `F:\Sage\BadCharacterStudio\` and [BadZoo](https://github.com/badsadcode/Badzoo) | Character animation and animal generation references. |
+| `D:\Sage\Riverborn\` | Canoe movement, flow and shared visual and physical waves. |
+| `E:\Claude\Projects\River\` | River flow, branching currents, depth, whitewater, falls, eddies, underwater effects and raft buoyancy. Riverborn’s water shader credits an earlier version of this project. |
+| [BadFactions](https://github.com/badsadcode/BadFactions) | Separately developed living-world simulation. |
+| [Thornwake2](https://github.com/badsadcode/Thornwake2) | Project repository name. Keep the game source and private design notes separate from public website deployment. |
+
+### The public journal
+
+[Wayfarer’s Wake on GitHub Pages](https://badsadcode.github.io/Thornwake2/) uses GitHub Actions for deployment. Give it the atmosphere of a field journal. Use a welcoming layout, real in-game pictures, everyday language and occasional dry humour. Tell readers what changed for the person walking the trail. Explain a river by describing what happened to Alden when he tried to swim across it. Save the engineering details for development notes.
+
+The first three entries are *The first explorer*, *Six reasons to get lost* and *A light across the water*. Possible later stories include the first crooked dock, following rain from the mountains to the coast and coming home under sail. Publish features as playable only when they are. This handbook is internal and contains spoilers.
+
+## Playtest questions
+
+These are practical ways to judge the vision, rather than a promised release schedule.
+
+1. **The land.** Fly over two seeds and identify a ridge, headwaters, tributaries, a lake outlet, a broad valley, a good building site and a route to the coast. Do the water and slopes agree? Does each place have its own silhouette?
+2. **The walk.** Walk down an open ridge into dense trees at dusk. Watch the far treeline, ground cover, shadows, fog and frame times. Can you see a warm window and actually walk there?
+3. **The home.** Build a raised cottage and pier using the same joints a village would use. Reach the underside from above and the roof from below. Leave, quit, reopen the world and inspect every connection.
+4. **The current.** Predict what a river will do from the surface, then swim it. Later repeat the experiment in a boat and in a storm. Can an inexperienced sailor recognise shelter?
+5. **The living world.** Leave a village short of supplies. Return after a few days. Can the player infer what happened by looking and talking to people?
+6. **The craft.** Learn an unfamiliar joint from someone else, use it at home and leave an instruction book for a friend. Is there a reason to value a skilled carpenter?
+7. **The explorer.** Let someone discover Alden without a waypoint. Do they understand who he was and why this particular view mattered to him?
+
+When a decision changes, update the relevant section. Keep experiments, future ambitions and what a player can do today distinguishable.
+

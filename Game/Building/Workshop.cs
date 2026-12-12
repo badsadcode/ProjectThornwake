@@ -1,0 +1,226 @@
+using Godot;
+using System;
+using System.Linq;
+using static System.Math;
+using V = Godot.Vector3;
+
+public partial class Main
+{
+    bool workshop, creative, snapped, free;
+    Part selected;
+    int socket = -1, anchorOffset;
+    float twist, angle;
+    V joint;
+    Timber aimed;
+    string reason = "";
+    void SelectPart(Part kind)
+    {
+        plan = -1; map = false; workshop = true; selected = kind;
+        category=Array.FindIndex(groups,g=>g.Contains(kind));
+        socket = -1; anchorOffset = 0; twist = 0; flash = 0;
+    }
+    void StopBuilding()
+    {
+        if(choosing) Picker(false);
+        workshop = false; plan = -1; ghost.Visible = false;
+        ghost.Rotation = V.Zero;
+    }
+    bool WorkshopKey(InputEventKey key)
+    {
+        Key code=key.Keycode;
+        if(code==Key.F7)
+        {
+            creative=!creative;
+            if(creative && !workshop) SelectPart(Part.Floor);
+            Tell(creative?"Creative building   ·   Double reach and free camps":"Creative building off");
+            return true;
+        }
+        if(code==Key.B)
+        {
+            if(workshop) StopBuilding(); else SelectPart(selected);
+            return true;
+        }
+        if(!workshop) return false;
+        if(code==Key.Tab) { Picker(true); return true; }
+        if(code==Key.V)
+        {
+            var list=groups[category];
+            SelectPart(list[(Array.IndexOf(list,selected)+1)%list.Length]); return true;
+        }
+        if(code>=Key.Key1 && code<=Key.Key8)
+        {
+            SelectPart((Part)((int)code-(int)Key.Key1)); return true;
+        }
+        if(code is Key.Key9 or Key.Key0)
+        {
+            StopBuilding(); plan=code==Key.Key9?0:1; return true;
+        }
+        if(code is Key.Q or Key.E)
+        {
+            int dir=code==Key.E?1:-1;
+            if(key.CtrlPressed) anchorOffset+=dir;
+            else
+            {
+                int count=joints[(int)selected].Length+1;
+                socket=(socket+1+dir+count)%count-1;
+            }
+            return true;
+        }
+        if(code==Key.M) StopBuilding();
+        return false;
+    }
+    void WorkshopMouse(InputEventMouseButton e)
+    {
+        if(e.ButtonIndex==MouseButton.Right) { StopBuilding(); return; }
+        if(e.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
+        {
+            float delta=(e.AltPressed?2.5f:22.5f)*(e.ButtonIndex==MouseButton.WheelUp?1:-1);
+            twist=Mathf.Wrap(twist+Mathf.DegToRad(delta),-Mathf.Pi,Mathf.Pi);
+            return;
+        }
+        Preview();
+        if(e.ButtonIndex==MouseButton.Middle)
+        {
+            if(aimed==null) { Tell("Aim at a timber piece"); return; }
+            data.Pieces.Remove(aimed);
+        }
+        else if(e.ButtonIndex==MouseButton.Left)
+        {
+            if(!valid) { Tell(reason); return; }
+            data.Pieces.Add(new(selected,ox+(double)target.X,target.Y,oz+(double)target.Z,angle));
+        }
+        else return;
+        StreamTimber(); Do("Craft"); Save();
+        anchorOffset=0;
+    }
+
+    // Aim through the centre of the screen. A narrow magnet around the hit
+    // lets the reticle run just beyond the silhouette of a floor or beam.
+    Timber Pick(V eye,V ray,out V hit,out bool ground,out bool direct)
+    {
+        float reach=eye.DistanceTo(hero.Position)+(creative?17:8);
+        ground=false;
+        for(float t=.12f;t<=reach;t+=.12f)
+        {
+            V p=eye+ray*t;
+            if(p.Y>land.Top(ox+(double)p.X,oz+(double)p.Z)) continue;
+            reach=t; ground=true; break;
+        }
+        hit=eye+ray*reach;
+        Timber choice=null;
+        float best=reach+.35f;
+        direct=false;
+        foreach(var p in rendered.Keys)
+        {
+            V centre=Origin(p);
+            if(centre.DistanceSquaredTo(hero.Position)>(creative?400:121)) continue;
+            V o=Turn(eye-centre,-p.Angle), r=Turn(ray,-p.Angle);
+            float near=-o.Dot(r);
+            if((o+r*near).LengthSquared()>8) continue;
+            for(float t=Max(.1f,near-2.7f);t<=Min(reach+.06f,near+2.7f);t+=.046f)
+            {
+                V q=o+r*t;
+                if(!Inside(p.Kind,q,.22f)) continue;
+                bool exact=Inside(p.Kind,q,.008f);
+                if(direct && !exact || exact==direct && t>=best) continue;
+                choice=p; direct=exact; best=t; hit=eye+ray*t;
+                if(exact) break;
+            }
+        }
+        return choice;
+    }
+    static bool Deck(Part k) => Flat(k)||Pitched(k)||k==Part.Stairs;
+    V Connect(Timber host,V hit)
+    {
+        V origin=Origin(host);
+        V local=Turn(hit-origin,-host.Angle);
+        var points=joints[(int)host.Kind];
+        int nearest=0;
+        float min=float.MaxValue;
+        for(int i=0;i<points.Length;i++)
+        {
+            if(Deck(host.Kind) && anchorOffset==0)
+            {
+                if(selected==Part.Post && i<4) continue;
+                if(selected!=Part.Post && i>=4) continue;
+            }
+            float d=local.DistanceSquaredTo(points[i]);
+            if(d<min) { min=d; nearest=i; }
+        }
+        int index=((nearest+anchorOffset)%points.Length+points.Length)%points.Length;
+        V anchor=points[index];
+        joint=origin+Turn(anchor,host.Angle);
+        float basis=host.Angle;
+        int source=0;
+        if(Deck(host.Kind))
+        {
+            bool side=Abs(anchor.X)>.9f && Abs(anchor.Z)<.1f;
+            if(side) basis+=Mathf.Pi/2;
+            if(Deck(selected))
+            {
+                if(side ? anchor.X<0 : anchor.Z>0) basis+=Mathf.Pi;
+                if(selected==Part.Stairs && Flat(host.Kind))
+                {
+                    basis+=Mathf.Pi; source=1;
+                }
+            }
+        }
+        else if(Panel(host.Kind)||host.Kind==Part.Beam)
+        {
+            if(Abs(anchor.X)>.9f && (Panel(selected)||selected==Part.Beam))
+            {
+                source=selected==Part.Beam ? (anchor.X>0?0:1) : (anchor.X>0?1:2);
+            }
+            if(selected==Part.Post && anchor.Y<.1f) source=1;
+        }
+        else if(host.Kind==Part.Post)
+        {
+            if(selected==Part.Post && index==0) source=1;
+            if(selected==Part.Beam) source=0;
+            if(Flat(selected)) source=4;
+        }
+        angle=basis+twist;
+        return joint-Turn(joints[(int)selected][socket<0?source:socket],angle);
+    }
+    void Preview()
+    {
+        V ray=-cam.GlobalBasis.Z;
+        Timber host=Pick(cam.Position,ray,out V hit,out bool ground,out bool direct);
+        aimed=direct?host:null;
+        free=Input.IsPhysicalKeyPressed(Key.Shift);
+        snapped=host!=null&&!free;
+        angle=twist;
+        if(snapped) target=Connect(host,hit);
+        else
+        {
+            if(!ground && host==null) hit=hero.Position+Forward*5.5f;
+            target=hit;
+            if(host==null || !direct)
+            {
+                double x=ox+(double)hit.X,z=oz+(double)hit.Z;
+                target.Y=land.Top(x,z)+(Flat(selected)||selected==Part.Beam?.19f:-.04f);
+            }
+            if(socket>=0) target-=Turn(joints[(int)selected][socket],angle);
+        }
+        reason=!ground && host==null && ray.Y>.08f ? "Aim at an existing piece" : PlacementError();
+        valid=reason=="";
+        ghost.Mesh=kit[selected]; ghost.Position=target; ghost.Rotation=V.Up*angle; ghost.Visible=!choosing && (host!=null || ground || ray.Y<=.08f);
+        ((StandardMaterial3D)ghost.MaterialOverride).AlbedoColor=valid?new(.38f,1,.77f,.57f):new(1,.24f,.08f,.55f);
+    }
+    string PlacementError()
+    {
+        double x=ox+(double)target.X,z=oz+(double)target.Z;
+        if(target.DistanceTo(hero.Position)>(creative?18:9) || Max(Abs(x),Abs(z))>data.Size*500-2) return "Out of reach";
+        if(land.AtSummit(x,z,5) || data.Camp.Any(b=>Max(Abs(x-b.X),Abs(z-b.Z))<4) ||
+            Nearby(x,z,17).Any(s=>s.Kind==10)) return "Leave space for existing buildings";
+        V foot=Turn(hero.Position-target,-angle);
+        if(Inside(selected,foot+V.Up*.45f,.13f)||Inside(selected,foot+V.Up*1.35f,.13f)) return "Step clear";
+        foreach(var p in rendered.Keys)
+        {
+            if(p.Kind!=selected || Origin(p).DistanceSquaredTo(target)>.0025f) continue;
+            float period=Flat(selected)?Mathf.Pi/2:Deck(selected)?Mathf.Tau:Mathf.Pi;
+            if(selected==Part.Post || Abs(Math.IEEERemainder(angle-p.Angle,period))<.012) return "Already built";
+        }
+        return "";
+    }
+}

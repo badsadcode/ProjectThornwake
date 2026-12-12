@@ -1,26 +1,52 @@
 # Wayfarer’s Wake
 
+**[Game design handbook](docs/Wayfarers-Wake.md)** · [Original Alden concept sheet](docs/Art/Alden-Wayfarer.png)
+
+The handbook records the game vision, playable systems, long-term plans, open decisions and the history of Alden Wayfarer.
+
 Thornwake is the internal project name and the original save folder. Alden Wayfarer, the first explorer, is our playable character during development. He will not be a playable character in the finished game.
 
 [Read the development journal](https://badsadcode.github.io/Thornwake2/). Only the devlog and its Pages workflow are published on the public repository’s main branch. The local pages branch tracks the website’s separate history.
 
-Run **Play.bat** on this PC. It uses .NET 10, the local Godot 4.8 Mono packages in NuGet.Config and the engine in F:\Godot4.8. The first launch includes an asset import. You can also open project.godot in the Mono editor and press F5.
+Run **dist/WayfarersWake.exe** to play the standalone Windows build. The executable contains its assets and .NET runtime. For development, run **Play.bat** on this PC. It uses .NET 10, the local Godot 4.8 Mono packages in NuGet.Config and the engine in F:\Godot4.8. The first launch includes an asset import. You can also open project.godot in the Mono editor and press F5.
 
-## River highlands and debug flight
+## Project layout
 
-Choose **Settle the river highlands** for the newest geography. The **Continue** button returns to the last played world. The three save generations use separate prefixes (`valley`, `wild`, `reach`) so even the same seed and size can have separate homes.
+- **docs/** holds the internal design handbook and concept art.
+- **Game/** contains Core, World, Building, UI, Wildlife and Exploration.
+- **Assets/** contains character models, face textures and shaders.
+- **Tests/** contains the scripted game checks. Editor captures go to **Artifacts/Captures/**. Exported test runs use the verification folder under the game's user data.
+- **dist/** stores the local release. **devlog/** is kept separate from the game.
+
+## New worlds and debug flight
+
+Choose **Settle Headwaters** to try the latest geography. Headwaters traces downhill drainage, erodes valleys and keeps the larger, deeper lakes. Rivers end at the shore and can resume downstream. F6 then J cycles through a river, basin, confluence and high summit selected from the central region. If a feature is missing, the tour falls back to the summit.
+
+The older Divide and Atlas terrain remains available through saved worlds. Reroll the seed for another landscape. **Continue** returns to the last played world, preserving its original generation. Saves with the prefixes `headwaters`, `divide`, `atlas`, `valley`, `wild` and `reach` remain separate. The title backdrop uses the original valley. Headwaters, Atlas and Divide worlds choose a dry starting site by surveying their own landscape.
+
+The following fixed coordinates apply only to the earlier river highlands (`reach`).
 
 Walk south from the opening meadow to follow the river uphill. The water forks near Z 86 and runs over a rocky shelf near Z 186. The upper lake sits at Z 436, 55 m above the lower lake. Swimmers drift downstream, faster through whitewater. The current is a gameplay approximation. Water levels follow the generated terrain profile and do not yet respond to digging.
 
 In the highlands, press **F6**, then **J** repeatedly to visit the rapids, upper lake, confluence and lower lake. Press **F6** again to return to your original position.
 
-Press **F6** in play to enter a free camera. WASD moves horizontally, the mouse looks around, Space or E ascends and Ctrl or Q descends. Hold Shift to speed up or Alt to slow down. **T** cycles daylight, dusk, night and morning. **M** opens the chart. **H** hides the flight overlay. F6 returns you to Alden. Flight pauses the survival clock and preserves the grounded position even if you save and quit from the pause menu.
+Press **F6** in play to enter a free camera. WASD moves horizontally, the mouse looks around, Space or E ascends and Ctrl or Q descends. Hold Shift to speed up or Alt to slow down. **T** cycles daylight, dusk, night and morning. **M** opens the chart. **H** hides the flight overlay. **K** previews the one monument to Alden in this world. On foot, approach the front and press **E** to read the inscription and earn his mountain seal on the map. Press **E** again or **Esc** to step back. F6 returns you to Alden. Flight pauses the survival clock and preserves the grounded position even if you save and quit from the pause menu.
 
 Follow the river north toward the lake near X −44, Z −296. The flight overlay and map name each region. Redrock has sandstone terraces, flat-topped trees and lizards. Look for pale willows, herons and frogs in the Fen. The Frostfell has snow-covered firs, owls and white hares. The Sunmeadow has wildflowers and kestrels. Watch for deer among the birches and maples of Amberwood and the evergreens of Pinewood.
 
+## Timber workshop
+
+Press **B** for a live preview. **Tab** frees the cursor to pick one of five categories and click a picture. **V** cycles the current category. **Ctrl + wheel** zooms while building. Outside the workshop, use the wheel alone. Zoom all the way in for first person. Page Up and Page Down also adjust zoom. You can look vertically up or down.
+
+The original quick keys are available when the cursor is captured. Choose **1** floor, **2** post, **3** beam, **4** wall, **5** doorway, **6** window, **7** stairs, or **8** roof. **9** and **0** switch to the campfire and lean-to. Timber pieces are free during this prototype. **F7** doubles your reach and makes camp buildings and upgrades free for the session.
+
+Aim at a corner or edge. The ring marks the joint. Turn with the wheel in 22.5° steps, or hold Alt for 2.5° steps. **Q / E** change the point on the new piece, **Ctrl + Q / E** change the point on the existing piece. Hold **Shift** to ignore snapping. Reselect a piece to restore automatic snapping and rotation. Left click places repeatedly, middle click dismantles the timber piece under the dot, and right click or **B** closes the workshop.
+
+Try building a pier. Lay a floor at the shoreline, look toward its far edge and click to extend. Select a post with **2**, press **Q** once to use the top end, and aim at a deck corner to extend it downward. Place stairs on the shoreward edge to walk up from below. The prototype allows overlapping and unsupported builds.
+
 ## Your first evening
 
-Start with seed 1729. The village is downstream in view across the river. Walk to the trees left of the meadow and use **E** to gather wood. A single tree gives the five logs needed for a lean-to. Come back to open ground and face north using **M** to check your heading. Press **B**, then click when the preview turns green. The entrances face south. **R** beside the shelter takes you to sunrise.
+In the previous river highlands, start with seed 1729. The village is downstream in view across the river. Walk to the trees left of the meadow and use **E** to gather wood. A single tree gives the five logs needed for a lean-to. Come back to open ground and face north using **M** to check your heading. Press **2** outside the workshop, then click when the preview turns green. The entrances face south. **R** beside the shelter takes you to sunrise.
 
 | Input | Action |
 | --- | --- |
@@ -28,8 +54,8 @@ Start with seed 1729. The village is downstream in view across the river. Walk t
 | Shift, Ctrl, Space | Run, stalk quietly, jump |
 | E | Gather, catch a nearby hare, cook or trade |
 | F | Eat a meal |
-| B, 1, 2 | Build mode, fire, lean-to |
-| Left click or E, right click | Confirm or cancel placement |
+| B, 1, 2 | Timber workshop, campfire, lean-to (outside the workshop) |
+| Left click or E, right click | Confirm or cancel a campfire or lean-to |
 | U | Upgrade the closest shelter or cabin |
 | R, G | Sleep, harvest a homestead planter once per day |
 | M, H | Local chart, toggle control hints |
@@ -42,8 +68,10 @@ Stay close to a hare while holding Ctrl to catch it. Stags graze and flee. A fir
 
 The world size doubles from 8 through 4096 km per side. Reroll the seed for another valley. Each seed and size has its own save. Use **Cycle saved worlds** followed by **Open this world** to revisit an older one. Continue loads the most recent save. Saves are under `%APPDATA%\Godot\app_userdata\Thornwake`. The game saves every 28 seconds during play, on building, sleeping, pausing and normal exit.
 
-The engine generates a 21 by 21 grid of 64 m tiles around the player with three detail levels. Distant regions are regenerated from the seed. Buildings and resource changes are recorded separately. Animals and traders resume local behavior when loaded. Individual roaming paths are transient.
+The engine generates a 21 by 21 grid of 64 m tiles around the player with three detail levels. Headwaters, the Divide and Atlas also stream a lower-detail landscape beyond those tiles. It samples the same heights and water levels, with atmospheric visibility up to about 1.9 km in clear weather. F3 reduces this to about 1.2 km. Other world types retain their previous terrain range. Distant regions are regenerated from the seed. Buildings and resource changes are recorded separately. Animals and traders resume local behavior when loaded. Individual roaming paths are transient.
 
-Run the Godot console executable with `--path . -- test` after building for a scripted render and persistence check. This uses a separate verification save directory. The movement benchmark follows a scripted path and bypasses player collision.
+Export with the Godot 4.8 Mono console using `--headless --path . --export-release "Windows Desktop" dist/WayfarersWake.exe`. The preset uses the official 4.8 Mono Windows x64 release template under `.godot/templates/`. After clearing this cache, extract `templates/windows_release_x86_64.exe` from the official Mono template archive into `.godot/` again. The Windows runtime packages must be restored from NuGet on a fresh machine.
+
+Run the Godot console executable with `--path . -- test` after building for a scripted render and persistence check. This uses a separate verification save directory. The movement benchmarks follow scripted paths and bypass player collision. Use `--path . -- test headwaters` for six drainage checks, a landing and reload test, and a return to the old seed 911 confluence camera. The Divide checks cover drainage on six seeds, landing, save reload, continental coordinates and a traversal on seed 1729. The Atlas run traverses 174 m west of the seed 911 landing on high settings. It logs the total time for 300 frames and the longest interval between samples. These measurements include frame pacing and depend on the machine and display settings.
 
 Alden and the trader are exports from BadCharacters Studio. Alden uses the Wayfarer preset with back and prop set to none. Wildlife, structures, vegetation, sounds, and shaders are made for this project.
