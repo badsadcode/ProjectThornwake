@@ -140,7 +140,7 @@ public partial class Main
             Color status=g.valid?mint:coral;
             Panel(34,31,348,79,.87f);
             Text(g.creative?"CREATIVE    /    DOUBLE REACH":"WOODWORK    /    PRACTICE",53,61,17,gold);
-            Text(g.selected.ToString(),53,94,27,paper,true);
+            Text(g.selected.Name,53,94,27,paper,true);
             Text($"{Mathf.PosMod(Mathf.RadToDeg(g.angle),360):0.#}°",278,92,21,paper);
             Panel(1030,31,536,56,.79f);
             Text("Wheel   Rotate      Alt   Fine      Shift   Free placement",1298,67,20,paper,false,true);
@@ -155,7 +155,7 @@ public partial class Main
                 DrawArc(pt,8,0,Mathf.Tau,32,status,3,true);
                 DrawCircle(pt,2,status);
             }
-            string pin=g.socket<0?"Auto":g.selected==Part.Post?(g.socket==1?"Top end":"Foot"):$"Point {g.socket+1}";
+            string pin=g.socket<0?"Auto":g.selected.Type==PieceType.Post?(g.socket==1?"Top end":"Foot"):$"Point {g.socket+1}";
             string state=g.free?"Free":g.snapped?"Snapped":"Ground";
             string caption=g.valid?$"{state}    ·    {pin}":g.reason;
             float w=sans.GetStringSize(caption,HorizontalAlignment.Left,-1,20).X+40;

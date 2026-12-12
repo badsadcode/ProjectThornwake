@@ -1,0 +1,68 @@
+{
+  "_comment": [
+    "Workshop pieces, loaded at startup (Game/Content/Content.cs). Add a piece by adding an entry; no code needed.",
+    "Units: metres, +Y up, the piece faces local -Z. A floor's datum is its finished top.",
+    "type: deck (floors, stairs, roofs), panel (walls and anything standing on an edge), post or beam.",
+    "rise: how far a deck climbs across its 2 m depth toward -Z (0 flat, 1 roof pitch, 2 stairs).",
+    "height: panel height (2 or 1). outline: gable makes a panel triangular. opening: a gap in a panel",
+    "(halfWidth, top, optional bottom) used by collision and aiming.",
+    "slot: quick key 1-8 while the cursor is captured. cost: item id -> count (see items.json).",
+    "shape: either {builder: name} for the original hand-made meshes in Joinery.cs, or {recipe: [...]}:",
+    "  each part is a box [centre x, y, z, width, height, depth] in a palette colour, optional tilt (about X)",
+    "  and roll (about Z) in radians, optional repeat with step [dx, dy, dz], and tints cycled per copy."
+  ],
+  "palette": {
+    "heart": "75442c", "edge": "523226", "plank": "b57948", "stone": "998f83", "masonry": "9d938b",
+    "thatch": "dbaf58", "slate": "526072", "tile": "874437", "shutter": "446b67"
+  },
+  "categories": ["Floors", "Framing", "Walls", "Openings", "Roofing"],
+  "pieces": [
+    { "id": "floor", "name": "Floor", "category": "Floors", "slot": 1, "type": "deck", "rise": 0, "cost": { "wood": 2 },
+      "shape": { "builder": "Floor" } },
+    { "id": "slats", "name": "Slats", "category": "Floors", "type": "deck", "rise": 0, "cost": { "wood": 2 },
+      "shape": { "builder": "Slats" } },
+    { "id": "flagstone", "name": "Flagstone", "category": "Floors", "type": "deck", "rise": 0, "cost": { "stone": 3 },
+      "shape": { "builder": "Flagstone" } },
+    { "id": "stairs", "name": "Stairs", "category": "Floors", "slot": 7, "type": "deck", "rise": 2, "cost": { "wood": 3 },
+      "shape": { "builder": "Stairs" } },
+
+    { "id": "post", "name": "Post", "category": "Framing", "slot": 2, "type": "post", "cost": { "wood": 1 },
+      "shape": { "recipe": [
+        { "box": [0, 1, 0, 0.195, 2, 0.195], "color": "heart" },
+        { "box": [0, 0.1, 0, 0.226, 0.117, 0.226], "color": "edge", "repeat": 2, "step": [0, 1.8, 0] } ] } },
+    { "id": "beam", "name": "Beam", "category": "Framing", "slot": 3, "type": "beam", "cost": { "wood": 1 },
+      "shape": { "recipe": [ { "box": [0, -0.09, 0, 2, 0.18, 0.186], "color": "heart" } ] } },
+    { "id": "cross_frame", "name": "Cross frame", "category": "Framing", "type": "panel", "height": 2, "cost": { "wood": 2 },
+      "shape": { "builder": "CrossFrame" } },
+    { "id": "portico", "name": "Portico", "category": "Framing", "type": "panel", "height": 2, "cost": { "wood": 2 },
+      "opening": { "halfWidth": 0.81, "top": 1.78 }, "shape": { "builder": "Portico" } },
+
+    { "id": "wall", "name": "Wall", "category": "Walls", "slot": 4, "type": "panel", "height": 2, "cost": { "wood": 3 },
+      "shape": { "builder": "Wall" } },
+    { "id": "half_wall", "name": "Half wall", "category": "Walls", "type": "panel", "height": 1, "cost": { "wood": 2 },
+      "shape": { "builder": "HalfWall" } },
+    { "id": "rail", "name": "Rail", "category": "Walls", "type": "panel", "height": 1, "cost": { "wood": 1 },
+      "shape": { "builder": "Rail" } },
+    { "id": "masonry", "name": "Masonry", "category": "Walls", "type": "panel", "height": 2, "cost": { "stone": 4 },
+      "shape": { "builder": "Masonry" } },
+
+    { "id": "doorway", "name": "Doorway", "category": "Openings", "slot": 5, "type": "panel", "height": 2, "cost": { "wood": 2 },
+      "opening": { "halfWidth": 0.53, "top": 1.88 }, "shape": { "builder": "Doorway" } },
+    { "id": "window", "name": "Window", "category": "Openings", "slot": 6, "type": "panel", "height": 2, "cost": { "wood": 3 },
+      "opening": { "halfWidth": 0.53, "bottom": 0.84, "top": 1.88 }, "shape": { "builder": "Window" } },
+    { "id": "shutter", "name": "Shutter", "category": "Openings", "type": "panel", "height": 2, "cost": { "wood": 4 },
+      "shape": { "builder": "Shutter" } },
+
+    { "id": "roof", "name": "Roof", "category": "Roofing", "slot": 8, "type": "deck", "rise": 1, "cost": { "wood": 2 },
+      "shape": { "builder": "Roof" } },
+    { "id": "thatch", "name": "Thatch", "category": "Roofing", "type": "deck", "rise": 1, "cost": { "wood": 2 },
+      "shape": { "builder": "Thatch" } },
+    { "id": "slate", "name": "Slate", "category": "Roofing", "type": "deck", "rise": 1, "cost": { "wood": 1, "stone": 2 },
+      "shape": { "builder": "Slate" } },
+    { "id": "gable", "name": "Gable", "category": "Roofing", "type": "panel", "height": 1, "outline": "gable", "cost": { "wood": 2 },
+      "shape": { "builder": "Gable" } }
+  ],
+  "_legacy_order": "Saves from before content files stored pieces as numbers in this order:",
+  "legacy": ["floor", "post", "beam", "wall", "doorway", "window", "stairs", "roof", "flagstone", "slats",
+             "half_wall", "rail", "cross_frame", "masonry", "portico", "shutter", "gable", "thatch", "slate"]
+}

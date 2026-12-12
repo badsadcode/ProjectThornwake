@@ -36,7 +36,7 @@ public partial class Main
     // Joint points in absolute world coordinates (doubles: pieces can be kilometres from the origin).
     static (double X, double Y, double Z)[] WorldJoints(Timber p)
     {
-        var local = joints[(int)p.Kind];
+        var local = p.Kind.Joints;
         var world = new (double, double, double)[local.Length];
         for (int i = 0; i < local.Length; i++)
         {

@@ -138,6 +138,10 @@ A first complete test home is a timber cottage on a riverbank with a working fir
 
 **Direction: data-driven content.** Building pieces, items and recipes belong in content files that are loaded at startup, so a new piece, item or recipe does not need new code. Every building element from the original Thornwake gets an equivalent here.
 
+**Playable data.** Since 12 December 2026 the 19 workshop pieces and their costs live in `Content/pieces.json` and items in `Content/items.json`. A piece's behaviour (deck, panel, post or beam; rise; height; opening; gable outline) decides its joints, collision and snapping. Shapes start as recipes of boxes (Tom's choice); the original hand-made meshes remain as named builders, and GLB models can be added later where a piece needs them. Saves store pieces by id, and older saves that stored numbers still load.
+
+**Still to add from the original Thornwake.** Foundations (full, on stilts, half, quarter, triangle), half, quarter and triangle floors, half-width, quarter and diagonal walls, low gables and peaks, a working door, steep stairs and steps, diagonal and narrow fences, the roof family (ridge, outer and inner corners, peak, steep and low pitch, flat), camp pieces in the workshop, stations (workbench, carpenter, kiln, forge, cooking, oven) with recipes, and decor (chair, table, planter, painting, lantern, rug).
+
 **Open.** How should moving terrain affect foundations, water and neighbours? Which options belong in creative mode and which should be available everywhere?
 
 ## Settlements and factions

@@ -53,22 +53,22 @@ public partial class Main
         Check(!workshop && !ghost.Visible,"exit workshop");
         Begin(last);
         Check(rendered.Count==3 && data.Pieces.Contains(tile) && Math.Abs(hero.Position.Y-y)<.01,"reload dock and footing");
-        Check(Inside(Part.Wall,V.Up,0) && !Inside(Part.Doorway,V.Up,0),"door opening");
+        Check(Inside(Part.Get("wall"),V.Up,0) && !Inside(Part.Get("doorway"),V.Up,0),"door opening");
         // Stage a partly framed pier for a render check.
         void AddPiece(Part k,float x,float dy,float z,float a=0) =>
             data.Pieces.Add(new(k,tile.X+x,y+dy,tile.Z+z,a));
         for(int i=-1;i<=1;i++) for(int j=0;j<3;j++)
         {
-            AddPiece(Part.Floor,i*2,0,-2*j);
-            AddPiece(Part.Post,i*2-1,-2,-2*j-1);
+            AddPiece(Part.Get("floor"),i*2,0,-2*j);
+            AddPiece(Part.Get("post"),i*2-1,-2,-2*j-1);
         }
-        AddPiece(Part.Window,-2,0,-5);
-        AddPiece(Part.Wall,0,0,-5);
-        AddPiece(Part.Doorway,2,0,-5);
-        AddPiece(Part.Wall,-3,0,-4,Mathf.Pi/2);
-        AddPiece(Part.Post,-3,0,-1);
-        AddPiece(Part.Beam,-3,2,-2,Mathf.Pi/2);
-        AddPiece(Part.Post,3,0,-3);
+        AddPiece(Part.Get("window"),-2,0,-5);
+        AddPiece(Part.Get("wall"),0,0,-5);
+        AddPiece(Part.Get("doorway"),2,0,-5);
+        AddPiece(Part.Get("wall"),-3,0,-4,Mathf.Pi/2);
+        AddPiece(Part.Get("post"),-3,0,-1);
+        AddPiece(Part.Get("beam"),-3,2,-2,Mathf.Pi/2);
+        AddPiece(Part.Get("post"),3,0,-3);
         StreamTimber();
         data.Yaw=.62f; pitch=.34f; Camera(0);
     }

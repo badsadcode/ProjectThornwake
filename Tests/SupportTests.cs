@@ -13,23 +13,24 @@ public partial class Main
         if(frame==1640) { StartWorld(911,"wake"); data.Pieces.Clear(); }
         if(frame==1641 && StreamBusy) { frame--; return; }
         if(frame!=1650) return;
+        TestContent();
         creative=false;
         double gx=land.Landing.X, gz=land.Landing.Z;
         float ground=land.Height(gx,gz);
-        var post=new Timber(Part.Post,gx,ground-.04f,gz,0);
+        var post=new Timber(Part.Get("post"),gx,ground-.04f,gz,0);
         Check(WouldStand(post),"post on the ground stands");
         data.Pieces.Add(post);
         // A beam whose end meets the top of the post.
-        var beam=new Timber(Part.Beam,gx+1,post.Y+2,gz,0);
+        var beam=new Timber(Part.Get("beam"),gx+1,post.Y+2,gz,0);
         Check(WouldStand(beam),"beam resting on a post stands");
         data.Pieces.Add(beam);
-        var floating=new Timber(Part.Beam,gx+1,post.Y+4.5f,gz,0);
+        var floating=new Timber(Part.Get("beam"),gx+1,post.Y+4.5f,gz,0);
         Check(!WouldStand(floating),"beam in mid-air is refused");
         Check(LeftHanging(post)==1 && LeftHanging(beam)==0,"the post carries the beam; the beam carries nothing");
 
         // The same through the workshop, with the hero standing a few metres away.
         data.X=gx-4; data.Z=gz; Camera(0);
-        selected=Part.Beam; angle=0; target=Origin(floating);
+        selected=Part.Get("beam"); angle=0; target=Origin(floating);
         Check(PlacementError().StartsWith("Needs support"),"workshop explains the missing support");
         creative=true;
         Check(PlacementError()=="","creative mode builds without support");
@@ -40,36 +41,36 @@ public partial class Main
         if(shore==null) { Check(false,"found an open-water shore"); GetTree().Quit(1); return; }
         var (bx,bz,yaw)=shore.Value;
         float deck=land.Top(bx,bz)+.19f;
-        var first=new Timber(Part.Floor,bx,deck,bz,yaw);
+        var first=new Timber(Part.Get("floor"),bx,deck,bz,yaw);
         Check(WouldStand(first),"first pier floor on the bank stands");
         data.Pieces.Add(first);
         V out2=Turn(V.Forward*2,yaw);
-        var second=new Timber(Part.Floor,bx+out2.X,deck,bz+out2.Z,yaw);
-        var third=new Timber(Part.Floor,bx+2*out2.X,deck,bz+2*out2.Z,yaw);
+        var second=new Timber(Part.Get("floor"),bx+out2.X,deck,bz+out2.Z,yaw);
+        var third=new Timber(Part.Get("floor"),bx+2*out2.X,deck,bz+2*out2.Z,yaw);
         Check(WouldStand(second),"pier extends from the bank floor");
         data.Pieces.Add(second);
         Check(WouldStand(third),"and on outward over the water");
         data.Pieces.Add(third);
-        var adrift=new Timber(Part.Floor,bx+8*out2.X,land.Level(bx+8*out2.X,bz+8*out2.Z)+.19f,bz+8*out2.Z,yaw);
+        var adrift=new Timber(Part.Get("floor"),bx+8*out2.X,land.Level(bx+8*out2.X,bz+8*out2.Z)+.19f,bz+8*out2.Z,yaw);
         Check(!WouldStand(adrift),"a floor floating out on the water is refused");
         Check(LeftHanging(first)>0 || LeftHanging(second)>0,"pier floors carry the ones beyond them");
 
         // Materials: the workshop names the shortfall, and only paid pieces refund (in full).
         V out4=Turn(V.Forward*2,yaw)*3;
-        var fourth=new Timber(Part.Floor,bx+out4.X,deck,bz+out4.Z,yaw);
+        var fourth=new Timber(Part.Get("floor"),bx+out4.X,deck,bz+out4.Z,yaw);
         data.X=bx; data.Z=bz; Camera(0);
-        selected=Part.Floor; angle=yaw; target=Origin(fourth);
+        selected=Part.Get("floor"); angle=yaw; target=Origin(fourth);
         data.Wood=1; data.Stone=0;
         Check(PlacementError()=="Needs 1 more wood","workshop names the missing wood");
         data.Wood=5;
         Check(PlacementError()=="","with enough wood the floor can be built");
-        var paid=new Timber(Part.Slate,bx,deck,bz,yaw,Paid:true);
+        var paid=new Timber(Part.Get("slate"),bx,deck,bz,yaw,Paid:true);
         int wood=data.Wood, stone=data.Stone;
         Refund(paid);
         Check(data.Wood==wood+1 && data.Stone==stone+2,"a paid piece refunds in full");
         Refund(fourth);
         Check(data.Wood==wood+1 && data.Stone==stone+2,"a free piece refunds nothing");
-        data.Pieces.Add(new Timber(Part.Floor,bx+out4.X,deck,bz+out4.Z,yaw,Paid:true));
+        data.Pieces.Add(new Timber(Part.Get("floor"),bx+out4.X,deck,bz+out4.Z,yaw,Paid:true));
 
         // A floating piece from an older save stays, and does not count as support.
         data.Pieces.Add(floating);

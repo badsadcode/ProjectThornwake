@@ -7,7 +7,7 @@ using V = Godot.Vector3;
 public partial class Main
 {
     bool workshop, creative, snapped, free;
-    Part selected;
+    Part selected = Part.Get("floor");
     int socket = -1, anchorOffset;
     float twist, angle;
     V joint;
@@ -31,7 +31,7 @@ public partial class Main
         if(code==Key.F7)
         {
             creative=!creative;
-            if(creative && !workshop) SelectPart(Part.Floor);
+            if(creative && !workshop) SelectPart(Part.Get("floor"));
             Tell(creative?"Creative building   ·   Double reach and free camps":"Creative building off");
             return true;
         }
@@ -49,7 +49,9 @@ public partial class Main
         }
         if(code>=Key.Key1 && code<=Key.Key8)
         {
-            SelectPart((Part)((int)code-(int)Key.Key1)); return true;
+            var quick=Part.BySlot((int)code-(int)Key.Key1+1);
+            if(quick!=null) SelectPart(quick);
+            return true;
         }
         if(code is Key.Key9 or Key.Key0)
         {
@@ -61,7 +63,7 @@ public partial class Main
             if(key.CtrlPressed) anchorOffset+=dir;
             else
             {
-                int count=joints[(int)selected].Length+1;
+                int count=selected.Joints.Length+1;
                 socket=(socket+1+dir+count)%count-1;
             }
             return true;
@@ -133,20 +135,20 @@ public partial class Main
         }
         return choice;
     }
-    static bool Deck(Part k) => Flat(k)||Pitched(k)||k==Part.Stairs;
+    static bool Deck(Part k) => k.Deck;
     V Connect(Timber host,V hit)
     {
         V origin=Origin(host);
         V local=Turn(hit-origin,-host.Angle);
-        var points=joints[(int)host.Kind];
+        var points=host.Kind.Joints;
         int nearest=0;
         float min=float.MaxValue;
         for(int i=0;i<points.Length;i++)
         {
             if(Deck(host.Kind) && anchorOffset==0)
             {
-                if(selected==Part.Post && i<4) continue;
-                if(selected!=Part.Post && i>=4) continue;
+                if(selected.Type==PieceType.Post && i<4) continue;
+                if(selected.Type!=PieceType.Post && i>=4) continue;
             }
             float d=local.DistanceSquaredTo(points[i]);
             if(d<min) { min=d; nearest=i; }
@@ -163,28 +165,28 @@ public partial class Main
             if(Deck(selected))
             {
                 if(side ? anchor.X<0 : anchor.Z>0) basis+=Mathf.Pi;
-                if(selected==Part.Stairs && Flat(host.Kind))
+                if(selected.Stairs && Flat(host.Kind))
                 {
                     basis+=Mathf.Pi; source=1;
                 }
             }
         }
-        else if(Panel(host.Kind)||host.Kind==Part.Beam)
+        else if(Panel(host.Kind)||host.Kind.Type==PieceType.Beam)
         {
-            if(Abs(anchor.X)>.9f && (Panel(selected)||selected==Part.Beam))
+            if(Abs(anchor.X)>.9f && (Panel(selected)||selected.Type==PieceType.Beam))
             {
-                source=selected==Part.Beam ? (anchor.X>0?0:1) : (anchor.X>0?1:2);
+                source=selected.Type==PieceType.Beam ? (anchor.X>0?0:1) : (anchor.X>0?1:2);
             }
-            if(selected==Part.Post && anchor.Y<.1f) source=1;
+            if(selected.Type==PieceType.Post && anchor.Y<.1f) source=1;
         }
-        else if(host.Kind==Part.Post)
+        else if(host.Kind.Type==PieceType.Post)
         {
-            if(selected==Part.Post && index==0) source=1;
-            if(selected==Part.Beam) source=0;
+            if(selected.Type==PieceType.Post && index==0) source=1;
+            if(selected.Type==PieceType.Beam) source=0;
             if(Flat(selected)) source=4;
         }
         angle=basis+twist;
-        return joint-Turn(joints[(int)selected][socket<0?source:socket],angle);
+        return joint-Turn(selected.Joints[socket<0?source:socket],angle);
     }
     void Preview()
     {
@@ -202,9 +204,9 @@ public partial class Main
             if(host==null || !direct)
             {
                 double x=ox+(double)hit.X,z=oz+(double)hit.Z;
-                target.Y=land.Top(x,z)+(Flat(selected)||selected==Part.Beam?.19f:-.04f);
+                target.Y=land.Top(x,z)+(Flat(selected)||selected.Type==PieceType.Beam?.19f:-.04f);
             }
-            if(socket>=0) target-=Turn(joints[(int)selected][socket],angle);
+            if(socket>=0) target-=Turn(selected.Joints[socket],angle);
         }
         reason=!ground && host==null && ray.Y>.08f ? "Aim at an existing piece" : PlacementError();
         valid=reason=="";
@@ -223,7 +225,7 @@ public partial class Main
         {
             if(p.Kind!=selected || Origin(p).DistanceSquaredTo(target)>.0025f) continue;
             float period=Flat(selected)?Mathf.Pi/2:Deck(selected)?Mathf.Tau:Mathf.Pi;
-            if(selected==Part.Post || Abs(Math.IEEERemainder(angle-p.Angle,period))<.012) return "Already built";
+            if(selected.Type==PieceType.Post || Abs(Math.IEEERemainder(angle-p.Angle,period))<.012) return "Already built";
         }
         if(!creative && !WouldStand(new(selected,x,target.Y,z,angle))) return "Needs support: touch the ground or a supported piece";
         if(!Affordable(selected)) return Shortfall(selected);

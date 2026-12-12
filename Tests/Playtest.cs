@@ -213,7 +213,7 @@ public partial class Main
         if(frame==659)
         {
             Snapshot("Workshop");
-            Check(workshop && ghost.Visible && snapped && selected==Part.Window, "live snapping preview after reload");
+            Check(workshop && ghost.Visible && snapped && selected==Part.Get("window"), "live snapping preview after reload");
             _Input(new InputEventKey { Pressed=true, Keycode=Key.Tab });
             Check(choosing && groups.SelectMany(g=>g).Distinct().Count()==19,"catalogue with 19 pieces");
         }
@@ -221,11 +221,11 @@ public partial class Main
         {
             Snapshot("Catalogue");
             ui.Choose(new Vector2(192,658)); ui.Choose(new Vector2(458,749));
-            Check(!choosing && selected==Part.Slats,"select floor variation by picture");
+            Check(!choosing && selected==Part.Get("slats"),"select floor variation by picture");
             for(int i=0;i<9;i++) _Input(new InputEventMouseButton { Pressed=true,ButtonIndex=MouseButton.WheelUp,CtrlPressed=true });
             _Input(new InputEventMouseMotion { Relative=new Vector2(0,-1000) }); Camera(0);
             Check(!hero.Visible && -cam.GlobalBasis.Z.Y>.9999 && twist==0,"first person vertical building");
-            var beam=new Timber(Part.Beam,data.X,hero.Position.Y+3.4f,data.Z,0);
+            var beam=new Timber(Part.Get("beam"),data.X,hero.Position.Y+3.4f,data.Z,0);
             data.Pieces.Add(beam); StreamTimber(); Preview();
             int before=data.Pieces.Count;
             _Input(new InputEventMouseButton { Pressed=true,ButtonIndex=MouseButton.Left });

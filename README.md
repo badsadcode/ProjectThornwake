@@ -17,6 +17,7 @@ Run **dist/WayfarersWake.exe** to play the standalone Windows build. The executa
 - **Assets/** contains character models, face textures and shaders.
 - **Tests/** contains the scripted game checks. Editor captures go to **Artifacts/Captures/**. Exported test runs use the verification folder under the game's user data.
 - **dist/** stores the local release. **devlog/** is kept separate from the game.
+- **Content/** holds the game's data: `pieces.json` (workshop pieces) and `items.json` (things you carry). Add a piece by adding an entry: its category, cost, behaviour (deck, panel, post or beam; rise; height; opening) and shape, either a recipe of boxes or one of the original hand-made builders. The format is explained at the top of each file. `Tests/ContentTests.cs` checks the files on every test run.
 
 ## New worlds and debug flight
 

@@ -1,0 +1,143 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using V = Godot.Vector3;
+
+// Data-driven content (Tom, 12 Dec 2026): workshop pieces and items live in Content/*.json and are
+// loaded on first use. Add a piece or item there; code only describes behaviour.
+
+public enum PieceType { Deck, Panel, Post, Beam }
+
+// A gap in a panel (doorway, window, portico), used by collision and aiming.
+public readonly record struct Opening(float HalfWidth, float Top, float Bottom);
+
+// One box of a recipe shape: centre, size, palette colour, tilt (about X) and roll (about Z),
+// optionally repeated along a step with a tint cycled per copy.
+public sealed record RecipeBox(V Centre, V Size, string Color, float Tilt, float Roll, int Repeat, V Step, float[] Tints);
+
+public sealed record Item(string Id, string Name, string Plural);
+
+// A workshop part, defined by Content/pieces.json.
+[JsonConverter(typeof(PartJson))]
+public sealed class Part
+{
+    public string Id { get; init; }
+    public string Name { get; init; }
+    public string Category { get; init; }
+    public int Slot { get; init; }          // quick key 1-8, 0 for none
+    public int Index { get; init; }         // load order: icon atlas cell
+    public PieceType Type { get; init; }
+    public int Rise { get; init; }          // decks: 0 flat, 1 roof pitch, 2 stairs
+    public float Height { get; init; } = 2; // panels
+    public bool GableOutline { get; init; }
+    public Opening? Opening { get; init; }
+    public IReadOnlyDictionary<string, int> Cost { get; init; }
+    public string Builder { get; init; }    // a hand-made mesh in Joinery.cs, or null for a recipe
+    public IReadOnlyList<RecipeBox> Recipe { get; init; }
+    public V[] Joints { get; set; }
+
+    public bool Deck => Type == PieceType.Deck;
+    public bool Flat => Deck && Rise == 0;
+    public bool Pitched => Deck && Rise == 1;
+    public bool Stairs => Deck && Rise == 2;
+    public bool Panel => Type == PieceType.Panel;
+    public override string ToString() => Id;
+
+    // Registry
+    static Dictionary<string, Part> byId;
+    static List<Part> all;
+    static string[] legacy;
+    public static IReadOnlyList<Part> All { get { Ensure(); return all; } }
+    public static IReadOnlyList<string> Categories { get; private set; }
+    public static IReadOnlyDictionary<string, Color> Palette { get; private set; }
+    public static IReadOnlyDictionary<string, Item> Items { get; private set; }
+    public static Part Get(string id) { Ensure(); return byId.TryGetValue(id, out var p) ? p : throw new KeyNotFoundException($"No piece '{id}' in Content/pieces.json"); }
+    public static Part BySlot(int slot) { Ensure(); return all.FirstOrDefault(p => p.Slot == slot); }
+    public static Part FromLegacy(int number) { Ensure(); return Get(legacy[number]); }
+    public static Part[][] Groups { get { Ensure(); return Categories.Select(c => all.Where(p => p.Category == c).ToArray()).ToArray(); } }
+
+    static void Ensure() { if (all == null) Load(); }
+    static string Read(string file) => Godot.FileAccess.GetFileAsString("res://Content/" + file);
+
+    static void Load()
+    {
+        using var items = JsonDocument.Parse(Read("items.json"));
+        Items = items.RootElement.GetProperty("items").EnumerateArray()
+            .Select(e => new Item(e.GetProperty("id").GetString(), e.GetProperty("name").GetString(), e.GetProperty("plural").GetString()))
+            .ToDictionary(i => i.Id);
+
+        using var doc = JsonDocument.Parse(Read("pieces.json"));
+        var root = doc.RootElement;
+        Palette = root.GetProperty("palette").EnumerateObject().ToDictionary(p => p.Name, p => new Color(p.Value.GetString()));
+        Categories = root.GetProperty("categories").EnumerateArray().Select(c => c.GetString()).ToArray();
+        legacy = root.GetProperty("legacy").EnumerateArray().Select(c => c.GetString()).ToArray();
+        all = new();
+        foreach (var e in root.GetProperty("pieces").EnumerateArray())
+        {
+            float F(string name, float fallback) => e.TryGetProperty(name, out var v) ? v.GetSingle() : fallback;
+            var shape = e.GetProperty("shape");
+            Opening? opening = null;
+            if (e.TryGetProperty("opening", out var o))
+                opening = new(o.GetProperty("halfWidth").GetSingle(), o.GetProperty("top").GetSingle(),
+                    o.TryGetProperty("bottom", out var b) ? b.GetSingle() : float.NegativeInfinity);
+            var part = new Part
+            {
+                Id = e.GetProperty("id").GetString(),
+                Name = e.GetProperty("name").GetString(),
+                Category = e.GetProperty("category").GetString(),
+                Slot = e.TryGetProperty("slot", out var s) ? s.GetInt32() : 0,
+                Index = all.Count,
+                Type = Enum.Parse<PieceType>(e.GetProperty("type").GetString(), true),
+                Rise = e.TryGetProperty("rise", out var r) ? r.GetInt32() : 0,
+                Height = F("height", 2),
+                GableOutline = e.TryGetProperty("outline", out var ol) && ol.GetString() == "gable",
+                Opening = opening,
+                Cost = e.GetProperty("cost").EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32()),
+                Builder = shape.TryGetProperty("builder", out var bld) ? bld.GetString() : null,
+                Recipe = shape.TryGetProperty("recipe", out var rec) ? rec.EnumerateArray().Select(ReadBox).ToArray() : null,
+            };
+            part.Joints = Main.Sockets(part);
+            all.Add(part);
+        }
+        byId = all.ToDictionary(p => p.Id);
+    }
+
+    static RecipeBox ReadBox(JsonElement e)
+    {
+        var b = e.GetProperty("box").EnumerateArray().Select(v => v.GetSingle()).ToArray();
+        V Vec(string name) => e.TryGetProperty(name, out var v) ? new V(v[0].GetSingle(), v[1].GetSingle(), v[2].GetSingle()) : V.Zero;
+        return new(new V(b[0], b[1], b[2]), new V(b[3], b[4], b[5]), e.GetProperty("color").GetString(),
+            e.TryGetProperty("tilt", out var t) ? t.GetSingle() : 0, e.TryGetProperty("roll", out var ro) ? ro.GetSingle() : 0,
+            e.TryGetProperty("repeat", out var rp) ? rp.GetInt32() : 1, Vec("step"),
+            e.TryGetProperty("tints", out var ti) ? ti.EnumerateArray().Select(x => x.GetSingle()).ToArray() : null);
+    }
+
+    // Saves store a part by its id; older saves stored a number (see "legacy" in pieces.json).
+    sealed class PartJson : JsonConverter<Part>
+    {
+        public override Part Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) =>
+            reader.TokenType == JsonTokenType.Number ? FromLegacy(reader.GetInt32()) : Get(reader.GetString());
+        public override void Write(Utf8JsonWriter writer, Part value, JsonSerializerOptions options) => writer.WriteStringValue(value.Id);
+    }
+}
+
+public partial class Main
+{
+    // A part's mesh: its hand-made builder, or its recipe of boxes.
+    static Shape Build(Part part) => part.Builder != null ? Hew(part.Builder) : FromRecipe(part.Recipe);
+    static Shape FromRecipe(IReadOnlyList<RecipeBox> recipe)
+    {
+        Shape m = new();
+        foreach (var box in recipe)
+            for (int i = 0; i < box.Repeat; i++)
+            {
+                var colour = Part.Palette[box.Color];
+                if (box.Tints != null) colour = Shape.Tint(colour, box.Tints[i % box.Tints.Length]);
+                m.Box(box.Centre + box.Step * i, box.Size, colour, box.Roll, box.Tilt);
+            }
+        return m;
+    }
+}

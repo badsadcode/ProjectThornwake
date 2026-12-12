@@ -1,25 +1,16 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
-// What each workshop piece costs, decided with Tom on 12 Dec 2026: full refunds on dismantling.
+// What workshop pieces cost (Content/pieces.json). Tom, 12 Dec 2026: full refunds on dismantling.
 // One felled tree gives 5 wood, a gathered stone 2. A small 2 x 2 m hut (floor, three walls, a
 // doorway, a roof) costs about 15 wood: three trees.
 // Only pieces paid for refund (Timber.Paid), so creative mode cannot be turned into free materials,
 // and pieces from saves made while the workshop was free do not refund either.
 public partial class Main
 {
-    static (int Wood, int Stone) Cost(Part k) => k switch
-    {
-        Part.Post or Part.Beam or Part.Rail => (1, 0),
-        Part.Floor or Part.Slats or Part.HalfWall or Part.CrossFrame or Part.Portico or Part.Doorway
-            or Part.Roof or Part.Thatch or Part.Gable => (2, 0),
-        Part.Wall or Part.Window or Part.Stairs => (3, 0),
-        Part.Shutter => (4, 0),
-        Part.Slate => (1, 2),
-        Part.Flagstone => (0, 3),
-        Part.Masonry => (0, 4),
-        _ => (2, 0)
-    };
+    // Costs come from Content/pieces.json. The pack holds wood and stone so far.
+    static (int Wood, int Stone) Cost(Part k) => (k.Cost.GetValueOrDefault("wood"), k.Cost.GetValueOrDefault("stone"));
     static string CostText(Part k)
     {
         var (w, s) = Cost(k);

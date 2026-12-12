@@ -1,0 +1,9 @@
+{
+  "_comment": "Items a traveller can carry. id is what costs and recipes refer to. Add an item here, then use its id anywhere.",
+  "items": [
+    { "id": "wood",        "name": "Wood",        "plural": "wood" },
+    { "id": "stone",       "name": "Stone",       "plural": "stone" },
+    { "id": "branch",      "name": "Branch",      "plural": "branches" },
+    { "id": "plant_fibre", "name": "Plant fibre", "plural": "plant fibre" }
+  ]
+}
