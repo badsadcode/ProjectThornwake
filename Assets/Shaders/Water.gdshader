@@ -45,13 +45,36 @@ vec3 drift(vec2 p, vec2 flow, float scale, float cycle, float t, float jitter){
     return mix(s1, s0, w);
 }
 
-// Ripple slope at q: a few crossing wavelets, cheap and in keeping with the faceted look.
-vec2 ripple(vec2 q, float t){
-    float a = cos(q.y * 1.7 + t * 1.4 + 1.3 * sin(q.x * .6 + t * .2));
-    float b = cos(q.x * 1.3 - t * 1.1 + 1.1 * sin(q.y * .8 + t * .3));
-    float c = cos((q.x + q.y) * 3.3 + t * 2.3) * .45;
-    float d = cos((q.x - q.y) * 5.1 - t * 3.1) * .25;
-    return vec2(.5 * b + c + d, .5 * a + c - d);
+float hash2(vec2 p){
+    vec3 v = fract(vec3(p.xyx) * vec3(.1031, .11369, .13787));
+    v += dot(v, v.yzx + 19.19);
+    return fract((v.x + v.y) * v.z);
+}
+
+// Value noise with its analytic gradient (x: value, yz: d/dx, d/dy).
+vec3 noised(vec2 x){
+    vec2 i = floor(x), f = fract(x);
+    vec2 u = f * f * (3. - 2. * f), du = 6. * f * (1. - f);
+    float a = hash2(i), b = hash2(i + vec2(1., 0.)), c = hash2(i + vec2(0., 1.)), d = hash2(i + 1.);
+    return vec3(a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y,
+                du * (vec2(b - a, c - a) + (a - b - c + d) * u.yx));
+}
+
+// Ripple slope at q. Four noise layers, each with its own scale, angle and drift, so the
+// surface never repeats or lines up into rows. Layers finer than a pixel fade out (no moire).
+vec2 ripple(vec2 q, float t, float pixel){
+    vec2 slope = vec2(0.);
+    float freq = .32, amp = 1.;
+    for (int k = 0; k < 4; k++){
+        float ang = 1.71 * float(k) + .4;
+        mat2 r = mat2(vec2(cos(ang), sin(ang)), vec2(-sin(ang), cos(ang)));
+        vec2 wind = vec2(cos(ang * 2.3), sin(ang * 2.3)) * (.25 + .18 * float(k));
+        vec3 n = noised(r * (q * freq) + wind * t * freq + float(k) * 17.13);
+        float keep = 1. - smoothstep(.25, .7, pixel * freq);   // pixel: metres per pixel
+        slope += transpose(r) * n.yz * freq * amp * keep;
+        freq *= 2.13; amp *= .55;
+    }
+    return slope;
 }
 
 void fragment(){
@@ -68,8 +91,9 @@ void fragment(){
     // Surface normal: ripples carried by the current, rougher in rapids, calm at a distance.
     float pa = fract(t / 2.2 + jitter), pb = fract(t / 2.2 + jitter + .5);
     float pw = 1. - abs(1. - 2. * pa);
-    vec2 slope = mix(ripple(p - flow * pb * 2.2 + 17.3, t), ripple(p - flow * pa * 2.2, t), pw);
-    float choppy = .05 + .05 * moving + .16 * rapid;
+    float pixel = length(fwidth(p));
+    vec2 slope = mix(ripple(p - flow * pb * 2.2 + 17.3, t, pixel), ripple(p - flow * pa * 2.2, t, pixel), pw);
+    float choppy = .09 + .07 * moving + .24 * rapid;
     vec3 n = normalize(vec3(-slope.x * choppy * near, 1., -slope.y * choppy * near));
     NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.)).xyz);
 
@@ -82,7 +106,8 @@ void fragment(){
     vec3 behind_r = view_at(ruv, INV_PROJECTION_MATRIX);
     if (behind_r.z > VERTEX.z - .02) { ruv = SCREEN_UV; behind_r = behind; }   // sample would be above water
     float path = max(0., VERTEX.z - behind_r.z);
-    vec3 bed = textureLod(screen, ruv, clamp(path * .3, 0., 3.)).rgb;
+    // A slightly soft bed: the terrain's flat 2 m squares would otherwise read as tiles.
+    vec3 bed = textureLod(screen, ruv, clamp(.9 + path * .45, 0., 4.)).rgb;
     vec3 through = bed * exp(-absorption * path);
     float cloud = 1. - exp(-body_density * path);
 
