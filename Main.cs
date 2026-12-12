@@ -61,6 +61,7 @@ public partial class Main : Node3D
     }
     public override void _Ready()
     {
+        GetWindow().Title = "Wayfarer’s Wake";
         testing = OS.GetCmdlineUserArgs().Contains("test");
         path = ProjectSettings.GlobalizePath("user://");
         Setup(); SetupLife(); Sound();

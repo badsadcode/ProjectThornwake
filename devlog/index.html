@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayfarer's Wake — Development Journal</title>
+<meta name="description" content="Follow Alden Wayfarer into a living fantasy sandbox. Read the development journal, meet the first explorer and see the world taking shape.">
+<meta name="theme-color" content="#122521">
+<meta property="og:title" content="Wayfarer's Wake · Development Journal">
+<meta property="og:description" content="A world to live in. Field notes from a fantasy sandbox in the making.">
+<meta property="og:image" content="https://badsadcode.github.io/Thornwake2/images/river.webp">
+<link rel="icon" href="compass.svg"><link rel="stylesheet" href="style.css">
+<script src="journal.js" defer></script></head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M2 22 17 7M6 18C4 10 11 4 22 2l-2 6-5 2 4 .3-3 4q-3 4-10 3.7Z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="brand" href="#top"><img src="compass.svg" alt="" width="43" height="43">Wayfarer’s Wake</a>
+<nav aria-label="Main"><a href="#journal">Devlog</a><a href="#about">The game</a><a href="#gallery">Gallery</a></nav>
+<span class="status">In development</span>
+</div></header>
+<main>
+<section class="hero" aria-label="Wayfarer's Wake">
+<img class="heroPhoto" src="images/river.webp" fetchpriority="high" alt="Alden overlooking a golden river valley with two deer on the bank">
+<div class="wrap stage">
+<div class="intro">
+<p class="label ornament">Development journal</p>
+<h1>Wayfarer’s<br><em>Wake</em></h1>
+<p class="lead">A living fantasy sandbox about finding your way, making a home, and getting delightfully lost.</p>
+<a class="cta" href="#first-explorer"><svg><use href="#book"/></svg>Read the latest entry<svg><use href="#arrow"/></svg></a>
+</div>
+<div class="controls"><button aria-label="Open full screenshot" class="showPhoto"><svg><use href="#expand"/></svg><span id="scene" aria-live="polite">The river bend</span></button>
+<button data-step="-1" aria-label="Previous landscape"><svg class="back"><use href="#arrow"/></svg></button><button data-step="1" aria-label="Next landscape"><svg><use href="#arrow"/></svg></button></div>
+</div></section>
+<section class="paper" id="journal"><div class="wrap">
+<div class="heading"><svg><use href="#pen"/></svg><h2>Field notes</h2><i></i><span class="label">December 2026</span></div>
+<div class="cards">
+<a href="#first-explorer"><figure><img src="images/alden.webp" alt="Alden Wayfarer in his blue shirt"><span>01</span></figure><small>Meet the cast</small><h3>The first explorer</h3><p>Alden started out as a test dummy. Then he got a name, a beard, and a say in the matter.</p><b>Read entry <svg><use href="#arrow"/></svg></b></a>
+<a href="#six-lands"><figure><img src="images/lake.webp" alt="An island in a large lake surrounded by different woodland"><span>02</span></figure><small>The wilderness</small><h3>Six reasons to get lost</h3><p>The old river kept turning up in suspiciously familiar places. So we gave the world a little more room to surprise us.</p><b>Read entry <svg><use href="#arrow"/></svg></b></a>
+<a href="#warm-window"><figure><img src="images/village.webp" alt="Warm light spilling from a village at night"><span>03</span></figure><small>Life in the valley</small><h3>A light across the water</h3><p>What makes a patch of grass feel like home? A roof helps. So does knowing where the berries grow.</p><b>Read entry <svg><use href="#arrow"/></svg></b></a>
+</div></div></section>
+<section class="about" id="about"><div class="wrap split">
+<img src="images/home.webp" loading="lazy" alt="A homestead with a porch planter at twilight">
+<div><p class="label ornament">About the game</p><h2>A world to live in.</h2>
+<p>Wayfarer’s Wake is a fantasy sandbox in the making. We want you to pick a spot on a river, learn the paths through the woods, and decide for yourself what makes a good day.</p>
+<p>Today, we’re testing a single-player world where you can forage, hunt, trade, and build a home. Further down the road, we want friends to share that world and villages to carry on trading and squabbling while you’re away.</p>
+<p>First, we have to make the walk there worthwhile.</p></div></div></section>
+<section id="gallery" class="paper"><div class="wrap">
+<div class="heading"><svg><use href="#expand"/></svg><h2>From the trail</h2><i></i><span class="label">In-game gallery</span></div>
+<div class="grid"></div></div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="compass.svg" alt="" width="36" height="36">Wayfarer’s Wake</a><span>Bad Ideas Works · 2026</span><a href="#top">Back to top ↑</a></div></footer>
+<dialog id="reader" aria-labelledby="storytitle"><button class="close" aria-label="Close journal"><svg><use href="#x"/></svg></button><article></article></dialog>
+<dialog id="viewer" aria-label="Game screenshot"><button class="close" aria-label="Close screenshot"><svg><use href="#x"/></svg></button><img alt=""><div><button data-step="-1" aria-label="Previous screenshot"><svg class="back"><use href="#arrow"/></svg></button><span aria-live="polite"></span><button data-step="1" aria-label="Next screenshot"><svg><use href="#arrow"/></svg></button></div></dialog>
+</body></html>

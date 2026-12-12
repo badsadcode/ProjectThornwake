@@ -70,7 +70,7 @@ public partial class Main
             {
                 for (int i = 0; i < 180; i++) Panel(i * 5, 0, 5, 900, .96f * Mathf.Pow(1 - i / 180f, 1.58f));
                 Emblem(169, 201);
-                Text("THORNWAKE", 90, 297, 84, paper, true);
+                Text("Wayfarer’s Wake", 90, 292, 72, paper, true);
                 Text(g.mode == "pause" ? "J O U R N E Y    P A U S E D" : "A L D E N    W A Y F A R E R", 98, 333, 17, gold);
                 if (g.mode == "pause")
                 {

@@ -1,4 +1,8 @@
-# Thornwake
+# Wayfarer’s Wake
+
+Thornwake is the internal project name and the original save folder. Alden Wayfarer, the first explorer, is our playable character during development. He will not be a playable character in the finished game.
+
+[Read the development journal](https://badsadcode.github.io/Thornwake2/). Only the devlog and its Pages workflow are published on the public repository’s main branch. The local pages branch tracks the website’s separate history.
 
 Run **Play.bat** on this PC. It uses .NET 10, the local Godot 4.8 Mono packages in NuGet.Config and the engine in F:\Godot4.8. The first launch includes an asset import. You can also open project.godot in the Mono editor and press F5.
 
