@@ -20,7 +20,12 @@ public partial class Main
         {
             Mode("play"); frame=BenchStart; TestBench(); return;
         }
-        if(frame>BenchStart) { TestBench(); return; }
+        if(frame>BenchStart && frame<LookStart) { TestBench(); return; }
+        if(frame==1 && OS.GetCmdlineUserArgs().Contains("look"))
+        {
+            Mode("play"); frame=LookStart; TestLook(); return;
+        }
+        if(frame>LookStart) { TestLook(); return; }
         if(frame==1 && OS.GetCmdlineUserArgs().Contains("headwaters"))
         {
             Mode("play"); frame=1462; TestHeadwaters(); return;

@@ -21,6 +21,7 @@ partial class Land
         public readonly List<int> Lakes=new(), Junctions=new(), Runs=new();
         public int[] LakeId;
         public int Summit;
+        public bool Wake; // Wake family: rivers sized by catchment, livelier meanders
     }
     readonly Dictionary<(int,int),Lazy<Basin>> basins=new();
     readonly Queue<(int,int)> basinOrder=new();
@@ -63,7 +64,7 @@ partial class Land
 
     Basin Route(int i,int j)
     {
-        Basin b=new();
+        Basin b=new(){Wake=wake};
         for(int z=0;z<Row;z++) for(int x=0;x<Row;x++)
         {
             int k=x+z*Row;

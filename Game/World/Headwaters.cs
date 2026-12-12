@@ -182,7 +182,10 @@ partial class Land
             x[j]=k%Row; z[j]=k/Row;
             double stage=b.LakeId[k]>0?b.Surface[k]:b.Spill[k];
             surface[j]=j==0?stage:Min(surface[j-1],stage);
-            width[j]=Clamp(6.6*Sqrt(b.Area[k]*.004096),4.8,20);
+            // Half-width in metres. Wake: width grows with the square root of catchment,
+            // from a 3.5 m creek at 0.3 km² to about 28 m where a region's river is 4 km².
+            width[j]=b.Wake ? Clamp(8.4*Sqrt(b.Area[k]*.004096)-2.8,1.7,32)
+                            : Clamp(6.6*Sqrt(b.Area[k]*.004096),4.8,20);
         }
         // Keep the ends shared at junctions. Smooth the interior of each
         // chain, not each grid edge in isolation.
@@ -211,7 +214,7 @@ partial class Land
                 double t=(double)step/pieces;
                 double x1=At(x,t),z1=At(z,t);
                 double dx=x[j+1]-x[j],dz=z[j+1]-z[j];
-                double bend=.095*gentle*Sin((j+t)*2.1+id)*Sin(PI*(j+t)/last);
+                double bend=(b.Wake?.15:.095)*gentle*Sin((j+t)*2.1+id)*Sin(PI*(j+t)/last);
                 x1-=dz*bend; z1+=dx*bend;
                 dx=x1-x0; dz=z1-z0;
                 double len=dx*dx+dz*dz;

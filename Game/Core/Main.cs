@@ -80,16 +80,16 @@ public partial class Main : Node3D
 		if (File.Exists(path + "last.txt"))
 		{
 			var slot = File.ReadAllText(path + "last.txt").Trim();
-			if (System.Text.RegularExpressions.Regex.IsMatch(slot, @"^(valley|wild|reach|atlas|divide|headwaters)-\d+-\d+\.json$")) last = slot;
+			if (System.Text.RegularExpressions.Regex.IsMatch(slot, @"^(valley|wild|reach|atlas|divide|headwaters|wake)-\d+-\d+\.json$")) last = slot;
 		}
 		Reset(new()); GetTree().AutoAcceptQuit = false;
 	}
 
 	string last = "";
-	string generation = "headwaters";
+	string generation = "wake";
 	void SelectSave()
 	{
-		var files = Directory.GetFiles(path, "valley-*.json").Concat(Directory.GetFiles(path, "wild-*.json")).Concat(Directory.GetFiles(path, "reach-*.json")).Concat(Directory.GetFiles(path,"atlas-*.json")).Concat(Directory.GetFiles(path,"divide-*.json")).Concat(Directory.GetFiles(path,"headwaters-*.json")).OrderByDescending(File.GetLastWriteTimeUtc).Select(f => Path.GetFileName(f)).ToArray();
+		var files = Directory.GetFiles(path, "valley-*.json").Concat(Directory.GetFiles(path, "wild-*.json")).Concat(Directory.GetFiles(path, "reach-*.json")).Concat(Directory.GetFiles(path,"atlas-*.json")).Concat(Directory.GetFiles(path,"divide-*.json")).Concat(Directory.GetFiles(path,"headwaters-*.json")).Concat(Directory.GetFiles(path,"wake-*.json")).OrderByDescending(File.GetLastWriteTimeUtc).Select(f => Path.GetFileName(f)).ToArray();
 		if (files.Length == 0) { Tell("No saved worlds yet"); return; }
 		string file = files[(Array.IndexOf(files, Slot) + 1) % files.Length];
 		var parts = Path.GetFileNameWithoutExtension(file).Split('-');
@@ -97,9 +97,9 @@ public partial class Main : Node3D
 	}
 	string Slot => $"{generation}-{seed}-{size}.json";
 	bool Exists(string s) => s != "" && File.Exists(path + s);
-	void Reset(Journey d, bool classic = false, bool highlands = true, bool atlas = false, bool fresh = false, bool divide = false, bool headwaters = false)
+	void Reset(Journey d, bool classic = false, bool highlands = true, bool atlas = false, bool fresh = false, bool divide = false, bool headwaters = false, bool wake = false)
 	{
-		grounded = null; data = d; hero.Rotation = V.Zero; anim.Play("Idle"); close = null; focus = default; land = new(d.Seed, classic, highlands,atlas,divide,headwaters);
+		grounded = null; data = d; hero.Rotation = V.Zero; anim.Play("Idle"); close = null; focus = default; land = new(d.Seed, classic, highlands,atlas,divide,headwaters,wake);
 		if(atlas) { land.FindLanding(); if(fresh) (d.X,d.Z,d.Yaw)=land.Landing; }
 		ox = (int)d.X; oz = (int)d.Z; cx = int.MinValue;
 		readingPlaque = creative = false; StopBuilding(); land.ChooseSummit(d);
@@ -113,10 +113,11 @@ public partial class Main : Node3D
 		try
 		{
 			var d = Exists(file) ? JsonSerializer.Deserialize<Journey>(File.ReadAllText(path + file)) : new Journey { Seed = seed, Size = size };
-			bool headwaters=file.StartsWith("headwaters-");
+			bool wake=file.StartsWith("wake-");
+			bool headwaters=wake || file.StartsWith("headwaters-");
 			bool divide=headwaters || file.StartsWith("divide-");
 			bool atlas=divide || file.StartsWith("atlas-");
-			Reset(d, file.StartsWith("valley-"), atlas || file.StartsWith("reach-"),atlas,!Exists(file),divide,headwaters); last = file; Mode("play"); hero.Rotation = new(0, Mathf.Pi - data.Yaw, 0); Save();
+			Reset(d, file.StartsWith("valley-"), atlas || file.StartsWith("reach-"),atlas,!Exists(file),divide,headwaters,wake); last = file; Mode("play"); hero.Rotation = new(0, Mathf.Pi - data.Yaw, 0); Save();
 		}
 		catch (Exception e) { GD.PrintErr(e); Tell("Could not open this world."); }
 	}

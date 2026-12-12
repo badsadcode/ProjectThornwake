@@ -41,10 +41,19 @@ partial class Land
     double Relief(double x, double z) => Noise(x + 457, z - 540, 426) * .78 + Noise(x + 53, z + 338, 173) * .22;
     double Heat(double x, double z) => Noise(.85 * x - .53 * z - 517, .53 * x + .85 * z + 306, 395) * .81 + Noise(x, z + 110, 115) * .19;
     double Moisture(double x, double z) => Noise(.8 * x + .6 * z + 233, .8 * z - .6 * x - 846, 348) * .8 + Noise(x + 71, z, 120) * .2;
-    public Region Biome(double x, double z, double bank)
+    // Wake climate: air cools about 0.2 heat units per 100 m, so snow and firs follow the
+    // mountains instead of a map-wide noise field. Water nearby makes the ground wetter.
+    // A floor keeps snowfields off ground below about 33 m and fades out by about 100 m.
+    double Temperature(double x, double z, double elevation) => !wake ? Heat(x, z) :
+        Max(Heat(x, z) + .12 - .0021 * Max(0, elevation - 8), .4 - .0035 * elevation);
+    double Wetness(double x, double z, double bank) =>
+        Moisture(x, z) + (wake ? .1 * (1 - S(bank / 90)) : 0);
+    // elevation: pass it when known (NaN samples it). shiftHeat/shiftWet blur borders per plant.
+    public Region Biome(double x, double z, double bank, double elevation = double.NaN, double shiftHeat = 0, double shiftWet = 0)
     {
         if (classic || !atlas && x * x + z * z < 6400 + 2300 * Noise(x, z, 41)) return Region.Pinewood;
-        double heat = Heat(x, z), wet = Moisture(x, z);
+        if (wake && double.IsNaN(elevation)) elevation = Height(x, z);
+        double heat = Temperature(x, z, elevation) + shiftHeat, wet = Wetness(x, z, bank) + shiftWet;
         if (heat < .285 || !atlas && Relief(x, z) > .73 && bank > 65) return Region.Frostfell;
         if (wet > .56 && bank < 34 || wet > .74 && bank < 78) return Region.Fen;
         if (heat > .58 && wet < .49) return Region.Redrock;

@@ -43,11 +43,14 @@ The save prefix identifies the landscape a player settled. These development lab
 | `reach` | River highlands with a known starter river, fork, rapids, upper lake and lower lake. Useful for repeatable tests. |
 | `atlas` | Seed-dependent starting sites, broad folds, coasts, distant landscapes and varied woodland. The repeating watershed layout remained a weakness. |
 | `divide` | Previous terrain experiment. Shape uplands and shelves first, find outlets, accumulate runoff, cut valleys and route the water again. Sample the resulting landscape as the player travels. |
-| `headwaters` | Default for new worlds. Uses the original Thornwake approach to drainage and erosion on the Divide's regional terrain. |
+| `headwaters` | Uses the original Thornwake approach to drainage and erosion on the Divide's regional terrain. Its geography is frozen by a fingerprint test. |
+| `wake` | Default for new worlds since 12 December 2026. Headwaters drainage with a climate that follows elevation, blended habitats, rivers sized by catchment and beaches only on gentle shores. |
 
 **Why the rivers changed.** The Divide sometimes carved the path of runoff through flooded basins, leaving narrow channels inside larger bodies of water. Headwaters counts the water flowing through a lake but stops carving at the shore. Where tributaries meet, they share one riverbed.
 
 **How it works.** Flood inland from sea level to find outlets, route water down the steepest of eight slopes and erode for ten passes. Rank basins by volume, keeping lakes at least four cells in area and eight metres deep within a 3% land budget. Fill smaller hollows with sediment. Trace and smooth streams between sources, junctions and shores. The upstream area needed for a stream is scaled to about 0.30 km² for these 8.192 km regions. The original game's continent generator remains separate.
+
+**Wake climate.** Temperature is the regional heat field minus about 0.2 per 100 m of elevation. A floor keeps snowfields off ground below about 33 m. Ground near water is wetter. Each plant reads the climate with a small random shift, so habitats mingle across a border instead of meeting at a line, and cliff stone and soils fade between Redrock and grey rock. River half-width grows with the square root of catchment, from about 1.8 m at the first stream to about 12 m in an 8 km region's main river.
 
 **Open.** Headwaters and the Divide use regional maps with deep water at their boundaries. This makes generation practical at large scales but can still produce repeating geography. Look for artificial channels, abrupt joins, excessive lakes, terrain that is too steep to inhabit and places where the distant coastline disagrees with the near shore. Keep the ability to compare old and new worlds. The goal is geographic plausibility. Determinism only answers whether a world repeats reliably.
 

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Globalization;
 
 // Frame-time benchmark: `--path . -- test bench`.
-// A fixed walk and a fast survey flight over Headwaters seed 911, measured per frame.
+// A fixed walk and a fast survey flight over Wake seed 911 (the default world), measured per frame.
 // Exits 1 when any budget below is exceeded, so it can guard every change.
 // The previous Thornwake died of performance; this is the tripwire.
 public partial class Main
@@ -31,7 +31,7 @@ public partial class Main
         {
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
             Engine.MaxFps=0;
-            StartHeadwaters(911);
+            StartWorld(911,"wake"); // the default world for new players
         }
         // Let streaming settle before each leg so we measure travel, not the initial load.
         if(frame is BenchStart+1 or BenchStart+BenchFrames+3 && StreamBusy) { frame--; return; }

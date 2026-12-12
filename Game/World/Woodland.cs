@@ -7,14 +7,23 @@ partial class Land
 {
     Region ForestEdge(Region zone,double x,double z,double bank,int i,double spin)
     {
+        if(wake) return zone; // Wake already blurs borders per plant in Biome
         if(Height(x,z)>104+RidgeLine(x,z)) return Region.Frostfell;
         return i%3==0 ? Biome(x+Sin(spin)*29,z+Cos(spin)*29,bank) : zone;
+    }
+    // How strongly a place reads as Redrock, 0 to 1, with the same soft borders as soils.
+    // Wake uses it to blend cliff stone, so a rock face never changes colour along a line.
+    float Redness(double x,double z,double bank,float elevation)
+    {
+        double heat=Temperature(x,z,elevation), wet=Wetness(x,z,bank);
+        return (float)(S(.5+(heat-.58)/(.13*1.7))*(1-S(.5+(wet-.49)/(.12*1.7))));
     }
     // Match the climate thresholds used by Biome, with soft boundaries for soils.
     Color Soil(double x,double z,double bank,float elevation)
     {
-        double heat=Heat(x,z), wet=Moisture(x,z);
-        float Fade(double v,double midpoint,double width) => (float)S(.5+(v-midpoint)/width);
+        double heat=Temperature(x,z,elevation), wet=Wetness(x,z,bank);
+        double soft=wake?1.7:1; // Wake: wider soil transitions between habitats
+        float Fade(double v,double midpoint,double width) => (float)S(.5+(v-midpoint)/(width*soft));
         var col=Palette(Region.Pinewood);
         col=col.Lerp(C("98833c"),Max(Fade(heat,.49,.13),Fade(wet,.68,.12)));
         col=col.Lerp(C("a49a4b"),Max(1-Fade(wet,.39,.14),Fade(heat,.69,.09)));

@@ -1,0 +1,74 @@
+using Godot;
+using System.Linq;
+
+partial class Land
+{
+    // Climate follows elevation: no snowfield habitat on low dry ground, mostly cold summits.
+    public bool InspectClimate()
+    {
+        int low=0,lowCold=0,high=0,highCold=0;
+        for(int i=-30;i<=30;i++) for(int j=-30;j<=30;j++)
+        {
+            double x=i*97, z=j*97;
+            var sample=SampleDivide(x,z,false);
+            if(sample.Water.Bank<0) continue;
+            bool cold=Biome(x,z,sample.Water.Bank,sample.Height)==Region.Frostfell;
+            if(sample.Height<25) { low++; if(cold) lowCold++; }
+            if(sample.Height>190) { high++; if(cold) highCold++; }
+        }
+        GD.Print($"Wake climate {seed}: low ground {low} (cold {lowCold}), summits {high} (cold {highCold})");
+        return low>0 && lowCold==0 && (high==0 || highCold*2>=high);
+    }
+
+    // Rivers are sized by catchment: narrow creeks near sources, broad rivers downstream.
+    public bool InspectRiverWidths()
+    {
+        var widths=BasinAt(0,0).Channels.Where(c=>c!=null).SelectMany(c=>c).Select(r=>r.Width).ToArray();
+        double narrow=widths.Min(), broad=widths.Max();
+        GD.Print($"Wake rivers {seed}: half-width {narrow:F1} to {broad:F1} m");
+        return narrow<=2.5 && broad>=6;
+    }
+}
+
+public partial class Main
+{
+    // Sum of Headwaters 911 heights on a fixed grid. Existing saves depend on it: if this
+    // changes, Headwaters geography moved. Make new terrain a new family instead.
+    const double HeadwatersPrint=40009.182918958366;
+    static double HeadwatersFingerprint()
+    {
+        var hw=new Land(911,atlas:true,divide:true,headwaters:true);
+        double sum=0;
+        for(int i=-12;i<=12;i++) for(int j=-12;j<=12;j++) sum+=hw.Height(i*173.5,j*161.25);
+        return sum;
+    }
+    void TestWake()
+    {
+        if(frame==1600)
+        {
+            StartWorld(911,"wake");
+            hero.Rotation=new(0,Mathf.Pi-data.Yaw,0);
+            foreach(int id in new[]{911,1,73,314159,7777})
+            {
+                var wake=new Land(id,atlas:true,divide:true,headwaters:true,wake:true);
+                Check(wake.InspectHeadwaters(),"Wake drainage "+id);
+                Check(wake.InspectClimate(),"Wake climate follows elevation "+id);
+            }
+            Check(land.InspectRiverWidths(),"Wake rivers widen downstream");
+            double print=HeadwatersFingerprint();
+            GD.Print("Headwaters fingerprint "+print.ToString("R",System.Globalization.CultureInfo.InvariantCulture));
+            Check(print==HeadwatersPrint,"existing Headwaters worlds keep their geography");
+        }
+        if(frame==1601 && StreamBusy) { frame--; return; }
+        if(frame==1620)
+        {
+            Snapshot("Wake911");
+            Check(!Blocked(data.X,data.Z) && land.Depth(data.X,data.Z)<0,"dry Wake landing");
+            var point=land.Landing;
+            var terrain=land.Height(data.X,data.Z);
+            Save(); Begin(last);
+            Check(land.Wake && land.Landing==point && land.Height(data.X,data.Z)==terrain,"Wake save round trip");
+            GetTree().Quit(fail?1:0);
+        }
+    }
+}

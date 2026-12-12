@@ -13,8 +13,11 @@ class Tile
     public List<Spot> Things = new();
     public float[] Elevations;
 }
-partial class Land(int seed, bool classic = false, bool highlands = true, bool atlas = false, bool divide = false, bool headwaters = false)
+partial class Land(int seed, bool classic = false, bool highlands = true, bool atlas = false, bool divide = false, bool headwaters = false, bool wake = false)
 {
+    // Wake: Headwaters drainage with climate-driven biomes, rivers sized by flow and soft shores.
+    // A separate family so existing Headwaters saves keep their geography.
+    public bool Wake => wake;
     public const int Span = 64;
     public uint Hash(int x, int z)
     {
@@ -127,14 +130,17 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
                 {
                     double wx = x0 + x + step * .5, wz = z0 + z + step * .5;
                     double margin=Bank(wx,wz);
-                    var zone = Biome(wx,wz,margin);
+                    var zone = Biome(wx,wz,margin,y);
                     float cliff = (float)S((slope - .42) * 1.32);
                     var baseColor = atlas ? Soil(wx,wz,margin,y) : Palette(zone);
-                    var stone = zone == Region.Redrock ? C("90402a").Lerp(C("d38c57"), divide ? .5f+.24f*MathF.Sin(y*.245f+.65f*n) : .5f + .45f * MathF.Sin(y * 1.04f)) : rock;
+                    var banded = C("90402a").Lerp(C("d38c57"), divide ? .5f+.24f*MathF.Sin(y*.245f+.65f*n) : .5f + .45f * MathF.Sin(y * 1.04f));
+                    var stone = wake ? rock.Lerp(banded, Redness(wx,wz,margin,y)) : zone == Region.Redrock ? banded : rock;
                     col = Tint(baseColor, .77f + .4f * n).Lerp(stone, cliff);
-                    if (zone != Region.Fen && zone != Region.Frostfell) col = col.Lerp(sand, (float)S((1.55 - shore) * .95));
+                    // Wake: beaches only where the ground is gentle; a cliff meets the water as rock.
+                    if (wake) col = col.Lerp(sand, (float)(S((2.1 - shore) * .8) * (1 - S((slope - .3) * 2.2))));
+                    else if (zone != Region.Fen && zone != Region.Frostfell) col = col.Lerp(sand, (float)S((1.55 - shore) * .95));
                 }
-                if (y > 90) col = col.Lerp(C("dfdfd1"), (float)S((y - 99 - (atlas?RidgeLine(x0+x,z0+z):0)) / 18));
+                if (y > 90 && !wake) col = col.Lerp(C("dfdfd1"), (float)S((y - 99 - (atlas?RidgeLine(x0+x,z0+z):0)) / 18));
                 t.Ground.Quad(a, b, c, d, Tint(col, .95f + Hash(x + x0, z + z0) % 10 * .01f));
                 void Skirt(V p, V q) => t.Ground.Quad(p, q, q + V.Down * 6, p + V.Down * 6, col);
                 if (z == 0) Skirt(a, b); if (z + step == Span) Skirt(c, d); if (x == 0) Skirt(d, a); if (x + step == Span) Skirt(b, c);
@@ -149,7 +155,9 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
         for (int i = 0; i < (cell.Lod == 0 ? 3300 : cell.Lod==1 ? 320 : 235); i++)
         {
             double x = x0 + Span * R(), z = z0 + Span * R(), p = R(), size = R(), spin = R() * 6.28;
-            double b = Bank(x, z);
+            double b; float elevation = float.NaN;
+            if (wake) { var probe = SampleDivide(x, z, false); b = probe.Water.Bank; elevation = probe.Height; }
+            else b = Bank(x, z);
             if (cell.Lod<2 && Highlands && i < 235 && b > -5.8 && b < 5 && p < .78 && Water(x, z, true).Rapids > .18)
             {
                 float radius = (float)(1.4 + size * 2.35);
@@ -163,7 +171,10 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
             if (i < 320 && (atlas ? Abs(x-Landing.X)<9 && Abs(z-Landing.Z)<9 : Abs(x + 36) < 8 && Abs(z - 6) < 11)) continue;
             bool view = atlas ? Abs(x-Landing.X)<20 && Abs(z-Landing.Z)<20 : x > -43 && x < -6 && z > -53 && z < 10;
             int kind, skin = -1; float scale;
-            var zone = Biome(x, z, b);
+            // Wake: each plant reads the climate slightly differently, so habitats mingle at borders.
+            uint jitter = wake ? Hash(i * 31 + cell.X, cell.Z * 977 - i) : 0;
+            var zone = wake ? Biome(x, z, b, elevation, ((jitter & 1023) / 1023d - .5) * .13, ((jitter >> 10 & 1023) / 1023d - .5) * .13)
+                            : Biome(x, z, b);
 
             if (!classic && i < 235)
             {
