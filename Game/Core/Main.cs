@@ -158,7 +158,7 @@ public partial class Main : Node3D
 			if (e is InputEventKey { Pressed: true, Echo: false } menuKey)
 			{
 				if (menuKey.Keycode is Key.Tab or Key.Escape or Key.B) Picker(false);
-				else if (menuKey.Keycode>=Key.Key1 && menuKey.Keycode<=Key.Key5) category=(int)menuKey.Keycode-(int)Key.Key1;
+				else if (menuKey.Keycode>=Key.Key1 && menuKey.Keycode<=Key.Key9 && (int)menuKey.Keycode-(int)Key.Key1<groups.Length) category=(int)menuKey.Keycode-(int)Key.Key1;
 			}
 			return;
 		}

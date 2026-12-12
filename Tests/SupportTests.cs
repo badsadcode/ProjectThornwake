@@ -28,6 +28,12 @@ public partial class Main
         Check(!WouldStand(floating),"beam in mid-air is refused");
         Check(LeftHanging(post)==1 && LeftHanging(beam)==0,"the post carries the beam; the beam carries nothing");
 
+        // A foundation's legs reach the ground; lifted too high, they do not.
+        var footing=Part.Get("log_foundation");
+        var raised=new Timber(footing,gx+6,land.Height(gx+6,gz)+footing.Lift,gz,0);
+        Check(WouldStand(raised),"log foundation stands on its legs");
+        Check(!WouldStand(raised with { Y=raised.Y+2.5f }),"a foundation lifted beyond its legs is refused");
+
         // The same through the workshop, with the hero standing a few metres away.
         data.X=gx-4; data.Z=gz; Camera(0);
         selected=Part.Get("beam"); angle=0; target=Origin(floating);

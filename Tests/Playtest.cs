@@ -215,7 +215,7 @@ public partial class Main
             Snapshot("Workshop");
             Check(workshop && ghost.Visible && snapped && selected==Part.Get("window"), "live snapping preview after reload");
             _Input(new InputEventKey { Pressed=true, Keycode=Key.Tab });
-            Check(choosing && groups.SelectMany(g=>g).Distinct().Count()==19,"catalogue with 19 pieces");
+            Check(choosing && groups.SelectMany(g=>g).Distinct().Count()==Part.All.Count,"catalogue shows every piece");
         }
         if(frame==664)
         {

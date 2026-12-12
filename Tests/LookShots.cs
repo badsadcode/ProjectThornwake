@@ -21,6 +21,7 @@ public partial class Main
             var args=OS.GetCmdlineUserArgs();
             lookFamily=args.Contains("wake")?"wake":"headwaters";
             ui.Visible=false;
+            if(args.Contains("pieces")) { QueuePieces(); return; }
             foreach(int seed in new[]{911,1729}) if(args.Contains("night")) QueueNight(seed); else QueueLook(seed);
         }
         if(lookCurrent!=null)
@@ -66,6 +67,39 @@ public partial class Main
         lookShots.Enqueue(($"{seed}-rain",()=>{ data.Hour=14; storm=1; View(0,9,.3f); }));
         lookShots.Enqueue(($"{seed}-dawn",()=>{ storm=0; data.Hour=6.7f; View(0,30,.12f); }));
         lookShots.Enqueue(($"{seed}-dusk",()=>{ data.Hour=17.7f; View(2,60,.22f); }));
+    }
+
+    // `-- test look wake pieces`: every workshop piece laid out on open ground, plus the catalogue.
+    void QueuePieces()
+    {
+        double ox0=0, oz0=0;
+        void Look(double dx,double dz,float lift,float tilt,float yaw)
+        {
+            data.X=ox0+dx; data.Z=oz0+dz; data.Yaw=yaw; altitude=land.Top(data.X,data.Z)+lift; pitch=tilt; data.Hour=14; storm=0; map=false;
+        }
+        lookShots.Enqueue(("pieces-front",()=>
+        {
+            if(Flying) ToggleFlight();
+            StartWorld(911,"wake");
+            ox0=land.Landing.X; oz0=land.Landing.Z-14;
+            data.Pieces.Clear();
+            int i=0;
+            foreach(var part in Part.All)
+            {
+                double x=ox0+(i%8-3.5)*4, z=oz0-(i/8)*5;
+                data.Pieces.Add(new Timber(part,x,land.Height(x,z)+part.Lift,z,0));
+                i++;
+            }
+            StreamTimber(); ToggleFlight(); ui.Visible=false;
+            Look(0,9,4.5f,.32f,0);
+        }));
+        lookShots.Enqueue(("pieces-side",()=>Look(19,4,6f,.4f,-1.1f)));
+        lookShots.Enqueue(("pieces-catalogue",()=>
+        {
+            if(Flying) ToggleFlight();
+            ui.Visible=true; SelectPart(Part.Get("log_foundation")); Picker(true);
+            icons.GetTexture().GetImage().SavePng(CapturePath("PieceIcons")); // every piece, rendered in isolation
+        }));
     }
 
     void QueueNight(int seed)

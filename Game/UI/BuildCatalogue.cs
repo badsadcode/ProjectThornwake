@@ -38,13 +38,18 @@ public partial class Main
     }
     partial class Hud
     {
-        static Rect2 TabBox(int i)=>new(148+190*i,637,185,39);
-        static Rect2 Card(int i)=>new(148+237*i,684,229,123);
+        // Tabs and cards share the row left of the help column (x 148..1110) and shrink to fit
+        // however many categories and pieces Content/pieces.json defines.
+        const float RowWidth=962;
+        static float TabWidth=>Mathf.Min(190,RowWidth/tabs.Length);
+        static float CardWidth(int count)=>Mathf.Min(237,RowWidth/Mathf.Max(1,count));
+        static Rect2 TabBox(int i)=>new(148+TabWidth*i,637,TabWidth-5,39);
+        static Rect2 Card(int i,int count)=>new(148+CardWidth(count)*i,684,CardWidth(count)-8,123);
         public void Choose(P p)
         {
             for(int i=0;i<tabs.Length;i++) if(TabBox(i).HasPoint(p)) { game.category=i; return; }
             var list=groups[game.category];
-            for(int i=0;i<list.Length;i++) if(Card(i).HasPoint(p))
+            for(int i=0;i<list.Length;i++) if(Card(i,list.Length).HasPoint(p))
             {
                 game.SelectPart(list[i]); game.Picker(false); return;
             }
@@ -59,23 +64,27 @@ public partial class Main
                 var rect=TabBox(i);
                 bool active=g.category==i;
                 DrawRect(rect,active?gold:new Color(paper,g.choosing && rect.HasPoint(mouse)?.22f:.06f));
-                Text((g.choosing?$"{i+1}   ":"")+tabs[i],rect.GetCenter().X,663,20,active?dark:paper,false,true);
+                int tabSize=TabWidth<150?16:20;
+                Text((g.choosing?$"{i+1}  ":"")+tabs[i],rect.GetCenter().X,663,tabSize,active?dark:paper,false,true);
             }
             var list=groups[g.category];
             for(int i=0;i<list.Length;i++)
             {
                 var k=list[i]; int n=k.Index;
-                var rect=Card(i);
+                var rect=Card(i,list.Length);
                 bool active=k==g.selected,hover=g.choosing && rect.HasPoint(mouse);
                 DrawRect(rect,new Color(active?gold:paper,hover?.25f:active?.16f:.06f));
                 if(active||hover) DrawRect(rect,active?gold:paper,false,2);
                 DrawTextureRectRegion(g.icons.GetTexture(),new(rect.GetCenter().X-49,681,98,98),new((n%5)*160,(n/5)*160,160,160));
-                Text(k.Name,rect.GetCenter().X,795,21,active?gold:paper,true,true);
+                int nameSize=rect.Size.X<200?15:21;
+                Text(k.Name,rect.GetCenter().X,795,nameSize,active?gold:paper,true,true);
                 // Cost in the card's top corner, coral when the pack is short of it.
-                Text(g.creative?"free":CostText(k),rect.End.X-8-sans.GetStringSize(g.creative?"free":CostText(k),HorizontalAlignment.Left,-1,15).X,702,15,g.Affordable(k)?paper:new Color("ff997c"));
+                string price=g.creative?"free":CostText(k);
+                int priceSize=rect.Size.X<200?12:15;
+                Text(price,rect.End.X-6-sans.GetStringSize(price,HorizontalAlignment.Left,-1,priceSize).X,700,priceSize,g.Affordable(k)?paper:new Color("ff997c"));
             }
             Text(g.choosing?"Choose a piece":"Tab   Choose a piece",1127,664,23,gold,true);
-            Text(g.choosing?"1–5   Switch category":"V   Next piece",1127,706,19,paper);
+            Text(g.choosing?$"1–{tabs.Length}   Switch category":"V   Next piece",1127,706,19,paper);
             Text(g.choosing?"Click a picture to build":"Q / E   Joint on new piece",1127,738,19,paper);
             Text(g.choosing?"Esc   Back":"Ctrl + Q / E   Target joint",1127,770,19,paper);
             Text(g.creative?"Creative   ·   no material cost":$"You carry   {g.data.Wood} wood   ·   {g.data.Stone} stone",1127,801,17,gold);

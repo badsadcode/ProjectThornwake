@@ -50,11 +50,13 @@ public partial class Main
     // which must clear this). Reset when the world changes.
     readonly Dictionary<Timber, bool> groundContact = new();
     Land groundedLand;
+    static IEnumerable<(double X, double Y, double Z)> WorldFeet(Timber p) =>
+        p.Kind.Feet.Select(f => { V q = Turn(f, p.Angle); return (p.X + q.X, p.Y + (double)q.Y, p.Z + q.Z); });
     bool OnGround(Timber p)
     {
         if (groundedLand != land) { groundContact.Clear(); groundedLand = land; }
         if (groundContact.TryGetValue(p, out bool known)) return known;
-        bool touching = WorldJoints(p).Any(j => land.Height(j.X, j.Z) >= j.Y - GroundReach);
+        bool touching = WorldJoints(p).Concat(WorldFeet(p)).Any(j => land.Height(j.X, j.Z) >= j.Y - GroundReach);
         if (data.Pieces.Contains(p)) groundContact[p] = touching;   // only cache real pieces, not the moving ghost
         return touching;
     }

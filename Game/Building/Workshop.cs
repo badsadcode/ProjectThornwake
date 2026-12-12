@@ -160,7 +160,7 @@ public partial class Main
         int source=0;
         if(Deck(host.Kind))
         {
-            bool side=Abs(anchor.X)>.9f && Abs(anchor.Z)<.1f;
+            bool side=Abs(anchor.X)>host.Kind.HalfWidth*.9f && Abs(anchor.Z)<.1f;
             if(side) basis+=Mathf.Pi/2;
             if(Deck(selected))
             {
@@ -173,7 +173,7 @@ public partial class Main
         }
         else if(Panel(host.Kind)||host.Kind.Type==PieceType.Beam)
         {
-            if(Abs(anchor.X)>.9f && (Panel(selected)||selected.Type==PieceType.Beam))
+            if(Abs(anchor.X)>host.Kind.HalfWidth*.9f && (Panel(selected)||selected.Type==PieceType.Beam))
             {
                 source=selected.Type==PieceType.Beam ? (anchor.X>0?0:1) : (anchor.X>0?1:2);
             }
@@ -204,7 +204,7 @@ public partial class Main
             if(host==null || !direct)
             {
                 double x=ox+(double)hit.X,z=oz+(double)hit.Z;
-                target.Y=land.Top(x,z)+(Flat(selected)||selected.Type==PieceType.Beam?.19f:-.04f);
+                target.Y=land.Top(x,z)+selected.Lift;
             }
             if(socket>=0) target-=Turn(selected.Joints[socket],angle);
         }
@@ -224,7 +224,7 @@ public partial class Main
         foreach(var p in rendered.Keys)
         {
             if(p.Kind!=selected || Origin(p).DistanceSquaredTo(target)>.0025f) continue;
-            float period=Flat(selected)?Mathf.Pi/2:Deck(selected)?Mathf.Tau:Mathf.Pi;
+            float period=Flat(selected)&&selected.Width==selected.Depth?Mathf.Pi/2:Deck(selected)?Mathf.Tau:Mathf.Pi;
             if(selected.Type==PieceType.Post || Abs(Math.IEEERemainder(angle-p.Angle,period))<.012) return "Already built";
         }
         if(!creative && !WouldStand(new(selected,x,target.Y,z,angle))) return "Needs support: touch the ground or a supported piece";

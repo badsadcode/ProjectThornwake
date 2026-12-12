@@ -162,32 +162,35 @@ public partial class Main
     public static V[] Sockets(Part k)
     {
         if(k.Type==PieceType.Post) return [V.Zero,V.Up*2];
-        if(k.Type==PieceType.Beam) return [V.Left,V.Right,V.Zero];
-        if(k.GableOutline) return [V.Zero,V.Left,V.Right,V.Up];
+        V left=V.Left*k.HalfWidth, right=V.Right*k.HalfWidth;
+        if(k.Type==PieceType.Beam) return [left,right,V.Zero];
         V top=V.Up*HeightOf(k);
-        if(Panel(k)) return [V.Zero,V.Left,V.Right,top,top+V.Left,top+V.Right];
+        if(k.GableOutline) return [V.Zero,left,right,top];
+        if(Panel(k)) return [V.Zero,left,right,top,top+left,top+right];
+        // Decks: the four edge midpoints first (back, high, left, right), then the four corners.
         float rise=k.Rise;
-        V high=V.Forward+V.Up*rise;
-        return [V.Back,high,V.Left+V.Up*rise/2,V.Right+V.Up*rise/2,
-            V.Back+V.Left,V.Back+V.Right,high+V.Left,high+V.Right];
+        V back=V.Back*k.HalfDepth, high=V.Forward*k.HalfDepth+V.Up*rise;
+        return [back,high,left+V.Up*rise/2,right+V.Up*rise/2,
+            back+left,back+right,high+left,high+right];
     }
     // Test oriented local volumes. Sloped panels use their actual incline.
     static bool Inside(Part kind,V q,float margin)
     {
         if(kind.Type==PieceType.Post) return Max(Abs(q.X),Abs(q.Z))<=.105f+margin && q.Y>=-margin && q.Y<=2+margin;
-        if(Abs(q.X)>1+margin) return false;
+        if(Abs(q.X)>kind.HalfWidth+margin) return false;
         if(Panel(kind))
         {
             if(Abs(q.Z)>.106f+margin || q.Y< -margin || q.Y>HeightOf(kind)+margin) return false;
-            if(kind.GableOutline && Abs(q.X)+q.Y>1.09f+margin) return false;
+            if(kind.GableOutline && Abs(q.X)*HeightOf(kind)/kind.HalfWidth+q.Y>HeightOf(kind)+.09f+margin) return false;
             if(kind.Opening is { } gap && Abs(q.X)<gap.HalfWidth-margin && q.Y<gap.Top-margin && q.Y>gap.Bottom+margin) return false;
             return true;
         }
-        if(Abs(q.Z)>(kind.Type==PieceType.Beam?.1f:1)+margin) return false;
+        if(Abs(q.Z)>(kind.Type==PieceType.Beam?.1f:kind.HalfDepth)+margin) return false;
         float height = Rise(kind,q.Z);
         return q.Y>=height-.2f-margin && q.Y<=height+margin+(kind.Stairs?.18f:0);
     }
-    static float Rise(Part k,float z) => Clamp(1-z,0,2)*k.Rise*.5f;
+    // Height of a deck's top at local z: it climbs Rise metres across its depth toward -Z.
+    static float Rise(Part k,float z) => k.Rise==0?0:Clamp(k.HalfDepth-z,0,k.Depth)*k.Rise/k.Depth;
     float WaterAtFeet() => land.Level(data.X,data.Z) - WalkingSurface(data.X,data.Z,land.Height(data.X,data.Z));
     float WalkingSurface(double x,double z,float ground)
     {
@@ -195,9 +198,9 @@ public partial class Main
         float limit = Max(data.Footing ?? ground,land.Level(x,z))+.39f+lift;
         foreach(var p in rendered.Keys)
         {
-            if((!Flat(p.Kind) && !p.Kind.Stairs) || Abs(x-p.X)>1.6 || Abs(z-p.Z)>1.6) continue;
+            if((!Flat(p.Kind) && !p.Kind.Stairs) || Abs(x-p.X)>3 || Abs(z-p.Z)>3) continue;
             V q=Turn(new((float)(x-p.X),0,(float)(z-p.Z)),-p.Angle);
-            if(Max(Abs(q.X),Abs(q.Z))>1.035f) continue;
+            if(Abs(q.X)>p.Kind.HalfWidth+.035f || Abs(q.Z)>p.Kind.HalfDepth+.035f) continue;
             float top=p.Y+Rise(p.Kind,q.Z);
             if(top<=limit) ground=Max(ground,top);
         }
@@ -207,7 +210,7 @@ public partial class Main
     {
         foreach(var p in rendered.Keys)
         {
-            if(Abs(x-p.X)>1.7 || Abs(z-p.Z)>1.7) continue;
+            if(Abs(x-p.X)>3 || Abs(z-p.Z)>3) continue;
             float feet=!camera && (Flat(p.Kind)||p.Kind.Stairs)?Max(y,land.Level(x,z)):y;
             V q=Turn(new((float)(x-p.X),feet-p.Y,(float)(z-p.Z)),-p.Angle);
             if(camera) { if(Inside(p.Kind,q,.035f)) return true; }
@@ -216,7 +219,7 @@ public partial class Main
                 if(Inside(p.Kind,q+V.Up*.3f,.18f)||Inside(p.Kind,q+V.Up*1.41f,.18f)) return true;
             }
             else if((Flat(p.Kind)||p.Kind.Stairs) && Rise(p.Kind,q.Z)-q.Y>.4f &&
-                    Rise(p.Kind,q.Z)-q.Y<1.85f && Max(Abs(q.X),Abs(q.Z))<1) return true;
+                    Rise(p.Kind,q.Z)-q.Y<1.85f && Abs(q.X)<p.Kind.HalfWidth && Abs(q.Z)<p.Kind.HalfDepth) return true;
         }
         return false;
     }

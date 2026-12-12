@@ -10,6 +10,7 @@ using V = Godot.Vector3;
 // loaded on first use. Add a piece or item there; code only describes behaviour.
 
 public enum PieceType { Deck, Panel, Post, Beam }
+public enum Surface { None, Floor, Stairs, Roof }   // decks: what kind of surface the top is
 
 // A gap in a panel (doorway, window, portico), used by collision and aiming.
 public readonly record struct Opening(float HalfWidth, float Top, float Bottom);
@@ -30,8 +31,17 @@ public sealed class Part
     public int Slot { get; init; }          // quick key 1-8, 0 for none
     public int Index { get; init; }         // load order: icon atlas cell
     public PieceType Type { get; init; }
-    public int Rise { get; init; }          // decks: 0 flat, 1 roof pitch, 2 stairs
+    public float Rise { get; init; }        // decks: metres climbed across the depth toward -Z
+    public Surface Surface { get; init; }   // decks: floor and stairs can be walked on, roofs not
+    public float Width { get; init; } = 2;  // along local X
+    public float Depth { get; init; } = 2;  // decks, along local Z
     public float Height { get; init; } = 2; // panels
+    public float Lift { get; init; }        // height above bare ground when placed freely
+    public float Legs { get; init; }        // foundations: how far legs reach below the top
+    public float HalfWidth => Width / 2;
+    public float HalfDepth => Depth / 2;
+    // Leg feet count as ground contact for support (Support.cs), not as joints.
+    public V[] Feet => Legs <= 0 ? [] : [new(-HalfWidth, -Legs, -HalfDepth), new(HalfWidth, -Legs, -HalfDepth), new(-HalfWidth, -Legs, HalfDepth), new(HalfWidth, -Legs, HalfDepth)];
     public bool GableOutline { get; init; }
     public Opening? Opening { get; init; }
     public IReadOnlyDictionary<string, int> Cost { get; init; }
@@ -40,9 +50,9 @@ public sealed class Part
     public V[] Joints { get; set; }
 
     public bool Deck => Type == PieceType.Deck;
-    public bool Flat => Deck && Rise == 0;
-    public bool Pitched => Deck && Rise == 1;
-    public bool Stairs => Deck && Rise == 2;
+    public bool Flat => Deck && Surface == Surface.Floor;
+    public bool Pitched => Deck && Surface == Surface.Roof;
+    public bool Stairs => Deck && Surface == Surface.Stairs;
     public bool Panel => Type == PieceType.Panel;
     public override string ToString() => Id;
 
@@ -83,6 +93,8 @@ public sealed class Part
             if (e.TryGetProperty("opening", out var o))
                 opening = new(o.GetProperty("halfWidth").GetSingle(), o.GetProperty("top").GetSingle(),
                     o.TryGetProperty("bottom", out var b) ? b.GetSingle() : float.NegativeInfinity);
+            var type = Enum.Parse<PieceType>(e.GetProperty("type").GetString(), true);
+            var surface = e.TryGetProperty("surface", out var sf) ? Enum.Parse<Surface>(sf.GetString(), true) : Surface.None;
             var part = new Part
             {
                 Id = e.GetProperty("id").GetString(),
@@ -90,9 +102,15 @@ public sealed class Part
                 Category = e.GetProperty("category").GetString(),
                 Slot = e.TryGetProperty("slot", out var s) ? s.GetInt32() : 0,
                 Index = all.Count,
-                Type = Enum.Parse<PieceType>(e.GetProperty("type").GetString(), true),
-                Rise = e.TryGetProperty("rise", out var r) ? r.GetInt32() : 0,
+                Type = type,
+                Surface = surface,
+                Rise = F("rise", 0),
+                Width = F("width", 2),
+                Depth = F("depth", 2),
                 Height = F("height", 2),
+                Legs = F("legs", 0),
+                // Floors and beams sit just above the ground by default, everything else just into it.
+                Lift = F("lift", type == PieceType.Beam || surface == Surface.Floor ? .19f : -.04f),
                 GableOutline = e.TryGetProperty("outline", out var ol) && ol.GetString() == "gable",
                 Opening = opening,
                 Cost = e.GetProperty("cost").EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32()),
