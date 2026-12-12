@@ -220,7 +220,7 @@ public partial class Main
         if(frame==664)
         {
             Snapshot("Catalogue");
-            ui.Choose(new Vector2(192,658)); ui.Choose(new Vector2(458,749));
+            ui.Choose(new Vector2(192,658)); ui.Choose(new Vector2(300,749));   // the Floors tab, then its second card (slats)
             Check(!choosing && selected==Part.Get("slats"),"select floor variation by picture");
             for(int i=0;i<9;i++) _Input(new InputEventMouseButton { Pressed=true,ButtonIndex=MouseButton.WheelUp,CtrlPressed=true });
             _Input(new InputEventMouseMotion { Relative=new Vector2(0,-1000) }); Camera(0);

@@ -111,6 +111,35 @@ public partial class Main
         Check(data.Count("rope")==1 && data.Count("plant_fibre")==0,"rope is made by hand from fibre");
         CraftingKey(Key.Escape);
 
+        // A door fits a doorway, blocks it when closed and opens with E; decor hangs, glows and lies flat.
+        double dx=sx+5, dz=sz;
+        var doorway=new Timber(Part.Get("doorway"),dx,land.Height(dx,dz),dz,0);
+        data.X=dx; data.Z=dz+1.4; Camera(0);
+        data.Pieces.Add(doorway); StreamTimber();
+        selected=Part.Get("door");
+        Check(FitDoor(doorway,out var doorAt,out float doorTurn) && doorAt.IsEqualApprox(Origin(doorway)) && doorTurn==doorway.Angle,"a door fits a doorway");
+        Check(!FitDoor(new Timber(Part.Get("window"),dx,doorway.Y,dz,0),out _,out _),"a door does not fit a window");
+        var door=new Timber(Part.Get("door"),dx,doorway.Y,dz,0);
+        data.Pieces.Add(door); StreamTimber();
+        Check(TimberBlocks(dx,dz,doorway.Y,false),"a closed door blocks the doorway");
+        Interact();
+        Check(prompt=="E   Open the door","walking up to a door offers to open it");
+        action=0;   // the crafting just before is still animating; in play it would have finished
+        Use();
+        Check(IsOpen(door) && !TimberBlocks(dx,dz,doorway.Y,false),"E opens the door and the way is clear");
+        Check(!Mathf.IsEqualApprox(rendered[door].Rotation.Y,door.Angle),"an open door swings on its hinge");
+        var wall=new Timber(Part.Get("wall"),dx+3,land.Height(dx+3,dz),dz,0);
+        selected=Part.Get("painting");
+        Check(HangOnWall(wall,Origin(wall)+new V(0,1.2f,.1f),Origin(wall)+new V(0,1.5f,3),out var hung,out float faces)
+              && Mathf.IsEqualApprox(faces,wall.Angle) && Turn(hung-Origin(wall),-wall.Angle).Z>.1f,"a painting hangs on the wall face you look at");
+        HangOnWall(wall,Origin(wall)+new V(0,1.2f,-.1f),Origin(wall)+new V(0,1.5f,-3),out _,out float back);
+        Check(Mathf.IsEqualApprox(Mathf.PosMod(back-wall.Angle,Mathf.Tau),Mathf.Pi),"and turns to face you from the other side");
+        var lantern=new Timber(Part.Get("lantern"),dx+1,land.Height(dx+1,dz),dz-1.5,0);
+        var rug=new Timber(Part.Get("rug"),dx-2,land.Height(dx-2,dz),dz,0);
+        data.Pieces.Add(lantern); data.Pieces.Add(rug); StreamTimber();
+        Check(rendered[lantern].GetChildren().OfType<OmniLight3D>().Any(l=>l.IsInGroup("homelight")),"a lantern carries a light that comes on at dusk");
+        Check(!TimberBlocks(rug.X,rug.Z,rug.Y,false),"you can walk across a rug");
+
         // A floating piece from an older save stays, and does not count as support.
         data.Pieces.Add(floating);
         Check(!Standing.Contains(floating) && LeftHanging(post)==1,"older floating pieces stay but carry nothing");
@@ -118,6 +147,7 @@ public partial class Main
         Save(); Begin(last);
         Check(data.Pieces.Count==count && Standing.Count==standing,"support survives a save and reload");
         Check(data.Pieces.Count(p=>p.Paid)==1,"paid pieces are remembered across a save");
+        Check(data.OpenDoors.Count==1 && IsOpen(door),"an open door stays open across a save");
         GetTree().Quit(fail?1:0);
     }
 

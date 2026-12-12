@@ -40,6 +40,7 @@ public class Journey
 	[System.Text.Json.Serialization.JsonPropertyName("Food"), System.Text.Json.Serialization.JsonIgnore(Condition = Unwritten)] public int? OldFood { get => null; set { if (value is int n) Food = n; } }
 	[System.Text.Json.Serialization.JsonPropertyName("Raw"), System.Text.Json.Serialization.JsonIgnore(Condition = Unwritten)] public int? OldRaw { get => null; set { if (value is int n) Raw = n; } }
 	public HashSet<string> Taken { get; set; } = new();
+	public HashSet<string> OpenDoors { get; set; } = new();   // doors left open (Main.DoorKey)
 	public List<Build> Camp { get; set; } = new();
 }
 public partial class Main : Node3D
@@ -251,6 +252,7 @@ public partial class Main : Node3D
 		if (action > 0) return;
 		if (AtPlaque) { ReadPlaque(); return; }
 		if (NearStation() is { } station) { craftingAt = station.Kind.Id; return; }
+		if (NearDoor() is { } door) { ToggleDoor(door); return; }
 		if (keeper.Visible && hero.Position.DistanceTo(keeper.Position) < 3.4f)
 		{
 			if (data.Food >= 2) { data.Food -= 2; data.Stone += 3; data.Wood += 4; Tell("Mara   /   Two meals for four logs and three stones."); keeperAnim.Play("Wave"); }
@@ -326,6 +328,7 @@ public partial class Main : Node3D
 		if (prey != null) prompt = "E   Hunt hare";
 		if (AtFire()) prompt = data.Raw > 0 ? "E   Cook catch" : "Campfire   ·   Warm";
 		if (keeper.Visible && hero.Position.DistanceTo(keeper.Position) < 3.4f) prompt = "E   Trade 2 meals with Mara";
+		if (NearDoor() is { } door) prompt = IsOpen(door) ? "E   Close the door" : "E   Open the door";
 		var station = NearStation();
 		if (station != null) prompt = $"E   {station.Kind.Name}   ·   Craft";
 		if (craftingAt != null && craftingAt != "hand" && station == null) craftingAt = null;   // walked away

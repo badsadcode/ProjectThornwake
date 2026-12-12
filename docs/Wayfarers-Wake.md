@@ -150,7 +150,9 @@ A first complete test home is a timber cottage on a riverbank with a working fir
 
 **Stations and recipes (13 December 2026).** Stations are workshop pieces of a new fixture type, set where you aim on the ground or a floor and held up by the same support rule: workbench, carpenter's bench, cooking station, hearth oven, kiln and forge. Recipes live in `Content/recipes.json` (station or "hand", inputs, outputs). E at a station opens its list, C crafts by hand. The first chain: plant fibre into rope by hand, wood into planks at the workbench, planks into shingles at the carpenter's bench, raw meat into meals at the cooking station, wood into charcoal and stone into lime at the kiln. Station costs use crafted goods: the carpenter's bench needs rope, the forge needs lime. **Open:** the forge's nails need iron ore, and nothing yields ore yet. Clay and ore deposits are a natural next step for the land.
 
-**Still to add from the original Thornwake.** A working door, camp pieces in the workshop, and decor (chair, table, planter, painting, lantern, rug). Crafted goods such as planks, shingles and nails are not yet used by building costs.
+**Doors and decor (13 December 2026).** A door fits a doorway's opening, opens and closes with E, swings on its hinge, blocks the way only when closed, and stays open across saves. Decor pieces are fixtures: chair, table, planter, painting, lantern and rug. Content flags give them behaviour without code: `mount: wall` hangs a painting on the wall face you look at, `light` gives a lantern a lamp that switches with the lights of home, and `solid: false` lets you walk over a rug.
+
+**Still to add from the original Thornwake.** Camp pieces (campfire, lean-to) in the workshop. Crafted goods (planks, shingles, nails) are not yet used by building costs, and the forge needs an ore source.
 
 **Open.** How should moving terrain affect foundations, water and neighbours? Which options belong in creative mode and which should be available everywhere?
 

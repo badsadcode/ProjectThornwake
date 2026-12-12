@@ -31,6 +31,10 @@ public sealed record RecipeBox(V Centre, V Size, string Color, float Tilt, float
 // A crafting recipe (Content/recipes.json): made at a station piece, or "hand" for anywhere.
 public sealed record Recipe(string Id, string Name, string Station, IReadOnlyDictionary<string, int> Inputs, IReadOnlyDictionary<string, int> Outputs);
 
+// A light a piece carries (a lantern): colour, energy, range and where it sits on the piece.
+// It switches with the lights of home: on from dusk, at night and in storms.
+public sealed record PieceLight(Color Color, float Energy, float Range, V At);
+
 public sealed record Item(string Id, string Name, string Plural, string Label, bool Always);
 
 // A material a piece can be built in (X cycles them in the workshop): its name, and palette colours
@@ -55,6 +59,10 @@ public sealed class Part
     public float Lift { get; init; }        // height above bare ground when placed freely
     public float Legs { get; init; }        // foundations: how far legs reach below the top
     public Footprint Footprint { get; init; }
+    public bool Solid { get; init; } = true;   // false: you can walk over or through it (a rug)
+    public bool WallMount { get; init; }       // hangs on a wall panel where you aim (a painting)
+    public bool Door { get; init; }            // fits a doorway's opening and opens with E
+    public PieceLight Light { get; init; }
     public Profile Profile { get; init; }
     // Per joint: the outward direction (yaw, local) of the deck edge it sits on, NaN for corners.
     public float[] EdgeYaw { get; set; }
@@ -178,6 +186,12 @@ public sealed class Part
                 Legs = F("legs", 0),
                 Footprint = e.TryGetProperty("footprint", out var fp) ? Enum.Parse<Footprint>(fp.GetString(), true) : Footprint.Rectangle,
                 Profile = e.TryGetProperty("profile", out var pr) ? Enum.Parse<Profile>(pr.GetString(), true) : Profile.Slope,
+                Solid = !e.TryGetProperty("solid", out var so) || so.GetBoolean(),
+                WallMount = e.TryGetProperty("mount", out var mo) && mo.GetString() == "wall",
+                Door = e.TryGetProperty("door", out var dr) && dr.GetBoolean(),
+                Light = e.TryGetProperty("light", out var li) ? new PieceLight(new Color(li.GetProperty("color").GetString()),
+                    li.GetProperty("energy").GetSingle(), li.GetProperty("range").GetSingle(),
+                    li.TryGetProperty("at", out var at) ? new V(at[0].GetSingle(), at[1].GetSingle(), at[2].GetSingle()) : V.Zero) : null,
                 // Floors and beams sit just above the ground by default, everything else just into it.
                 Lift = F("lift", type == PieceType.Beam || surface == Surface.Floor ? .19f : -.04f),
                 GableOutline = e.TryGetProperty("outline", out var ol) && ol.GetString() == "gable",

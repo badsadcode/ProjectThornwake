@@ -6,7 +6,7 @@ using V = Godot.Vector3;
 
 public partial class Main
 {
-    bool workshop, creative, snapped, free;
+    bool workshop, creative, snapped, free, doorFits, wallFits;
     Part selected = Part.Get("floor");
     string material;   // the selected piece's material (X cycles); null means its default
     int socket = -1, anchorOffset;
@@ -211,7 +211,17 @@ public partial class Main
         // Fixtures (stations, furniture) go where you aim, on the ground or a floor, never onto joints.
         snapped=host!=null&&!free&&selected.Type!=PieceType.Fixture;
         angle=twist;
-        if(snapped) target=Connect(host,hit);
+        doorFits=false; wallFits=false;
+        if(selected.Door && host!=null && FitDoor(host,out var doorAt,out var doorAngle))
+        {
+            snapped=true; doorFits=true; target=doorAt; angle=doorAngle+twist; joint=doorAt;
+        }
+        else if(selected.WallMount)
+        {
+            if(host!=null && direct && HangOnWall(host,hit,cam.Position,out var wallAt,out var wallAngle)) { wallFits=true; target=wallAt; angle=wallAngle; }
+            else target=hit;
+        }
+        else if(snapped) target=Connect(host,hit);
         else
         {
             if(!ground && host==null) hit=hero.Position+Forward*5.5f;
@@ -242,6 +252,8 @@ public partial class Main
             float period=Flat(selected)&&selected.Width==selected.Depth?Mathf.Pi/2:Deck(selected)?Mathf.Tau:Mathf.Pi;
             if(selected.Type==PieceType.Post || Abs(Math.IEEERemainder(angle-p.Angle,period))<.012) return "Already built";
         }
+        if(selected.Door && !doorFits) return "Fit the door into a doorway";
+        if(selected.WallMount && !wallFits) return "Hang it on a wall";
         if(!creative && !WouldStand(new(selected,x,target.Y,z,angle))) return "Needs support: touch the ground or a supported piece";
         if(!Affordable(selected,material)) return Shortfall(selected,material);
         return "";

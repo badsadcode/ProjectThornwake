@@ -45,6 +45,8 @@ Aim at a corner or edge. The ring marks the joint. Turn with the wheel in 22.5°
 
 **Stations and crafting.** The workshop's Stations category holds a workbench, carpenter's bench, cooking station, hearth oven, kiln and forge; set one on the ground or a floor. Walk up to it and press **E** to see its recipes, a number key to craft, **Esc** to close. **C** crafts by hand anywhere (rope from plant fibre). Recipes live in `Content/recipes.json`.
 
+**Doors and decor.** A door snaps into a doorway; walk up and press **E** to open or close it. The Decor category holds a chair, table, planter, painting (hangs where you aim on a wall), lantern (lights up at dusk) and rug (you can walk over it).
+
 Try building a pier. Lay a floor at the shoreline, look toward its far edge and click to extend. Select a post with **2**, press **Q** once to use the top end, and aim at a deck corner to extend it downward. Place stairs on the shoreward edge to walk up from below. Every piece needs support: it must touch the ground or a piece that does, through any chain of joints, so start a pier on the bank. A red ghost explains a missing support, and a piece that carries others cannot be dismantled until they are removed. **F7** creative mode ignores support. Overlaps are still allowed.
 
 ## Your first evening

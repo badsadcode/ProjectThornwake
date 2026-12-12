@@ -18,15 +18,17 @@
     "materials (top level): id -> name and the palette colours it overrides. A piece lists its materials (first is the default),",
     "with optional materialCosts and materialShapes per material. X cycles materials in the workshop.",
     "aliases: a retired piece id -> [piece, material], so saves that used it still load: 'thatch' is a roof in thatch.",
-    "type fixture: a free-standing object (stations, furniture) of width x depth x height, set where you aim on the ground or a floor."
+    "type fixture: a free-standing object (stations, furniture) of width x depth x height, set where you aim on the ground or a floor.",
+    "solid: false lets you walk over a piece (a rug). mount: wall hangs it on a wall where you aim (a painting).",
+    "door: true fits a doorway's opening and opens with E. light: {color, energy, range, at} a lamp that comes on at dusk."
   ],
-  "palette": {"heart": "75442c", "edge": "523226", "plank": "b57948", "stone": "998f83", "masonry": "9d938b", "thatch": "dbaf58", "slate": "526072", "tile": "874437", "shutter": "446b67", "iron": "4a4d52", "leather": "6b4a33", "ember": "ff8a3a", "soot": "2a2522", "rope_color": "b49a62"},
+  "palette": {"heart": "75442c", "edge": "523226", "plank": "b57948", "stone": "998f83", "masonry": "9d938b", "thatch": "dbaf58", "slate": "526072", "tile": "874437", "shutter": "446b67", "iron": "4a4d52", "leather": "6b4a33", "ember": "ff8a3a", "soot": "2a2522", "rope_color": "b49a62", "clay": "b5653a", "leaf": "5f8a3e", "sky": "8fb3d1", "glow": "ffd27f", "rug": "a0483a", "rug_trim": "d9b26a"},
   "materials": {
     "tile": {"name": "Tile", "palette": {}},
     "thatch": {"name": "Thatch", "palette": {"tile": "dbaf58"}},
     "slate": {"name": "Slate", "palette": {"tile": "526072"}}
   },
-  "categories": ["Floors", "Foundations", "Stairs", "Framing", "Walls", "Fences", "Openings", "Roofs", "Roof shapes", "Stations"],
+  "categories": ["Floors", "Foundations", "Framing", "Walls", "Fences", "Openings", "Roofs", "Roof shapes", "Stations", "Decor"],
   "pieces": [
     {"id": "floor", "name": "Floor", "category": "Floors", "slot": 1, "type": "deck", "surface": "floor", "rise": 0, "cost": {"wood": 2},
       "shape": {"builder": "Floor"} },
@@ -34,7 +36,7 @@
       "shape": {"builder": "Slats"} },
     {"id": "flagstone", "name": "Flagstone", "category": "Floors", "type": "deck", "surface": "floor", "rise": 0, "cost": {"stone": 3},
       "shape": {"builder": "Flagstone"} },
-    {"id": "stairs", "name": "Stairs", "category": "Stairs", "slot": 7, "type": "deck", "surface": "stairs", "rise": 2, "cost": {"wood": 3},
+    {"id": "stairs", "name": "Stairs", "category": "Floors", "slot": 7, "type": "deck", "surface": "stairs", "rise": 2, "cost": {"wood": 3},
       "shape": {"builder": "Stairs"} },
     {"id": "post", "name": "Post", "category": "Framing", "slot": 2, "type": "post", "cost": {"wood": 1},
       "shape": { "recipe": [
@@ -79,6 +81,13 @@
         {"box": [0.905, 0.1, 0, 0.75, 0.197, 0.091], "color": "plank", "repeat": 10, "step": [0, 0.2, 0], "tints": [0.81, 0.994, 0.902, 0.856, 0.948]},
         {"box": [-0.905, 0.1, 0, 0.75, 0.197, 0.091], "color": "plank", "repeat": 10, "step": [0, 0.2, 0], "tints": [0.902, 0.856, 0.948, 0.81, 0.994]},
         {"box": [0.59, 1, 0, 0.109, 2, 0.166], "color": "heart", "repeat": 2, "step": [-1.18, 0, 0]} ] } },
+    {"id": "door", "name": "Door", "category": "Openings", "type": "panel", "width": 1.04, "height": 1.86, "door": true, "cost": {"wood": 2, "plant_fibre": 4},
+      "shape": { "recipe": [
+        {"box": [-0.41, 0.93, 0, 0.2, 1.84, 0.06], "color": "plank", "repeat": 5, "step": [0.205, 0, 0], "tints": [1, 0.9, 0.96, 0.86, 0.94]},
+        {"box": [0, 0.38, 0.045, 0.96, 0.12, 0.04], "color": "heart", "repeat": 2, "step": [0, 1.1, 0]},
+        {"box": [0, 0.93, 0.045, 0.12, 1.2, 0.035], "color": "heart", "roll": 0.72},
+        {"box": [0.38, 0.95, -0.05, 0.05, 0.14, 0.04], "color": "iron"},
+        {"box": [0.38, 0.95, 0.07, 0.05, 0.14, 0.04], "color": "iron"} ] } },
     {"id": "roof", "name": "Roof", "category": "Roofs", "slot": 8, "type": "deck", "surface": "roof", "rise": 1, "cost": {"wood": 2}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 2, "plant_fibre": 5}, "slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"box": [-0.863, 0.393, 0, 0.144, 0.156, 2.236], "color": "heart", "tilt": 0.463648, "repeat": 2, "step": [1.726, 0, 0]},
@@ -168,11 +177,11 @@
         {"box": [-0.88, -0.6, 0.88, 0.24, 1.2, 0.24], "color": "heart"},
         {"box": [0.88, -0.6, 0.88, 0.24, 1.2, 0.24], "color": "heart"},
         {"box": [-0.88, -0.6, -0.88, 0.24, 1.2, 0.24], "color": "heart"} ] } },
-    {"id": "steep_stairs", "name": "Steep stairs", "category": "Stairs", "type": "deck", "surface": "stairs", "depth": 1, "rise": 2, "cost": {"wood": 3},
+    {"id": "steep_stairs", "name": "Steep stairs", "category": "Floors", "type": "deck", "surface": "stairs", "depth": 1, "rise": 2, "cost": {"wood": 3},
       "shape": { "recipe": [
         {"box": [0.863, 0.93, 0, 0.144, 0.156, 2.236], "color": "heart", "tilt": 1.107, "repeat": 2, "step": [-1.726, 0, 0]},
         {"box": [0, 0.2, 0.44, 1.7, 0.1, 0.2], "color": "plank", "repeat": 8, "step": [0, 0.25, -0.125], "tints": [1, 0.944, 0.888]} ] } },
-    {"id": "steps", "name": "Steps", "category": "Stairs", "type": "deck", "surface": "stairs", "depth": 1, "rise": 0.5, "cost": {"wood": 1},
+    {"id": "steps", "name": "Steps", "category": "Floors", "type": "deck", "surface": "stairs", "depth": 1, "rise": 0.5, "cost": {"wood": 1},
       "shape": { "recipe": [
         {"box": [0, 0.11, 0.25, 2, 0.22, 0.5], "color": "plank"},
         {"box": [0, 0.24, -0.25, 2, 0.48, 0.5], "color": "plank", "tints": [0.92]},
@@ -428,7 +437,49 @@
         {"box": [-0.2, 2.12, 0.25, 0.4, 0.56, 0.4], "color": "masonry", "tints": [0.9]},
         {"box": [0.58, 0.25, 0, 0.24, 0.5, 0.32], "color": "heart"},
         {"box": [0.58, 0.58, 0, 0.42, 0.14, 0.18], "color": "iron"},
-        {"box": [-0.72, 0.62, 0.32, 0.18, 0.16, 0.44], "color": "leather"} ] } }
+        {"box": [-0.72, 0.62, 0.32, 0.18, 0.16, 0.44], "color": "leather"} ] } },
+    {"id": "chair", "name": "Chair", "category": "Decor", "type": "fixture", "width": 0.5, "depth": 0.5, "height": 1.0, "lift": 0, "cost": {"wood": 2},
+      "shape": { "recipe": [
+        {"box": [0, 0.45, 0, 0.48, 0.06, 0.48], "color": "plank"},
+        {"box": [0.2, 0.22, 0.2, 0.05, 0.44, 0.05], "color": "heart", "repeat": 2, "step": [-0.4, 0, 0]},
+        {"box": [0.2, 0.22, -0.2, 0.05, 0.44, 0.05], "color": "heart", "repeat": 2, "step": [-0.4, 0, 0]},
+        {"box": [0.2, 0.74, 0.21, 0.05, 0.56, 0.05], "color": "heart", "repeat": 2, "step": [-0.4, 0, 0]},
+        {"box": [0, 0.62, 0.21, 0.36, 0.06, 0.03], "color": "plank", "repeat": 3, "step": [0, 0.12, 0], "tints": [0.92, 1, 0.88]} ] } },
+    {"id": "table", "name": "Table", "category": "Decor", "type": "fixture", "width": 1.4, "depth": 0.8, "height": 0.78, "lift": 0, "cost": {"wood": 3},
+      "shape": { "recipe": [
+        {"box": [0, 0.75, -0.27, 1.4, 0.06, 0.27], "color": "plank", "repeat": 3, "step": [0, 0, 0.27], "tints": [1, 0.92, 0.97]},
+        {"box": [0.62, 0.36, 0.31, 0.07, 0.72, 0.07], "color": "heart", "repeat": 2, "step": [-1.24, 0, 0]},
+        {"box": [0.62, 0.36, -0.31, 0.07, 0.72, 0.07], "color": "heart", "repeat": 2, "step": [-1.24, 0, 0]},
+        {"box": [0, 0.66, 0, 1.2, 0.06, 0.6], "color": "edge"} ] } },
+    {"id": "planter", "name": "Planter", "category": "Decor", "type": "fixture", "width": 0.5, "depth": 0.5, "height": 0.85, "lift": 0, "cost": {"stone": 2, "plant_fibre": 1},
+      "shape": { "recipe": [
+        {"box": [0, 0.18, 0, 0.42, 0.36, 0.42], "color": "clay"},
+        {"box": [0, 0.37, 0, 0.36, 0.02, 0.36], "color": "soot"},
+        {"box": [0.08, 0.56, 0, 0.05, 0.4, 0.02], "color": "leaf", "roll": -0.45},
+        {"box": [-0.08, 0.56, 0, 0.05, 0.4, 0.02], "color": "leaf", "roll": 0.45, "tints": [0.9]},
+        {"box": [0, 0.58, 0.07, 0.02, 0.42, 0.05], "color": "leaf", "tilt": 0.45, "tints": [1.1]},
+        {"box": [0, 0.55, -0.08, 0.02, 0.36, 0.05], "color": "leaf", "tilt": -0.5, "tints": [0.85]} ] } },
+    {"id": "painting", "name": "Painting", "category": "Decor", "type": "fixture", "width": 0.9, "depth": 0.05, "height": 0.7, "lift": 0, "mount": "wall", "cost": {"wood": 1, "plant_fibre": 1},
+      "shape": { "recipe": [
+        {"box": [0, 0.035, 0, 0.9, 0.07, 0.05], "color": "heart", "repeat": 2, "step": [0, 0.63, 0]},
+        {"box": [0.415, 0.35, 0, 0.07, 0.7, 0.05], "color": "heart", "repeat": 2, "step": [-0.83, 0, 0]},
+        {"box": [0, 0.45, 0.0, 0.76, 0.38, 0.03], "color": "sky"},
+        {"box": [0, 0.17, 0.002, 0.76, 0.18, 0.03], "color": "leaf"},
+        {"polygon": [[-0.22, 0.26, 0.016], [0.04, 0.5, 0.016], [0.3, 0.26, 0.016]], "extrude": [0, 0, 0.004], "color": "stone"},
+        {"box": [0.27, 0.55, 0.017, 0.07, 0.07, 0.004], "color": "ember"} ] } },
+    {"id": "lantern", "name": "Lantern", "category": "Decor", "type": "fixture", "width": 0.25, "depth": 0.25, "height": 0.45, "lift": 0, "light": {"color": "ffb35c", "energy": 1.6, "range": 5, "at": [0, 0.2, 0]}, "cost": {"wood": 1, "charcoal": 1},
+      "shape": { "recipe": [
+        {"box": [0, 0.03, 0, 0.24, 0.06, 0.24], "color": "iron"},
+        {"box": [0, 0.2, 0, 0.17, 0.26, 0.17], "color": "glow"},
+        {"box": [0.1, 0.2, 0.1, 0.025, 0.3, 0.025], "color": "iron", "repeat": 2, "step": [-0.2, 0, 0]},
+        {"box": [0.1, 0.2, -0.1, 0.025, 0.3, 0.025], "color": "iron", "repeat": 2, "step": [-0.2, 0, 0]},
+        {"box": [0, 0.36, 0, 0.24, 0.05, 0.24], "color": "iron"},
+        {"box": [0, 0.42, 0, 0.06, 0.07, 0.02], "color": "iron"} ] } },
+    {"id": "rug", "name": "Rug", "category": "Decor", "type": "fixture", "width": 1.6, "depth": 1.0, "height": 0.03, "lift": 0, "solid": false, "cost": {"plant_fibre": 6},
+      "shape": { "recipe": [
+        {"box": [0, 0.008, 0, 1.6, 0.016, 1.0], "color": "rug"},
+        {"box": [0, 0.017, 0, 1.4, 0.004, 0.8], "color": "rug_trim"},
+        {"box": [0, 0.02, 0, 1.1, 0.004, 0.5], "color": "rug"} ] } }
   ],
   "aliases": {"thatch": ["roof", "thatch"], "slate": ["roof", "slate"], "steep_thatch": ["steep_roof", "thatch"], "steep_slate": ["steep_roof", "slate"]},
   "_legacy_order": "Saves from before content files stored pieces as numbers in this order:",

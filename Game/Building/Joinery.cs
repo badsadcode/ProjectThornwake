@@ -186,9 +186,17 @@ public partial class Main
             if(!rendered.TryGetValue(piece,out var node))
             {
                 node = rendered[piece] = Model(this,KitFor(piece.Kind,piece.Material));
-                node.Rotation = V.Up*piece.Angle;
+                if(piece.Kind.Light is { } glow)
+                {
+                    var lamp=Add(node,new OmniLight3D { LightColor=glow.Color, OmniRange=glow.Range, Position=glow.At, ShadowEnabled=false });
+                    HomeLight(lamp,glow.Energy);   // on from dusk, with the lights of home
+                }
             }
-            node.Position = Origin(piece);
+            // A door swings a quarter turn about its hinge (the -X edge) when open.
+            float swing=piece.Kind.Door && IsOpen(piece) ? -Mathf.Pi/2 : 0;
+            V hinge=new(-piece.Kind.HalfWidth,0,0);
+            node.Rotation = V.Up*(piece.Angle+swing);
+            node.Position = Origin(piece)+Turn(hinge,piece.Angle)-Turn(hinge,piece.Angle+swing);
         }
     }
     V Origin(Timber p) => new((float)(p.X-ox),p.Y,(float)(p.Z-oz));
@@ -276,7 +284,7 @@ public partial class Main
     {
         foreach(var p in rendered.Keys)
         {
-            if(Abs(x-p.X)>3 || Abs(z-p.Z)>3) continue;
+            if(Abs(x-p.X)>3 || Abs(z-p.Z)>3 || !p.Kind.Solid || p.Kind.Door && IsOpen(p)) continue;
             float feet=!camera && (Flat(p.Kind)||p.Kind.Stairs)?Max(y,land.Level(x,z)):y;
             V q=Turn(new((float)(x-p.X),feet-p.Y,(float)(z-p.Z)),-p.Angle);
             if(camera) { if(Inside(p.Kind,q,.035f)) return true; }
