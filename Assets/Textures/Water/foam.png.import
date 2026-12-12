@@ -1,0 +1,26 @@
+[remap]
+
+importer="streamed_texture_2d"
+type="StreamedTexture2D"
+uid="uid://s158rfvgbc0c"
+path.bptc="res://.godot/imported/foam.png-7e7cb05e38786af7ed57faec59a8a037.bptc.stex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://Assets/Textures/Water/foam.png"
+dest_files=["res://.godot/imported/foam.png-7e7cb05e38786af7ed57faec59a8a037.bptc.stex"]
+
+[params]
+
+compress/high_quality=true
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+roughness/mode=0
+roughness/src_normal=""
+streaming/min_lod_override=0
+streaming/max_lod_override=0

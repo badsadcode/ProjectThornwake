@@ -12,6 +12,7 @@ window/stretch/mode="canvas_items"
 [dotnet]
 project/assembly_name="Thornwake"
 [rendering]
+textures/streaming/enabled=true
 anti_aliasing/quality/msaa_3d=2
 lights_and_shadows/directional_shadow/size=4096
 environment/defaults/default_clear_color=Color(0.5,0.6,0.7,1)

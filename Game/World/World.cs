@@ -34,7 +34,10 @@ public partial class Main
         var grass = ShaderOf("Grass");
         for (int i = 0; i < assets.Length; i++) assets[i] = (i < 11 ? Plant(i) : RegionalPlant(i)).Bake(i is 5 or 6 or 16 or 17 or 18 or 22 or 24 ? grass : i < 3 || i is >= 11 and <= 15 ? foliage : solid);
         Add(this, structures); Add(this, cam); Add(this, sun);
-        sky = ShaderOf("Sky"); water = ShaderOf("Water"); spray = ShaderOf("Spray"); spray.RenderPriority = 1;
+        sky = ShaderOf("Sky"); water = ShaderOf("Water");
+        // Foam masks; a StreamedTexture2D, so its mipmaps load by on-screen size.
+        water.SetShaderParameter("foam", GD.Load<Texture2D>("res://Assets/Textures/Water/foam.png"));
+        spray = ShaderOf("Spray"); spray.RenderPriority = 1;
         lake = Model(this, new PlaneMesh { Size = new(1700, 1700), Material = water });
         lake.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         env = new()

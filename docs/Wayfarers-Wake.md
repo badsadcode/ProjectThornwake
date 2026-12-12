@@ -75,7 +75,7 @@ Use Valheim as a visual reference for the way light, fog and atmosphere give sim
 
 Water is a major reason to explore. Sailing is a long-term priority. A river should already be worth following on foot.
 
-**Playable.** Water has depth colour, moving surface detail and whitewater. Alden swims and can drift in a current. Some reaches have steep drops and spray. Generated water levels are an approximation. There are no playable sailing boats or player-dug waterways yet.
+**Playable.** Since 12 December 2026 the bed shows through shallow water and fades to deep teal with depth. The water body takes sunlight and shadow, and the sky and sun reflect from the surface. Foam laps wherever the water is thin, at banks, rocks and posts. Streaks drift with the current and rapids churn white. Foam comes from three of the old project's water masks, made seamless and packed into one streamed texture (`Assets/Textures/Water/foam.png`). The light model follows the earlier River project. Alden swims and can drift in a current. Some reaches have steep drops and spray. Generated water levels are an approximation. There are no playable sailing boats or player-dug waterways yet.
 
 **Direction for rivers.** The surface should tell the player what the current will do. Show the bed in the shallows, darker water in deep pools, warm reflections at sunset, ripples travelling downstream, foam collecting at rocks and lapping against the bank. Current should split around islands, speed up in narrows and leave quiet water behind obstacles. Include calm stretches, eddies, whitewater, falls, mist and eventually an underwater view.
 
