@@ -9,7 +9,8 @@ using V = Godot.Vector3;
 // Data-driven content (Tom, 12 Dec 2026): workshop pieces and items live in Content/*.json and are
 // loaded on first use. Add a piece or item there; code only describes behaviour.
 
-public enum PieceType { Deck, Panel, Post, Beam }
+// Fixture: a free-standing object set on the ground or a floor (stations, later furniture).
+public enum PieceType { Deck, Panel, Post, Beam, Fixture }
 public enum Surface { None, Floor, Stairs, Roof }   // decks: what kind of surface the top is
 // Decks: a full rectangle, or the half of it on the -X side of the diagonal from (+x, +z) to (-x, -z).
 public enum Footprint { Rectangle, Triangle }
@@ -27,6 +28,9 @@ public sealed record RecipeBox(V Centre, V Size, string Color, float Tilt, float
     float Yaw = 0, V[] Polygon = null, V Extrude = default);
 
 // Label: the short name in the pack display. Always: shown in the pack even at zero.
+// A crafting recipe (Content/recipes.json): made at a station piece, or "hand" for anywhere.
+public sealed record Recipe(string Id, string Name, string Station, IReadOnlyDictionary<string, int> Inputs, IReadOnlyDictionary<string, int> Outputs);
+
 public sealed record Item(string Id, string Name, string Plural, string Label, bool Always);
 
 // A material a piece can be built in (X cycles them in the workshop): its name, and palette colours
@@ -98,6 +102,8 @@ public sealed class Part
     // What gathering each kind of thing yields: source -> item -> count.
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Gather { get; private set; }
     public static IReadOnlyDictionary<string, BuildMaterial> MaterialsById { get; private set; }
+    public static IReadOnlyList<Recipe> Recipes { get; private set; }
+    public static IEnumerable<Recipe> RecipesAt(string station) { Ensure(); return Recipes.Where(r => r.Station == station); }
     static Dictionary<string, (string Piece, string Material)> aliases;
     // A piece id, or a retired id now meaning a piece in a material ("thatch" is a roof in thatch).
     public static (Part Part, string Material) Lookup(string id)
@@ -126,6 +132,13 @@ public sealed class Part
         Items = ItemOrder.ToDictionary(i => i.Id);
         Gather = items.RootElement.GetProperty("gather").EnumerateObject().ToDictionary(g => g.Name,
             g => (IReadOnlyDictionary<string, int>)g.Value.EnumerateObject().ToDictionary(i => i.Name, i => i.Value.GetInt32()));
+
+        using var recipes = JsonDocument.Parse(Read("recipes.json"));
+        IReadOnlyDictionary<string, int> Counts(JsonElement e) => e.EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32());
+        Recipes = recipes.RootElement.GetProperty("recipes").EnumerateArray()
+            .Select(r => new Recipe(r.GetProperty("id").GetString(), r.GetProperty("name").GetString(), r.GetProperty("station").GetString(),
+                Counts(r.GetProperty("inputs")), Counts(r.GetProperty("outputs"))))
+            .ToArray();
 
         using var doc = JsonDocument.Parse(Read("pieces.json"));
         var root = doc.RootElement;

@@ -17,7 +17,7 @@ Run **dist/WayfarersWake.exe** to play the standalone Windows build. The executa
 - **Assets/** contains character models, face textures and shaders.
 - **Tests/** contains the scripted game checks. Editor captures go to **Artifacts/Captures/**. Exported test runs use the verification folder under the game's user data.
 - **dist/** stores the local release. **devlog/** is kept separate from the game.
-- **Content/** holds the game's data: `pieces.json` (workshop pieces) and `items.json` (things you carry). Add a piece by adding an entry: its category, cost, behaviour (deck, panel, post or beam; rise; height; opening) and shape, either a recipe of boxes or one of the original hand-made builders. The format is explained at the top of each file. `Tests/ContentTests.cs` checks the files on every test run.
+- **Content/** holds the game's data: `pieces.json` (workshop pieces), `items.json` (things you carry and what gathering yields) and `recipes.json` (crafting). Add a piece by adding an entry: its category, cost, behaviour (deck, panel, post or beam; rise; height; opening) and shape, either a recipe of boxes or one of the original hand-made builders. The format is explained at the top of each file. `Tests/ContentTests.cs` checks the files on every test run.
 
 ## New worlds and debug flight
 
@@ -42,6 +42,8 @@ Press **B** for a live preview. **Tab** frees the cursor to pick a category and 
 The original quick keys are available when the cursor is captured. Choose **1** floor, **2** post, **3** beam, **4** wall, **5** doorway, **6** window, **7** stairs, or **8** roof. **9** and **0** switch to the campfire and lean-to. Pieces cost wood or stone, shown on each catalogue card, with your stock below; a felled tree gives 5 wood. Dismantling refunds a piece in full. **F7** creative mode doubles your reach and makes building free for the session; pieces built in creative mode, or before costs existed, refund nothing.
 
 Aim at a corner or edge. The ring marks the joint. Turn with the wheel in 22.5° steps, or hold Alt for 2.5° steps. **Q / E** change the point on the new piece, **Ctrl + Q / E** change the point on the existing piece. Hold **Shift** to ignore snapping. Reselect a piece to restore automatic snapping and rotation. Left click places repeatedly, middle click dismantles the timber piece under the dot, and right click or **B** closes the workshop.
+
+**Stations and crafting.** The workshop's Stations category holds a workbench, carpenter's bench, cooking station, hearth oven, kiln and forge; set one on the ground or a floor. Walk up to it and press **E** to see its recipes, a number key to craft, **Esc** to close. **C** crafts by hand anywhere (rope from plant fibre). Recipes live in `Content/recipes.json`.
 
 Try building a pier. Lay a floor at the shoreline, look toward its far edge and click to extend. Select a post with **2**, press **Q** once to use the top end, and aim at a deck corner to extend it downward. Place stairs on the shoreward edge to walk up from below. Every piece needs support: it must touch the ground or a piece that does, through any chain of joints, so start a pier on the bank. A red ghost explains a missing support, and a piece that carries others cannot be dismantled until they are removed. **F7** creative mode ignores support. Overlaps are still allowed.
 

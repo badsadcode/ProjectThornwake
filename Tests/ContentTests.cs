@@ -15,6 +15,12 @@ public partial class Main
         Check(parts.All(p=>p.Cost.Keys.All(Part.Items.ContainsKey)),"costs name known items");
         Check(parts.All(p=>p.MaterialCosts.Values.SelectMany(c=>c.Keys).All(Part.Items.ContainsKey)),"material costs name known items");
         Check(Part.Gather.Values.SelectMany(g=>g.Keys).All(Part.Items.ContainsKey),"gathering yields known items");
+        // Recipes: known items, real stations, and every station has something to make.
+        var recipes=Part.Recipes;
+        Check(recipes.Select(r=>r.Id).Distinct().Count()==recipes.Count,"recipe ids are unique");
+        Check(recipes.All(r=>r.Inputs.Keys.Concat(r.Outputs.Keys).All(Part.Items.ContainsKey)),"recipes name known items");
+        Check(recipes.All(r=>r.Station=="hand" || Part.All.Any(p=>p.Id==r.Station && p.Type==PieceType.Fixture)),"recipes are made at real stations");
+        Check(parts.Where(p=>p.Type==PieceType.Fixture).All(p=>Part.RecipesAt(p.Id).Any()),"every station has recipes");
         // The pack: saves from before it stored wood, stone, meals and raw meat as fields.
         var oldPack=JsonSerializer.Deserialize<Journey>("{\"Wood\":7,\"Stone\":3,\"Food\":1,\"Raw\":2}");
         Check(oldPack.Count("wood")==7 && oldPack.Count("stone")==3 && oldPack.Count("meal")==1 && oldPack.Count("raw_meat")==2,"old saves' wood, stone, meals and raw meat move into the pack");

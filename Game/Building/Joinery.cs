@@ -203,6 +203,9 @@ public partial class Main
     {
         float[] None(int n) => Enumerable.Repeat(float.NaN, n).ToArray();
         if(k.Type==PieceType.Post) return ([V.Zero,V.Up*2],None(2));
+        // Fixtures stand on their base: its corners and centre touch the ground or rest on a floor.
+        if(k.Type==PieceType.Fixture)
+            return ([V.Zero,new(-k.HalfWidth,0,-k.HalfDepth),new(k.HalfWidth,0,-k.HalfDepth),new(-k.HalfWidth,0,k.HalfDepth),new(k.HalfWidth,0,k.HalfDepth)],None(5));
         V left=V.Left*k.HalfWidth, right=V.Right*k.HalfWidth;
         if(k.Type==PieceType.Beam) return ([left,right,V.Zero],None(3));
         V top=V.Up*HeightOf(k);
@@ -224,6 +227,8 @@ public partial class Main
     static bool Inside(Part kind,V q,float margin)
     {
         if(kind.Type==PieceType.Post) return Max(Abs(q.X),Abs(q.Z))<=.105f+margin && q.Y>=-margin && q.Y<=2+margin;
+        if(kind.Type==PieceType.Fixture)
+            return Abs(q.X)<=kind.HalfWidth+margin && Abs(q.Z)<=kind.HalfDepth+margin && q.Y>=-margin && q.Y<=kind.Height+margin;
         if(Abs(q.X)>kind.HalfWidth+margin) return false;
         if(Panel(kind))
         {
@@ -275,7 +280,7 @@ public partial class Main
             float feet=!camera && (Flat(p.Kind)||p.Kind.Stairs)?Max(y,land.Level(x,z)):y;
             V q=Turn(new((float)(x-p.X),feet-p.Y,(float)(z-p.Z)),-p.Angle);
             if(camera) { if(Inside(p.Kind,q,.035f)) return true; }
-            else if(Panel(p.Kind)||p.Kind.Type==PieceType.Post)
+            else if(Panel(p.Kind)||p.Kind.Type is PieceType.Post or PieceType.Fixture)
             {
                 if(Inside(p.Kind,q+V.Up*.3f,.18f)||Inside(p.Kind,q+V.Up*1.41f,.18f)) return true;
             }

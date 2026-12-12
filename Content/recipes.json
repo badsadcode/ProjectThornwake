@@ -1,0 +1,18 @@
+{
+  "_comment": [
+    "Crafting recipes, loaded at startup. station is a station piece id (see pieces.json, type fixture) or \"hand\" for anywhere.",
+    "inputs and outputs: item id -> count (see items.json). Add a recipe by adding an entry."
+  ],
+  "recipes": [
+    {"id": "rope", "name": "Rope", "station": "hand", "inputs": {"plant_fibre": 3}, "outputs": {"rope": 1}},
+    {"id": "bench_rope", "name": "Rope", "station": "workbench", "inputs": {"plant_fibre": 2}, "outputs": {"rope": 1}},
+    {"id": "planks", "name": "Planks", "station": "workbench", "inputs": {"wood": 2}, "outputs": {"plank": 3}},
+    {"id": "shingles", "name": "Shingles", "station": "carpenter_bench", "inputs": {"plank": 2}, "outputs": {"shingle": 4}},
+    {"id": "bench_planks", "name": "Planks", "station": "carpenter_bench", "inputs": {"wood": 2}, "outputs": {"plank": 4}},
+    {"id": "roast", "name": "Roast meat", "station": "cooking_station", "inputs": {"raw_meat": 1}, "outputs": {"meal": 2}},
+    {"id": "berry_bake", "name": "Berry bake", "station": "hearth_oven", "inputs": {"meal": 2, "wood": 1}, "outputs": {"meal": 3}},
+    {"id": "charcoal", "name": "Charcoal", "station": "kiln", "inputs": {"wood": 3}, "outputs": {"charcoal": 2}},
+    {"id": "lime", "name": "Lime", "station": "kiln", "inputs": {"stone": 3, "charcoal": 1}, "outputs": {"lime": 2}},
+    {"id": "nails", "name": "Nails", "station": "forge", "inputs": {"iron_ore": 1, "charcoal": 1}, "outputs": {"nail": 6}}
+  ]
+}

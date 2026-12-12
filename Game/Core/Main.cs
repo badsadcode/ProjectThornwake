@@ -206,6 +206,7 @@ public partial class Main : Node3D
 		if (e is not InputEventKey k || !k.Pressed || k.Echo) return;
 		var key = k.Keycode;
 		if (mode == "title") { if (key == Key.Enter) Begin(Exists(last) ? last : Slot); return; }
+		if (mode == "play" && !Flying && CraftingKey(key)) return;
 		if (key == Key.Escape)
 		{
 			if (workshop || plan >= 0) { StopBuilding(); return; }
@@ -226,6 +227,7 @@ public partial class Main : Node3D
 			case Key.M: map = !map; break;
 			case Key.F5: Save(); if (saveTimer == 0) Tell("World saved"); break;
 			case Key.E: if (plan >= 0) Place(); else Use(); break;
+			case Key.C: if (!workshop) craftingAt = "hand"; break;
 
 			case Key.Key1: plan = 0; break;
 			case Key.Key2: plan = 1; break;
@@ -248,6 +250,7 @@ public partial class Main : Node3D
 	{
 		if (action > 0) return;
 		if (AtPlaque) { ReadPlaque(); return; }
+		if (NearStation() is { } station) { craftingAt = station.Kind.Id; return; }
 		if (keeper.Visible && hero.Position.DistanceTo(keeper.Position) < 3.4f)
 		{
 			if (data.Food >= 2) { data.Food -= 2; data.Stone += 3; data.Wood += 4; Tell("Mara   /   Two meals for four logs and three stones."); keeperAnim.Play("Wave"); }
@@ -323,7 +326,10 @@ public partial class Main : Node3D
 		if (prey != null) prompt = "E   Hunt hare";
 		if (AtFire()) prompt = data.Raw > 0 ? "E   Cook catch" : "Campfire   ·   Warm";
 		if (keeper.Visible && hero.Position.DistanceTo(keeper.Position) < 3.4f) prompt = "E   Trade 2 meals with Mara";
-		if (workshop) { prompt = ""; Preview(); return; }
+		var station = NearStation();
+		if (station != null) prompt = $"E   {station.Kind.Name}   ·   Craft";
+		if (craftingAt != null && craftingAt != "hand" && station == null) craftingAt = null;   // walked away
+		if (workshop) { prompt = ""; craftingAt = null; Preview(); return; }
 		ghost.Visible = plan >= 0;
 		if (AtPlaque) prompt = "E   Read Alden’s inscription";
 		if (plan < 0) { if (close?.Tier == 3 && close.Harvest < data.Day) prompt += "     G   Harvest porch berries"; return; }

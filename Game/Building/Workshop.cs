@@ -208,7 +208,8 @@ public partial class Main
         Timber host=Pick(cam.Position,ray,out V hit,out bool ground,out bool direct);
         aimed=direct?host:null;
         free=Input.IsPhysicalKeyPressed(Key.Shift);
-        snapped=host!=null&&!free;
+        // Fixtures (stations, furniture) go where you aim, on the ground or a floor, never onto joints.
+        snapped=host!=null&&!free&&selected.Type!=PieceType.Fixture;
         angle=twist;
         if(snapped) target=Connect(host,hit);
         else

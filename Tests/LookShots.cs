@@ -168,6 +168,14 @@ public partial class Main
             ui.Visible=true; SelectPart(Part.Get("log_foundation")); Picker(true);
             icons.GetTexture().GetImage().SavePng(CapturePath("PieceIcons")); // every piece, rendered in isolation
         }));
+        lookShots.Enqueue(("pieces-crafting",()=>
+        {
+            Picker(false); StopBuilding();
+            double bx=data.X+Forward.X*2.2, bz=data.Z+Forward.Z*2.2;
+            data.Pieces.Add(new Timber(Part.Get("workbench"),bx,land.Height(bx,bz),bz,data.Yaw)); StreamTimber();
+            data.SetCount("wood",4); data.SetCount("plant_fibre",1);
+            craftingAt="workbench";
+        }));
     }
 
     void QueueNight(int seed)

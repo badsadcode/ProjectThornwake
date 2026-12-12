@@ -125,9 +125,10 @@ public partial class Main
                 if (!g.watch)
                 {
                     Panel(34, 815, 1532, 53, .64f);
-                    Text("WASD   Move      Shift   Run      Ctrl   Stalk      Space   Jump      F   Eat      B   Build      R   Rest      M   Map      F6   Fly      H   Tips      Esc   Pause", 800, 849, 20, paper, false, true);
+                    Text("WASD   Move      Shift   Run      Ctrl   Stalk      Space   Jump      F   Eat      B   Build      C   Craft      R   Rest      M   Map      F6   Fly      H   Tips      Esc   Pause", 800, 849, 20, paper, false, true);
                 }
-                if (g.prompt != "")
+                if (g.craftingAt != null) CraftingPanel();
+                else if (g.prompt != "")
                 {
                     float w = sans.GetStringSize(g.prompt, HorizontalAlignment.Left, -1, 23).X + 52;
                     Panel(800 - w / 2, 710, w, 54); Text(g.prompt, 800, 746, 23, paper, false, true);

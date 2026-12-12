@@ -86,6 +86,31 @@ public partial class Main
         material=null;
         data.Pieces.Add(new Timber(Part.Get("floor"),bx+out4.X,deck,bz+out4.Z,yaw,Paid:true));
 
+        // Stations: a workbench stands on the ground or on a floor, opens with E, and crafts.
+        var bench=Part.Get("workbench");
+        double sx=gx+3, sz=gz+3;
+        var onGround=new Timber(bench,sx,land.Height(sx,sz),sz,0);
+        Check(WouldStand(onGround),"a workbench stands on the ground");
+        Check(WouldStand(new Timber(bench,bx,deck,bz,0)),"a workbench stands on a floor");
+        data.X=sx; data.Z=sz+1.5; Camera(0);   // stand beside it first: only nearby pieces are shown
+        data.Pieces.Add(onGround); StreamTimber(); Interact();
+        Check(prompt.Contains("Workbench"),"walking up to a workbench offers to craft");
+        Use();
+        Check(craftingAt=="workbench" && CraftList.Any(r=>r.Id=="planks"),"E opens the workbench's recipes");
+        data.SetCount("wood",2); data.SetCount("plank",0);
+        CraftingKey(Key.Key1+CraftList.FindIndex(r=>r.Id=="planks"));
+        Check(data.Count("wood")==0 && data.Count("plank")==3,"crafting planks spends wood and adds planks");
+        Craft(CraftList.First(r=>r.Id=="planks"));
+        Check(notice=="Needs 2 more wood" && data.Count("plank")==3,"a recipe names what it is missing");
+        CraftingKey(Key.Escape);
+        Check(craftingAt==null,"Esc closes the workbench");
+        data.SetCount("plant_fibre",3);
+        _Input(new InputEventKey { Pressed=true, Keycode=Key.C });
+        Check(craftingAt=="hand","C opens hand crafting anywhere");
+        CraftingKey(Key.Key1);
+        Check(data.Count("rope")==1 && data.Count("plant_fibre")==0,"rope is made by hand from fibre");
+        CraftingKey(Key.Escape);
+
         // A floating piece from an older save stays, and does not count as support.
         data.Pieces.Add(floating);
         Check(!Standing.Contains(floating) && LeftHanging(post)==1,"older floating pieces stay but carry nothing");
