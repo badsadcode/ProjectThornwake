@@ -36,7 +36,7 @@ public partial class Main : Node3D
 	string path, mode = "title", notice = "", prompt = "", act = "";
 	int size = 32, seed = 1729;
 	float pitch = .20f, zoom = 5.1f, storm, action, flash, saveTimer, velocity, lift, time;
-	bool quality = true, loading = true, map, watch, testing;
+	bool quality = true, loading = true, map, watch, testing, gcStress;
 	Node3D hero, keeper;
 	AnimationPlayer anim, keeperAnim;
 	Hud ui;
@@ -68,6 +68,7 @@ public partial class Main : Node3D
 	{
 		GetWindow().Title = "Wayfarer’s Wake";
 		testing = OS.GetCmdlineUserArgs().Contains("test");
+		gcStress = testing && OS.GetCmdlineUserArgs().Contains("gcstress");
 		path = ProjectSettings.GlobalizePath("user://");
 		Setup(); SetupLife();
 		foreach (var kind in Enum.GetValues<Part>()) kit[kind] = Hew(kind).Bake(solid);
@@ -424,5 +425,8 @@ public partial class Main : Node3D
 		}
 		ui.QueueRedraw();
 		if (testing) Test();
+		// `-- test ... gcstress`: a full collection every frame flushes out objects the engine still
+		// uses after C# let go of them (rare races otherwise seen once in many runs).
+		if (gcStress) { GC.Collect(); GC.WaitForPendingFinalizers(); }
 	}
 }
