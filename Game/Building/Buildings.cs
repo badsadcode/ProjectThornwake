@@ -10,6 +10,24 @@ public partial class Main
     Mesh[] homes = new Mesh[4], windows = new Mesh[4];
     Mesh flame;
     StandardMaterial3D ember = new() { AlbedoColor = C("ffdb83"), EmissionEnabled = true, Emission = C("ff8d2b"), EmissionEnergyMultiplier = 5 };
+    // Window glass: dark by day, warm at dusk, at night and in storms (see Lamps).
+    StandardMaterial3D glow = new() { AlbedoColor = C("3a3530"), Roughness = .15f, EmissionEnabled = true, Emission = C("ffb35c"), EmissionEnergyMultiplier = .1f };
+    float lamps = -1;
+    // lit: 0 in daylight, 1 from late dusk. Storms bring the lamps on early.
+    void Lamps(float lit, float rain)
+    {
+        float level = Mathf.Clamp(Mathf.Max(lit, .75f * Mathf.SmoothStep(.3f, .9f, rain)), 0, 1);
+        if (Mathf.Abs(level - lamps) < .01f) return;
+        lamps = level;
+        glow.AlbedoColor = C("3a3530").Lerp(C("ffcf8a"), level);
+        glow.EmissionEnergyMultiplier = .1f + 2.6f * level;
+        foreach (var node in GetTree().GetNodesInGroup("homelight"))
+            if (node is Light3D light)
+            {
+                light.LightEnergy = (float)light.GetMeta("full") * level;
+                light.Visible = level > .02f;
+            }
+    }
     void MakeBuildings()
     {
         Shape f = new();
@@ -95,12 +113,13 @@ public partial class Main
                     }
                     B(1.89f, .4f, 3.14f, .6f, .37f, 1.08f, C("372218"));
                 }
-                windows[t] = glass.Bake(ember);
+                windows[t] = glass.Bake(glow);
             }
             homes[t] = m.Bake(solid);
         }
     }
-    void House(Node3D root, V p, int tier, bool lit)
+    // own: the player's home gets area lights in its windows (High detail); villages use cheap spots.
+    void House(Node3D root, V p, int tier, bool lit, bool own = false)
     {
         Model(root, homes[tier], p);
         if (tier == 0)
@@ -109,7 +128,31 @@ public partial class Main
             fire.AddToGroup("flames");
         }
         if (tier > 1) Model(root, windows[tier], p);
-        if (lit && tier != 1) Add(root, new OmniLight3D { LightColor = C("ff9c45"), LightEnergy = 3.7f, OmniRange = 8, Position = p + (tier == 0 ? V.Up : new V(0, 1.6f, 2.1f)) });
+        if (lit && tier != 1)
+        {
+            var hearth = Add(root, new OmniLight3D { LightColor = C("ff9c45"), LightEnergy = 3.7f, OmniRange = 8, Position = p + (tier == 0 ? V.Up : new V(0, 1.6f, 2.1f)) });
+            if (tier > 0) HomeLight(hearth, 3.7f); // a campfire burns day and night
+        }
+        if (!lit || tier < 2) return;
+        // Light falling out of both side windows (glass at x = ±2.55, 1.63 m up), toward the outside.
+        for (int s = -1; s <= 1; s += 2)
+        {
+            Light3D spill = own && quality
+                ? new AreaLight3D { AreaSize = new(1.3f, 1.1f), AreaRange = 9, AreaAttenuation = 1.4f, ShadowEnabled = false }
+                : new SpotLight3D { SpotRange = 9, SpotAngle = 62, SpotAttenuation = 1.3f, ShadowEnabled = false };
+            spill.LightColor = C("ffa95a");
+            spill.Position = p + new V(s * 2.72f, 1.63f, 0);
+            spill.Rotation = new V(0, -s * Mathf.Pi / 2, 0); // lights shine along -Z; turn that to face outward
+            Add(root, spill);
+            HomeLight(spill, own && quality ? 4.5f : 4f);
+        }
+    }
+    void HomeLight(Light3D light, float full)
+    {
+        light.SetMeta("full", full);
+        light.AddToGroup("homelight");
+        light.LightEnergy = full * Mathf.Max(lamps, 0);
+        light.Visible = lamps > .02f;
     }
     static readonly (int x, int z)[] houses = [(0, 0), (-8, -6), (8, 5)];
     void Village(Node3D node, V p, int lod)
@@ -126,7 +169,7 @@ public partial class Main
         foreach (var n in structures.GetChildren()) n.QueueFree();
         foreach (var b in data.Camp) if (Dist(b.X, b.Z) < 1000)
         {
-            V pos = Pos(b.X, b.Z); House(structures, pos, b.Tier, true);
+            V pos = Pos(b.X, b.Z); House(structures, pos, b.Tier, true, own: true);
             if (b.Tier == 3) for (int j = -1; j <= 1; j++)
             {
                 var bush = Model(structures, assets[b.Harvest < data.Day ? 4 : 5], pos + new V(1.89f, .56f, 3.14f + j * .32f));

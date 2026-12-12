@@ -3,7 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Reference shot board: `--path . -- test look [family]`, family = headwaters (default) or wake.
+// Reference shot board: `--path . -- test look [family] [night]`, family = headwaters (default) or wake.
+// `night` shoots only the lights-of-home views: a homestead by the landing and the nearest village.
 // Captures the same views of seeds 911 and 1729 so visual changes are judged side by side.
 // Shots land in Artifacts/Captures as view<family>-<seed>-<name>.png.
 public partial class Main
@@ -20,12 +21,12 @@ public partial class Main
             var args=OS.GetCmdlineUserArgs();
             lookFamily=args.Contains("wake")?"wake":"headwaters";
             ui.Visible=false;
-            foreach(int seed in new[]{911,1729}) QueueLook(seed);
+            foreach(int seed in new[]{911,1729}) if(args.Contains("night")) QueueNight(seed); else QueueLook(seed);
         }
         if(lookCurrent!=null)
         {
             if(StreamBusy) { lookSettle=0; return; }
-            if(++lookSettle<12) return; // let fades, shadows and LOD swaps finish
+            if(++lookSettle<40) return; // let fades, shadows, LOD swaps and the sky radiance (several frames) finish
             Snapshot($"{lookFamily}-{lookCurrent}");
             GD.Print("LOOK ",lookFamily,"-",lookCurrent);
             lookCurrent=null;
@@ -62,6 +63,38 @@ public partial class Main
         lookShots.Enqueue(($"{seed}-rain",()=>{ data.Hour=14; storm=1; View(0,9,.3f); }));
         lookShots.Enqueue(($"{seed}-dawn",()=>{ storm=0; data.Hour=6.7f; View(0,30,.12f); }));
         lookShots.Enqueue(($"{seed}-dusk",()=>{ data.Hour=17.7f; View(2,60,.22f); }));
+    }
+
+    void QueueNight(int seed)
+    {
+        Spot village=default; Build home=null;
+        void Look(double x,double z,float lift,float tilt,float hour,float rain)
+        {
+            data.X=x; data.Z=z; data.Yaw=0; altitude=land.Top(x,z)+lift; pitch=tilt; data.Hour=hour; storm=rain; map=false;
+        }
+        lookShots.Enqueue(($"{seed}-home-day",()=>
+        {
+            if(Flying) ToggleFlight();
+            StartWorld(seed,lookFamily);
+            // A finished homestead beside the landing, front (+Z) toward the camera.
+            home=new Build(data.X+5,data.Z-7,3,data.Day); data.Camp.Add(home); Rebuild();
+            double best=double.MaxValue; int vi=(int)Math.Round(data.X/896), vj=(int)Math.Round(data.Z/487);
+            for(int i=-3;i<=3;i++) for(int j=-3;j<=3;j++)
+            {
+                var v=land.Village(vi+i,vj+j); if(v.Id==null) continue;
+                double d=Math.Pow(v.X-data.X,2)+Math.Pow(v.Z-data.Z,2);
+                if(d<best) { best=d; village=v; }
+            }
+            ToggleFlight(); Look(home.X+2,home.Z+15,2.4f,.04f,15,0); Corner();
+        }));
+        // Three-quarter view of the home, so a side window and its light on the ground show.
+        void Corner() { double x=home.X+10,z=home.Z+12; Look(x,z,2.4f,.06f,data.Hour,storm); data.Yaw=(float)Math.Atan2(home.X-x,z-home.Z); }
+        lookShots.Enqueue(($"{seed}-home-bluehour",()=>{ data.Hour=18.5f; Corner(); }));
+        lookShots.Enqueue(($"{seed}-home-night",()=>{ data.Hour=21.8f; storm=0; Corner(); }));
+        lookShots.Enqueue(($"{seed}-home-rain",()=>{ data.Hour=20.6f; storm=1; Corner(); }));
+        lookShots.Enqueue(($"{seed}-village-bluehour",()=>Look(village.X+1,village.Z+27,3.5f,.05f,18.5f,0)));
+        lookShots.Enqueue(($"{seed}-village-night",()=>Look(village.X+1,village.Z+27,3.5f,.05f,21.8f,0)));
+        lookShots.Enqueue(($"{seed}-valley-night",()=>{ var v=land.Viewpoint(0); Look(v.X,v.Z,40,.18f,22.5f,0); data.Yaw=v.Yaw; }));
     }
 
     void StartWorld(int seed,string family)

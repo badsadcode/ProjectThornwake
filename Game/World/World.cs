@@ -21,6 +21,8 @@ public partial class Main
     MeshInstance3D lake;
     Camera3D cam = new() { Near = .08f, Far = 2450, Fov = 66 };
     DirectionalLight3D sun = new() { ShadowEnabled = true, DirectionalShadowMaxDistance = 108, ShadowBlur = 1.6f, ShadowBias = .05f };
+    // Cool moonlight for nights you can read. Only one of sun and moon is visible, so only one casts shadows.
+    DirectionalLight3D moon = new() { ShadowEnabled = true, DirectionalShadowMaxDistance = 70, ShadowBlur = 2.4f, ShadowBias = .06f, LightColor = new Color("9db4e6") };
     Godot.Environment env = new();
     Node3D structures = new();
     V Pos(double x, double z, float dy = 0) => new((float)(x - ox), land.Height(x, z) + dy, (float)(z - oz));
@@ -33,7 +35,7 @@ public partial class Main
         var foliage = ShaderOf("Leaves");
         var grass = ShaderOf("Grass");
         for (int i = 0; i < assets.Length; i++) assets[i] = (i < 11 ? Plant(i) : RegionalPlant(i)).Bake(i is 5 or 6 or 16 or 17 or 18 or 22 or 24 ? grass : i < 3 || i is >= 11 and <= 15 ? foliage : solid);
-        Add(this, structures); Add(this, cam); Add(this, sun);
+        Add(this, structures); Add(this, cam); Add(this, sun); Add(this, moon);
         sky = ShaderOf("Sky"); water = ShaderOf("Water");
         // Foam masks; a StreamedTexture2D, so its mipmaps load by on-screen size.
         water.SetShaderParameter("foam", GD.Load<Texture2D>("res://Assets/Textures/Water/foam.png"));
@@ -93,6 +95,16 @@ public partial class Main
         sun.LightColor = C("ff9952").Lerp(C("fff2d5"), Mathf.SmoothStep(.06f, .64f, alt));
         sun.LightEnergy = day * (1 - storm * .85f) * (2.27f - .88f * Mathf.Max(0, alt));
         sun.LightSpecular = 1 - .95f * Mathf.SmoothStep(.2f, .8f, storm); // overcast light makes no sharp glints
+        sun.Visible = sun.LightEnergy > .001f;
+        float night = 1 - Mathf.SmoothStep(-.2f, .02f, alt);
+        V moonDir = new V(Mathf.Cos(a) * .55f, .62f, .48f).Normalized();
+        moon.LookAt(-moonDir);
+        moon.LightEnergy = .3f * night * (1 - storm * .75f);
+        moon.Visible = moon.LightEnergy > .001f;
+        // Eyes adjust a little: nights stay dark but readable.
+        env.TonemapExposure = 1.1f + .55f * night;
+        env.AdjustmentSaturation = 1.26f - .38f * night; // colour fades in moonlight
+        Lamps(1 - Mathf.SmoothStep(-.04f, .2f, alt), storm);
         env.AmbientLightEnergy = .16f + .48f * day;
         env.FogLightColor = C("445579").Lerp(C("ffc694").Lerp(C("a7c7de"), Mathf.SmoothStep(.07f, .43f, alt)).Lerp(C("9caebb"), storm), day);
         env.FogLightEnergy = .22f + .61f * day;

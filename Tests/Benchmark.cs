@@ -20,6 +20,7 @@ public partial class Main
         ("walk",   12, 33),
         ("flight", 12, 33),
         ("water",  12, 33),
+        ("night",  12, 33),
     ];
 
     const int BenchStart=5000, BenchFrames=600;
@@ -78,8 +79,24 @@ public partial class Main
                     EndLeg();
                     Snapshot("BenchWater"); // after timing, so the capture does not count
                     Check(overWater>=BenchFrames*.6,$"water leg spent {100*overWater/BenchFrames}% over water (60% needed)");
-                    FinishBench();
+                    // Night: every lamp on. A homestead (area lights) beside the nearest village (spots).
+                    Spot village=default; double best=double.MaxValue;
+                    int vi=(int)Math.Round(data.X/896), vj=(int)Math.Round(data.Z/487);
+                    for(int i=-4;i<=4;i++) for(int j=-4;j<=4;j++)
+                    {
+                        var v=land.Village(vi+i,vj+j); if(v.Id==null) continue;
+                        double d=Math.Pow(v.X-data.X,2)+Math.Pow(v.Z-data.Z,2); if(d<best) { best=d; village=v; }
+                    }
+                    data.Camp.Add(new Build(village.X+16,village.Z+4,3,data.Day));
+                    data.X=village.X+4; data.Z=village.Z+78; data.Yaw=0; pitch=.08f; data.Hour=21.8f; storm=0;
+                    altitude=land.Top(data.X,data.Z)+3; Rebuild(); benchLeg="settle night";
                 }
+                break;
+            case "settle night": if(!StreamBusy) BeginLeg("night"); break;
+            case "night":
+                data.Z-=.1; data.Hour=21.8f; // a slow approach that keeps the lit village and homestead in view
+                altitude=land.Top(data.X,data.Z)+3;
+                if(Sample()) { EndLeg(); Snapshot("BenchNight"); FinishBench(); }
                 break;
         }
     }

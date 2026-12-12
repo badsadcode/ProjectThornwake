@@ -1,0 +1,5 @@
+2026-12-12 18:31 NVIDIA GeForce RTX 3080 (1920, 1063)
+walk    avg   3.60  p50   3.56  p95   4.26  p99   5.89  worst   14.91  hitches>33ms 0
+flight  avg   3.08  p50   2.85  p95   4.83  p99   6.97  worst   10.09  hitches>33ms 0
+water   avg   3.19  p50   3.02  p95   4.44  p99   5.90  worst   11.28  hitches>33ms 0
+night   avg   4.06  p50   4.02  p95   4.50  p99   4.64  worst    9.13  hitches>33ms 0
