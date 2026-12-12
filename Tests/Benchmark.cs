@@ -21,11 +21,13 @@ public partial class Main
         ("flight", 12, 33),
         ("water",  12, 33),
         ("night",  12, 33),
+        ("forest", 12, 33),
     ];
 
     const int BenchStart=5000, BenchFrames=600;
     readonly List<double> benchSamples=[];
     readonly Dictionary<string,double[]> benchResults=[];
+    readonly List<(long Draws,long Objects,long Triangles)> benchRender=[];
     ulong benchLast;
     string benchLeg;
 
@@ -33,6 +35,8 @@ public partial class Main
     {
         if(frame==BenchStart)
         {
+            for(int k=0;k<assets.Length;k++)
+                GD.Print($"TREE asset {k}: {((ArrayMesh)assets[k]).SurfaceGetArrayLen(0)/3} triangles");
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
             Engine.MaxFps=0;
             StartWorld(911,"wake"); // the default world for new players
@@ -96,20 +100,42 @@ public partial class Main
             case "night":
                 data.Z-=.1; data.Hour=21.8f; // a slow approach that keeps the lit village and homestead in view
                 altitude=land.Top(data.X,data.Z)+3;
-                if(Sample()) { EndLeg(); Snapshot("BenchNight"); FinishBench(); }
+                if(Sample())
+                {
+                    EndLeg(); Snapshot("BenchNight");
+                    // Forest: the densest woodland within 2 km of the landing, flown through at tree height.
+                    forestCentre=land.DensestForest(data.X,data.Z);
+                    ForestCircle(0); pitch=.06f; data.Hour=14; storm=0; benchLeg="settle forest";
+                }
+                break;
+            case "settle forest": if(!StreamBusy) BeginLeg("forest"); break;
+            case "forest":
+                ForestCircle(benchSamples.Count/(float)BenchFrames); // one lap around the densest woods at tree height
+                if(Sample()) { EndLeg(); Snapshot("BenchForest"); FinishBench(); }
                 break;
         }
     }
     int overWater;
+    (double X,double Z) forestCentre;
+    void ForestCircle(float lap)
+    {
+        float a=lap*Mathf.Tau;
+        data.X=forestCentre.X+70*Mathf.Sin(a); data.Z=forestCentre.Z+70*Mathf.Cos(a);
+        data.Yaw=a-Mathf.Pi*.5f-.35f; // along the circle, turned slightly toward its centre
+        altitude=land.Top(data.X,data.Z)+15; // just over the canopy
+    }
 
     bool StreamBusy => pending.Count+queue.Count+distantQueue.Count+distantJobs.Count>0;
 
-    void BeginLeg(string leg) { benchLeg=leg; benchSamples.Clear(); benchLast=Time.GetTicksUsec(); }
+    void BeginLeg(string leg) { benchLeg=leg; benchSamples.Clear(); benchRender.Clear(); benchLast=Time.GetTicksUsec(); }
 
     bool Sample()
     {
         ulong now=Time.GetTicksUsec();
         benchSamples.Add((now-benchLast)/1000.0);
+        benchRender.Add(((long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame),
+            (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame),
+            (long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)));
         benchLast=now;
         return benchSamples.Count>=BenchFrames;
     }
@@ -118,7 +144,8 @@ public partial class Main
     {
         var s=benchSamples.OrderBy(v=>v).ToArray();
         double P(double q)=>s[Math.Min(s.Length-1,(int)(q*s.Length))];
-        benchResults[benchLeg]=[s.Average(),P(.5),P(.95),P(.99),s[^1],s.Count(v=>v>33.4)];
+        benchResults[benchLeg]=[s.Average(),P(.5),P(.95),P(.99),s[^1],s.Count(v=>v>33.4),
+            benchRender.Average(r=>r.Draws),benchRender.Average(r=>r.Objects),benchRender.Average(r=>r.Triangles)];
         benchLeg=null;
     }
 
@@ -128,7 +155,7 @@ public partial class Main
         foreach(var (leg,p95,worst) in BenchBudget)
         {
             var r=benchResults[leg];
-            string line=string.Create(CultureInfo.InvariantCulture,$"{leg,-7} avg {r[0],6:F2}  p50 {r[1],6:F2}  p95 {r[2],6:F2}  p99 {r[3],6:F2}  worst {r[4],7:F2}  hitches>33ms {r[5]}");
+            string line=string.Create(CultureInfo.InvariantCulture,$"{leg,-7} avg {r[0],6:F2}  p50 {r[1],6:F2}  p95 {r[2],6:F2}  p99 {r[3],6:F2}  worst {r[4],7:F2}  hitches>33ms {r[5]}  draws {r[6]:F0}  objects {r[7]:F0}  triangles {r[8]/1e6:F2}M");
             GD.Print("BENCH ",line); lines.Add(line);
             Check(r[2]<=p95,$"{leg} p95 {r[2]:F1} ms within {p95} ms");
             Check(r[4]<=worst,$"{leg} worst frame {r[4]:F1} ms within {worst} ms");

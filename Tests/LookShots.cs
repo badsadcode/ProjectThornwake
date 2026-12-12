@@ -33,7 +33,10 @@ public partial class Main
         }
         if(lookShots.Count==0) { GetTree().Quit(fail?1:0); return; }
         var (name,setup)=lookShots.Dequeue();
-        setup(); lookCurrent=name; lookSettle=0;
+        // A shot whose setup throws would silently capture the previous camera; fail loudly instead.
+        try { setup(); }
+        catch(Exception e) { GD.PrintErr($"LOOK setup failed for {name}: {e}"); Check(false,$"shot {name} set up"); }
+        lookCurrent=name; lookSettle=0;
     }
 
     void QueueLook(int seed)

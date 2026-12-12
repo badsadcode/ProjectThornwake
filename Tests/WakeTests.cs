@@ -20,6 +20,25 @@ partial class Land
         return low>0 && lowCold==0 && (high==0 || highCold*2>=high);
     }
 
+    // For the forest benchmark: the 64 m tile within about 1.3 km whose 3x3 block holds the most
+    // trees, counted from the tiles themselves (low-detail build), so it matches what is drawn.
+    public (double X,double Z) DensestForest(double cx,double cz)
+    {
+        int ci=(int)System.Math.Floor(cx/Span), cj=(int)System.Math.Floor(cz/Span), r=20;
+        var trees=new int[2*r+3,2*r+3];
+        System.Threading.Tasks.Parallel.For(-r-1,r+2,i=>{ for(int j=-r-1;j<=r+1;j++)
+            trees[i+r+1,j+r+1]=Make(new Cell(ci+i,cj+j,2)).Things.Count(t=>t.Kind<3); });
+        (double,double) best=(cx,cz); int top=-1;
+        for(int i=-r;i<=r;i++) for(int j=-r;j<=r;j++)
+        {
+            int sum=0;
+            for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++) sum+=trees[i+r+1+a,j+r+1+b];
+            if(sum>top) { top=sum; best=((ci+i+.5)*Span,(cj+j+.5)*Span); }
+        }
+        GD.Print($"Densest forest near {cx:F0},{cz:F0}: {top} trees in 3x3 tiles at {best.Item1:F0},{best.Item2:F0}");
+        return best;
+    }
+
     // Rivers are sized by catchment: narrow creeks near sources, broad rivers downstream.
     public bool InspectRiverWidths()
     {

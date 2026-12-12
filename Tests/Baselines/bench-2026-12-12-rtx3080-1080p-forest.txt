@@ -1,0 +1,6 @@
+2026-12-12 18:40 NVIDIA GeForce RTX 3080 (1920, 1063)
+walk    avg   3.61  p50   3.54  p95   4.25  p99   6.22  worst   13.44  hitches>33ms 0  draws 782  objects 1011  triangles 1.95M
+flight  avg   3.17  p50   2.90  p95   5.35  p99   7.97  worst   12.52  hitches>33ms 0  draws 538  objects 775  triangles 0.40M
+water   avg   3.28  p50   3.06  p95   5.08  p99   7.82  worst    9.89  hitches>33ms 0  draws 623  objects 868  triangles 0.51M
+night   avg   4.05  p50   4.02  p95   4.54  p99   4.83  worst    9.03  hitches>33ms 0  draws 859  objects 1111  triangles 2.36M
+forest  avg   4.21  p50   4.11  p95   5.52  p99   7.00  worst    9.93  hitches>33ms 0  draws 829  objects 1097  triangles 3.57M
