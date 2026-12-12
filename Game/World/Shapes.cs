@@ -45,7 +45,9 @@ partial class Shape
     }
     public ArrayMesh Bake(Material mat)
     {
-        var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max);
+        // `using` keeps the native array alive until the engine has copied it. Without it the
+        // GC finalizer could free it mid-call: "array.cpp _ref !success" and rare hard crashes.
+        using var a = new Godot.Collections.Array(); a.Resize((int)Mesh.ArrayType.Max);
         a[0] = points.ToArray(); a[1] = normals.ToArray(); a[3] = colors.ToArray();
         var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, a);
         mesh.SurfaceSetMaterial(0, mat); return mesh;
