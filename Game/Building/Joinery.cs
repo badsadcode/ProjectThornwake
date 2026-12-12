@@ -158,20 +158,25 @@ public partial class Main
     static bool Pitched(Part k) => k.Pitched;
     static bool Panel(Part k) => k.Panel;
     static float HeightOf(Part k) => k.Height;
-    // Joint points, derived from a part's behaviour (type, rise, height, outline).
-    public static V[] Sockets(Part k)
+    // Joint points, derived from a part's behaviour (type, rise, height, outline, footprint), and
+    // for decks the outward direction (yaw, local; Turn(V.Back, yaw) points out) of each edge joint.
+    public static (V[] Points, float[] EdgeYaw) Sockets(Part k)
     {
-        if(k.Type==PieceType.Post) return [V.Zero,V.Up*2];
+        float[] None(int n) => Enumerable.Repeat(float.NaN, n).ToArray();
+        if(k.Type==PieceType.Post) return ([V.Zero,V.Up*2],None(2));
         V left=V.Left*k.HalfWidth, right=V.Right*k.HalfWidth;
-        if(k.Type==PieceType.Beam) return [left,right,V.Zero];
+        if(k.Type==PieceType.Beam) return ([left,right,V.Zero],None(3));
         V top=V.Up*HeightOf(k);
-        if(k.GableOutline) return [V.Zero,left,right,top];
-        if(Panel(k)) return [V.Zero,left,right,top,top+left,top+right];
-        // Decks: the four edge midpoints first (back, high, left, right), then the four corners.
-        float rise=k.Rise;
+        if(k.GableOutline) return ([V.Zero,left,right,top],None(4));
+        if(Panel(k)) return ([V.Zero,left,right,top,top+left,top+right],None(6));
+        // Decks: the edge midpoints first, then the corners.
+        float rise=k.Rise, pi=Mathf.Pi;
         V back=V.Back*k.HalfDepth, high=V.Forward*k.HalfDepth+V.Up*rise;
-        return [back,high,left+V.Up*rise/2,right+V.Up*rise/2,
-            back+left,back+right,high+left,high+right];
+        if(k.Footprint==Footprint.Triangle)
+            return ([back,V.Up*rise/2,left+V.Up*rise/2, back+left,back+right,high+left],
+                    [0,Mathf.Atan2(k.HalfDepth,-k.HalfWidth),-pi/2, float.NaN,float.NaN,float.NaN]);
+        return ([back,high,left+V.Up*rise/2,right+V.Up*rise/2, back+left,back+right,high+left,high+right],
+                [0,pi,-pi/2,pi/2, float.NaN,float.NaN,float.NaN,float.NaN]);
     }
     // Test oriented local volumes. Sloped panels use their actual incline.
     static bool Inside(Part kind,V q,float margin)
@@ -186,6 +191,7 @@ public partial class Main
             return true;
         }
         if(Abs(q.Z)>(kind.Type==PieceType.Beam?.1f:kind.HalfDepth)+margin) return false;
+        if(kind.Deck && !kind.Covers(q.X,q.Z,margin)) return false;
         float height = Rise(kind,q.Z);
         return q.Y>=height-.2f-margin && q.Y<=height+margin+(kind.Stairs?.18f:0);
     }
@@ -200,7 +206,7 @@ public partial class Main
         {
             if((!Flat(p.Kind) && !p.Kind.Stairs) || Abs(x-p.X)>3 || Abs(z-p.Z)>3) continue;
             V q=Turn(new((float)(x-p.X),0,(float)(z-p.Z)),-p.Angle);
-            if(Abs(q.X)>p.Kind.HalfWidth+.035f || Abs(q.Z)>p.Kind.HalfDepth+.035f) continue;
+            if(!p.Kind.Covers(q.X,q.Z,.035f)) continue;
             float top=p.Y+Rise(p.Kind,q.Z);
             if(top<=limit) ground=Max(ground,top);
         }
@@ -219,7 +225,7 @@ public partial class Main
                 if(Inside(p.Kind,q+V.Up*.3f,.18f)||Inside(p.Kind,q+V.Up*1.41f,.18f)) return true;
             }
             else if((Flat(p.Kind)||p.Kind.Stairs) && Rise(p.Kind,q.Z)-q.Y>.4f &&
-                    Rise(p.Kind,q.Z)-q.Y<1.85f && Abs(q.X)<p.Kind.HalfWidth && Abs(q.Z)<p.Kind.HalfDepth) return true;
+                    Rise(p.Kind,q.Z)-q.Y<1.85f && p.Kind.Covers(q.X,q.Z,0)) return true;
         }
         return false;
     }

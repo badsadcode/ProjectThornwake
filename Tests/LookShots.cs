@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using V = Godot.Vector3;
 
 // Reference shot board: `--path . -- test look [family] [night]`, family = headwaters (default) or wake.
 // `night` shoots only the lights-of-home views: a homestead by the landing and the nearest village.
@@ -94,6 +95,35 @@ public partial class Main
             Look(0,9,4.5f,.32f,0);
         }));
         lookShots.Enqueue(("pieces-side",()=>Look(19,4,6f,.4f,-1.1f)));
+        // Built with the real snapping code: two floors side by side, triangles off their front edges,
+        // diagonal walls along the triangles' long edges, and walls, a window and a doorway.
+        lookShots.Enqueue(("pieces-assembly",()=>
+        {
+            data.Pieces.Clear();
+            double ax=ox0+30, az=oz0;
+            var a=new Timber(Part.Get("floor"),ax,land.Height(ax,az)+.6f,az,0);
+            data.Pieces.Add(a);
+            Timber Attach(Timber host,string piece,V aim)
+            {
+                selected=Part.Get(piece); socket=-1; anchorOffset=0; twist=0;
+                V t=Connect(host,Origin(host)+aim); // aim: a world direction from the host's centre
+                var placed=new Timber(selected,ox+(double)t.X,t.Y,oz+(double)t.Z,angle);
+                data.Pieces.Add(placed);
+                return placed;
+            }
+            var b=Attach(a,"floor",new V(.98f,0,0));
+            var ta=Attach(a,"triangle_floor",new V(0,0,-.98f));
+            var tb=Attach(b,"triangle_floor",new V(0,0,-.98f));
+            Attach(ta,"diagonal_wall",new V(.05f,0,-.05f));
+            Attach(tb,"diagonal_window",new V(.05f,0,-.05f));
+            Attach(a,"wall",new V(-.98f,0,0));
+            Attach(a,"window",new V(0,0,.98f));
+            Attach(b,"doorway",new V(0,0,.98f));
+            Attach(b,"wall",new V(.98f,0,0));
+            StreamTimber();
+            Look(31.5f,-9,4.5f,.36f,Mathf.Pi+.2f); // from the triangle side, looking back at the house
+        }));
+        lookShots.Enqueue(("pieces-assembly-back",()=>Look(30.5f,9,4.5f,.36f,-.15f)));
         lookShots.Enqueue(("pieces-catalogue",()=>
         {
             if(Flying) ToggleFlight();

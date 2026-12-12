@@ -142,7 +142,9 @@ A first complete test home is a timber cottage on a riverbank with a working fir
 
 **Added from the original Thornwake (batch A, 12 December 2026).** Half and quarter floors, a log foundation and a foundation on stilts (legs that count as touching the ground), a narrow and a quarter wall, a narrow rail, steep stairs and steps, steep tile, thatch and slate roofs, and a low gable. Pieces now take a width, depth, surface (floor, stairs or roof), rise, lift and legs from the data, and the catalogue fits any number of categories and pieces.
 
-**Still to add from the original Thornwake.** Half, quarter and triangle foundations, triangle floors, diagonal walls (full, half height, window, doorway), peaks, a working door, a diagonal fence, the roof family (ridge, outer and inner corners, peak, flat), camp pieces in the workshop, stations (workbench, carpenter, kiln, forge, cooking, oven) with recipes, and decor (chair, table, planter, painting, lantern, rug). Triangles and diagonals need a wedge shape in the recipe format first.
+**Added (batch B, 12 December 2026).** Triangle floors, half, quarter and triangle foundations, diagonal walls (full, half height, window, doorway), a diagonal fence, and steep and low peaks. Recipes gained polygon prisms and a yaw turn. Deck edges now know their outward direction, so snapping works at any angle: a triangle's long edge takes a diagonal wall or another deck. This also fixed floors and stairs snapped to a floor's left or right edge, which used to land on top of it. Categories: Floors, Foundations, Stairs, Framing, Walls, Fences, Openings, Roofs, Gables.
+
+**Still to add from the original Thornwake.** A working door, the roof family (ridge, outer and inner corners, peak, flat roof), camp pieces in the workshop, stations (workbench, carpenter, kiln, forge, cooking, oven) with recipes, and decor (chair, table, planter, painting, lantern, rug).
 
 **Open.** How should moving terrain affect foundations, water and neighbours? Which options belong in creative mode and which should be available everywhere?
 

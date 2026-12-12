@@ -11,13 +11,17 @@ using V = Godot.Vector3;
 
 public enum PieceType { Deck, Panel, Post, Beam }
 public enum Surface { None, Floor, Stairs, Roof }   // decks: what kind of surface the top is
+// Decks: a full rectangle, or the half of it on the -X side of the diagonal from (+x, +z) to (-x, -z).
+public enum Footprint { Rectangle, Triangle }
 
 // A gap in a panel (doorway, window, portico), used by collision and aiming.
 public readonly record struct Opening(float HalfWidth, float Top, float Bottom);
 
 // One box of a recipe shape: centre, size, palette colour, tilt (about X) and roll (about Z),
 // optionally repeated along a step with a tint cycled per copy.
-public sealed record RecipeBox(V Centre, V Size, string Color, float Tilt, float Roll, int Repeat, V Step, float[] Tints);
+// Or a convex polygon (points in one plane) extruded along a vector: triangles and diagonal cuts.
+public sealed record RecipeBox(V Centre, V Size, string Color, float Tilt, float Roll, int Repeat, V Step, float[] Tints,
+    float Yaw = 0, V[] Polygon = null, V Extrude = default);
 
 public sealed record Item(string Id, string Name, string Plural);
 
@@ -38,10 +42,19 @@ public sealed class Part
     public float Height { get; init; } = 2; // panels
     public float Lift { get; init; }        // height above bare ground when placed freely
     public float Legs { get; init; }        // foundations: how far legs reach below the top
+    public Footprint Footprint { get; init; }
+    // Per joint: the outward direction (yaw, local) of the deck edge it sits on, NaN for corners.
+    public float[] EdgeYaw { get; set; }
     public float HalfWidth => Width / 2;
     public float HalfDepth => Depth / 2;
     // Leg feet count as ground contact for support (Support.cs), not as joints.
-    public V[] Feet => Legs <= 0 ? [] : [new(-HalfWidth, -Legs, -HalfDepth), new(HalfWidth, -Legs, -HalfDepth), new(-HalfWidth, -Legs, HalfDepth), new(HalfWidth, -Legs, HalfDepth)];
+    public V[] Feet => Legs <= 0 ? [] : Footprint == Footprint.Triangle
+        ? [new(-HalfWidth, -Legs, -HalfDepth), new(-HalfWidth, -Legs, HalfDepth), new(HalfWidth, -Legs, HalfDepth)]
+        : [new(-HalfWidth, -Legs, -HalfDepth), new(HalfWidth, -Legs, -HalfDepth), new(-HalfWidth, -Legs, HalfDepth), new(HalfWidth, -Legs, HalfDepth)];
+    // Is the point (local X, Z) over this deck's footprint?
+    public bool Covers(float x, float z, float margin) =>
+        System.Math.Abs(x) <= HalfWidth + margin && System.Math.Abs(z) <= HalfDepth + margin &&
+        (Footprint != Footprint.Triangle || x / HalfWidth - z / HalfDepth <= margin * 2 / HalfWidth);
     public bool GableOutline { get; init; }
     public Opening? Opening { get; init; }
     public IReadOnlyDictionary<string, int> Cost { get; init; }
@@ -109,6 +122,7 @@ public sealed class Part
                 Depth = F("depth", 2),
                 Height = F("height", 2),
                 Legs = F("legs", 0),
+                Footprint = e.TryGetProperty("footprint", out var fp) ? Enum.Parse<Footprint>(fp.GetString(), true) : Footprint.Rectangle,
                 // Floors and beams sit just above the ground by default, everything else just into it.
                 Lift = F("lift", type == PieceType.Beam || surface == Surface.Floor ? .19f : -.04f),
                 GableOutline = e.TryGetProperty("outline", out var ol) && ol.GetString() == "gable",
@@ -117,7 +131,7 @@ public sealed class Part
                 Builder = shape.TryGetProperty("builder", out var bld) ? bld.GetString() : null,
                 Recipe = shape.TryGetProperty("recipe", out var rec) ? rec.EnumerateArray().Select(ReadBox).ToArray() : null,
             };
-            part.Joints = Main.Sockets(part);
+            (part.Joints, part.EdgeYaw) = Main.Sockets(part);
             all.Add(part);
         }
         byId = all.ToDictionary(p => p.Id);
@@ -125,12 +139,17 @@ public sealed class Part
 
     static RecipeBox ReadBox(JsonElement e)
     {
-        var b = e.GetProperty("box").EnumerateArray().Select(v => v.GetSingle()).ToArray();
         V Vec(string name) => e.TryGetProperty(name, out var v) ? new V(v[0].GetSingle(), v[1].GetSingle(), v[2].GetSingle()) : V.Zero;
+        float[] Tints() => e.TryGetProperty("tints", out var ti) ? ti.EnumerateArray().Select(x => x.GetSingle()).ToArray() : null;
+        int Repeat() => e.TryGetProperty("repeat", out var rp) ? rp.GetInt32() : 1;
+        if (e.TryGetProperty("polygon", out var poly))
+            return new(V.Zero, V.Zero, e.GetProperty("color").GetString(), 0, 0, Repeat(), Vec("step"), Tints(),
+                Polygon: poly.EnumerateArray().Select(p => new V(p[0].GetSingle(), p[1].GetSingle(), p[2].GetSingle())).ToArray(), Extrude: Vec("extrude"));
+        var b = e.GetProperty("box").EnumerateArray().Select(v => v.GetSingle()).ToArray();
         return new(new V(b[0], b[1], b[2]), new V(b[3], b[4], b[5]), e.GetProperty("color").GetString(),
             e.TryGetProperty("tilt", out var t) ? t.GetSingle() : 0, e.TryGetProperty("roll", out var ro) ? ro.GetSingle() : 0,
             e.TryGetProperty("repeat", out var rp) ? rp.GetInt32() : 1, Vec("step"),
-            e.TryGetProperty("tints", out var ti) ? ti.EnumerateArray().Select(x => x.GetSingle()).ToArray() : null);
+            Tints(), e.TryGetProperty("yaw", out var yw) ? yw.GetSingle() : 0);
     }
 
     // Saves store a part by its id; older saves stored a number (see "legacy" in pieces.json).
@@ -154,8 +173,35 @@ public partial class Main
             {
                 var colour = Part.Palette[box.Color];
                 if (box.Tints != null) colour = Shape.Tint(colour, box.Tints[i % box.Tints.Length]);
-                m.Box(box.Centre + box.Step * i, box.Size, colour, box.Roll, box.Tilt);
+                if (box.Polygon != null) { Prism(m, box.Polygon.Select(p => p + box.Step * i).ToArray(), box.Extrude, colour); continue; }
+                if (box.Yaw == 0) { m.Box(box.Centre + box.Step * i, box.Size, colour, box.Roll, box.Tilt); continue; }
+                // A box turned about Y: built at the origin, turned, then moved into place.
+                Shape turned = new();
+                turned.Box(V.Zero, box.Size, colour, box.Roll, box.Tilt);
+                for (int k = 0; k < turned.points.Count; k += 3)
+                    m.Tri(turned.points[k].Rotated(V.Up, box.Yaw) + box.Centre + box.Step * i,
+                          turned.points[k + 1].Rotated(V.Up, box.Yaw) + box.Centre + box.Step * i,
+                          turned.points[k + 2].Rotated(V.Up, box.Yaw) + box.Centre + box.Step * i, turned.colors[k]);
             }
         return m;
+    }
+    // A convex polygon and its copy moved by extrude, joined by side quads; faces turned outward.
+    static void Prism(Shape m, V[] cap, V extrude, Color colour)
+    {
+        V centre = cap.Aggregate(V.Zero, (a, b) => a + b) / cap.Length + extrude / 2;
+        void Face(V a, V b, V c, Color col)
+        {
+            // Shape.Tri's normal is (c - a) x (b - a); swap so it points away from the prism's centre.
+            if ((c - a).Cross(b - a).Dot((a + b + c) / 3 - centre) < 0) (b, c) = (c, b);
+            m.Tri(a, b, c, col);
+        }
+        int n = cap.Length;
+        for (int i = 1; i < n - 1; i++) { Face(cap[0], cap[i], cap[i + 1], colour); Face(cap[0] + extrude, cap[i] + extrude, cap[i + 1] + extrude, colour); }
+        for (int i = 0; i < n; i++)
+        {
+            V a = cap[i], b = cap[(i + 1) % n];
+            var side = Shape.Tint(colour, .9f);
+            Face(a, b, b + extrude, side); Face(a, b + extrude, a + extrude, side);
+        }
     }
 }

@@ -147,8 +147,9 @@ public partial class Main
         {
             if(Deck(host.Kind) && anchorOffset==0)
             {
-                if(selected.Type==PieceType.Post && i<4) continue;
-                if(selected.Type!=PieceType.Post && i>=4) continue;
+                bool edge=!float.IsNaN(host.Kind.EdgeYaw[i]);
+                if(selected.Type==PieceType.Post && edge) continue;   // posts go on corners
+                if(selected.Type!=PieceType.Post && !edge) continue;  // everything else on edges
             }
             float d=local.DistanceSquaredTo(points[i]);
             if(d<min) { min=d; nearest=i; }
@@ -158,18 +159,19 @@ public partial class Main
         joint=origin+Turn(anchor,host.Angle);
         float basis=host.Angle;
         int source=0;
-        if(Deck(host.Kind))
+        // A deck edge knows which way it faces (EdgeYaw), at any angle: a triangle's long edge too.
+        if(Deck(host.Kind) && !float.IsNaN(host.Kind.EdgeYaw[index]))
         {
-            bool side=Abs(anchor.X)>host.Kind.HalfWidth*.9f && Abs(anchor.Z)<.1f;
-            if(side) basis+=Mathf.Pi/2;
+            float edge=host.Kind.EdgeYaw[index];
             if(Deck(selected))
             {
-                if(side ? anchor.X<0 : anchor.Z>0) basis+=Mathf.Pi;
+                basis+=edge+Mathf.Pi;                // a new deck reaches out across the edge, by its back edge
                 if(selected.Stairs && Flat(host.Kind))
                 {
-                    basis+=Mathf.Pi; source=1;
+                    basis-=Mathf.Pi; source=1;       // stairs hang down from the edge by their top
                 }
             }
+            else basis+=Mathf.PosMod(edge,Mathf.Pi); // walls and beams run along the edge
         }
         else if(Panel(host.Kind)||host.Kind.Type==PieceType.Beam)
         {

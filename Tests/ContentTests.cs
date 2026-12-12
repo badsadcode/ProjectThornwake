@@ -34,6 +34,23 @@ public partial class Main
         Check(Inside(low,new Godot.Vector3(0,.4f,0),0) && !Inside(low,new Godot.Vector3(.9f,.4f,0),0),"low gable follows its outline");
         Check(Part.Get("log_foundation").Feet.Length==4 && Part.Get("floor").Feet.Length==0,"foundations have feet, floors do not");
 
+        // Snapping follows each deck edge's direction, at any angle.
+        Godot.Vector3 Snap(string host,string piece,Godot.Vector3 aim,out float turned)
+        {
+            ox=0; oz=0; selected=Part.Get(piece); socket=-1; anchorOffset=0; twist=0;
+            var t=Connect(new Timber(Part.Get(host),0,0,0,0),aim); turned=Mathf.PosMod(angle,Mathf.Tau); return t;
+        }
+        Check(Snap("floor","floor",new Godot.Vector3(0,0,-.98f),out _).IsEqualApprox(new Godot.Vector3(0,0,-2)),"a floor extends forward from a floor edge");
+        Check(Snap("floor","floor",new Godot.Vector3(.98f,0,0),out _).IsEqualApprox(new Godot.Vector3(2,0,0)) &&
+              Snap("floor","floor",new Godot.Vector3(-.98f,0,0),out _).IsEqualApprox(new Godot.Vector3(-2,0,0)),"a floor extends sideways from a floor edge (was placed on top)");
+        Check(Snap("floor","stairs",new Godot.Vector3(.98f,0,0),out _).IsEqualApprox(new Godot.Vector3(2,-2,0)),"stairs hang from a floor's side edge by their top");
+        var across=Snap("triangle_floor","triangle_floor",new Godot.Vector3(.05f,0,-.05f),out float a1);
+        Check(across.DistanceTo(new Godot.Vector3(.7071f,0,-.7071f))<.01f,"a triangle extends outward across a triangle's long edge");
+        Snap("triangle_floor","diagonal_wall",new Godot.Vector3(.05f,0,-.05f),out float a2);
+        Check(Mathf.IsEqualApprox(Mathf.PosMod(a2,Mathf.Pi),Mathf.Pi*.75f),"a diagonal wall runs along a triangle's long edge");
+        var tri=Part.Get("triangle_floor");
+        Check(tri.Covers(-.5f,.5f,0) && !tri.Covers(.5f,-.5f,0) && tri.Feet.Length==0 && Part.Get("triangle_foundation").Feet.Length==3,"triangles cover their half of the square");
+
         // A save written before content files: pieces stored as numbers.
         var old=JsonSerializer.Deserialize<Journey>("{\"Pieces\":[{\"Kind\":3,\"X\":1,\"Y\":2,\"Z\":3,\"Angle\":0},{\"Kind\":16,\"X\":4,\"Y\":2,\"Z\":3,\"Angle\":0}]}");
         Check(old.Pieces.Select(p=>p.Kind.Id).OrderBy(i=>i).SequenceEqual(new[]{"gable","wall"}),"old saves load their pieces");
