@@ -1,0 +1,10 @@
+.godot/
+*.log
+*.tmp
+
+/view*.png
+/view*.png.import
+/export_templates/
+/feature_profiles/
+/script_templates/
+/text_editor_themes/
