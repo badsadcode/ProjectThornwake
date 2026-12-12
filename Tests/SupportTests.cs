@@ -54,12 +54,30 @@ public partial class Main
         Check(!WouldStand(adrift),"a floor floating out on the water is refused");
         Check(LeftHanging(first)>0 || LeftHanging(second)>0,"pier floors carry the ones beyond them");
 
+        // Materials: the workshop names the shortfall, and only paid pieces refund (in full).
+        V out4=Turn(V.Forward*2,yaw)*3;
+        var fourth=new Timber(Part.Floor,bx+out4.X,deck,bz+out4.Z,yaw);
+        data.X=bx; data.Z=bz; Camera(0);
+        selected=Part.Floor; angle=yaw; target=Origin(fourth);
+        data.Wood=1; data.Stone=0;
+        Check(PlacementError()=="Needs 1 more wood","workshop names the missing wood");
+        data.Wood=5;
+        Check(PlacementError()=="","with enough wood the floor can be built");
+        var paid=new Timber(Part.Slate,bx,deck,bz,yaw,Paid:true);
+        int wood=data.Wood, stone=data.Stone;
+        Refund(paid);
+        Check(data.Wood==wood+1 && data.Stone==stone+2,"a paid piece refunds in full");
+        Refund(fourth);
+        Check(data.Wood==wood+1 && data.Stone==stone+2,"a free piece refunds nothing");
+        data.Pieces.Add(new Timber(Part.Floor,bx+out4.X,deck,bz+out4.Z,yaw,Paid:true));
+
         // A floating piece from an older save stays, and does not count as support.
         data.Pieces.Add(floating);
         Check(!Standing.Contains(floating) && LeftHanging(post)==1,"older floating pieces stay but carry nothing");
         int count=data.Pieces.Count, standing=Standing.Count;
         Save(); Begin(last);
         Check(data.Pieces.Count==count && Standing.Count==standing,"support survives a save and reload");
+        Check(data.Pieces.Count(p=>p.Paid)==1,"paid pieces are remembered across a save");
         GetTree().Quit(fail?1:0);
     }
 

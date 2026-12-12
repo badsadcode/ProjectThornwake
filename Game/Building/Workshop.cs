@@ -85,11 +85,13 @@ public partial class Main
             int hanging=creative?0:LeftHanging(aimed);
             if(hanging>0) { Tell(hanging==1?"Remove the piece resting on this first":$"Remove the {hanging} pieces resting on this first"); return; }
             data.Pieces.Remove(aimed);
+            Refund(aimed);
         }
         else if(e.ButtonIndex==MouseButton.Left)
         {
             if(!valid) { Tell(reason); return; }
-            data.Pieces.Add(new(selected,ox+(double)target.X,target.Y,oz+(double)target.Z,angle));
+            data.Pieces.Add(new(selected,ox+(double)target.X,target.Y,oz+(double)target.Z,angle,!creative));
+            if(!creative) Spend(selected);
         }
         else return;
         StreamTimber(); Do("Craft"); Save();
@@ -224,6 +226,7 @@ public partial class Main
             if(selected==Part.Post || Abs(Math.IEEERemainder(angle-p.Angle,period))<.012) return "Already built";
         }
         if(!creative && !WouldStand(new(selected,x,target.Y,z,angle))) return "Needs support: touch the ground or a supported piece";
+        if(!Affordable(selected)) return Shortfall(selected);
         return "";
     }
 }

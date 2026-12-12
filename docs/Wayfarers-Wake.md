@@ -105,7 +105,7 @@ Water is a major reason to explore. Sailing is a long-term priority. A river sho
 
 This is the guiding rule for ordinary architecture, from a cottage or kennel to a bridge, market or harbour. A visitor should be able to walk around a beautiful village house, understand how the roof is carried and build their own interpretation. Alden’s one memorial is a deliberate exception.
 
-**Playable.** The workshop offers 19 pieces with free materials and permissive overlap. Since 12 December 2026 every piece needs support (the "simple chain" rule below). A balanced materials economy is still ahead.
+**Playable.** The workshop offers 19 pieces with permissive overlap. Since 12 December 2026 every piece needs support (the "simple chain" rule below) and costs wood or stone (`Game/Building/Materials.cs`, moving to a content file next). Dismantling refunds in full; only pieces that were paid for refund.
 
 **Support, decided 12 December 2026.** A piece stands if one of its joint points touches the ground (within 35 cm), or if it touches a piece that stands, by a shared joint or by resting inside it. There are no span limits, so bold piers and overhangs are fine. The workshop refuses a piece without support and says why. Dismantling a piece that others rest on is refused ("Remove the pieces resting on this first"), so nothing is lost by accident. Creative mode ignores support. Pieces from saves made before the rule stay, but do not count as support. Code: `Game/Building/Support.cs`; checks: `Tests/SupportTests.cs`. A window, shutter or doorway piece describes a shape today. Working hinges, shelter detection and furnishing systems are separate work.
 
@@ -134,7 +134,11 @@ This is the guiding rule for ordinary architecture, from a cottage or kennel to 
 
 A first complete test home is a timber cottage on a riverbank with a working fireplace, a covered porch and a jetty. Sit on the porch during a thunderstorm. Check that the roof keeps the rain out, the chimney draws smoke, light escapes through windows, the jetty reaches usable water and the house survives a full trip away and back.
 
-**Open.** How much material should dismantling return? How should moving terrain affect foundations, water and neighbours? Which options belong in creative mode and which should be available everywhere?
+**Decided.** Dismantling returns all of a piece's materials (Tom, 12 December 2026).
+
+**Direction: data-driven content.** Building pieces, items and recipes belong in content files that are loaded at startup, so a new piece, item or recipe does not need new code. Every building element from the original Thornwake gets an equivalent here.
+
+**Open.** How should moving terrain affect foundations, water and neighbours? Which options belong in creative mode and which should be available everywhere?
 
 ## Settlements and factions
 

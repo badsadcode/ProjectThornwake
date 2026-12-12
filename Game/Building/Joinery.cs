@@ -7,7 +7,8 @@ using static System.Math;
 using V = Godot.Vector3;
 
 public enum Part { Floor, Post, Beam, Wall, Doorway, Window, Stairs, Roof, Flagstone, Slats, HalfWall, Rail, CrossFrame, Masonry, Portico, Shutter, Gable, Thatch, Slate }
-public record Timber(Part Kind, double X, float Y, double Z, float Angle);
+// Paid: built with materials (refunds when dismantled). False for creative builds and older saves.
+public record Timber(Part Kind, double X, float Y, double Z, float Angle, bool Paid = false);
 
 public partial class Main
 {
