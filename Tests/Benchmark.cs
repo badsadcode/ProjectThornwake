@@ -5,7 +5,9 @@ using System.Linq;
 using System.Globalization;
 
 // Frame-time benchmark: `--path . -- test bench`.
-// A fixed walk and a fast survey flight over Wake seed 911 (the default world), measured per frame.
+// A fixed walk, a fast survey flight and a low flight over open water on Wake seed 911
+// (the default world), measured per frame. The water leg starts at the lake lookout, steers
+// toward deeper water and keeps about 80% of the screen water, where refraction and foam cost most.
 // Exits 1 when any budget below is exceeded, so it can guard every change.
 // The previous Thornwake died of performance; this is the tripwire.
 public partial class Main
@@ -17,6 +19,7 @@ public partial class Main
     [
         ("walk",   12, 33),
         ("flight", 12, 33),
+        ("water",  12, 33),
     ];
 
     const int BenchStart=5000, BenchFrames=600;
@@ -33,22 +36,54 @@ public partial class Main
             Engine.MaxFps=0;
             StartWorld(911,"wake"); // the default world for new players
         }
-        // Let streaming settle before each leg so we measure travel, not the initial load.
-        if(frame is BenchStart+1 or BenchStart+BenchFrames+3 && StreamBusy) { frame--; return; }
-        if(frame==BenchStart+2) BeginLeg("walk");
-        else if(benchLeg=="walk")
+        // Each leg waits for streaming to settle, so we measure travel, not the initial load.
+        switch(benchLeg)
         {
-            data.X-=.58; // running pace, same as the older traverse checks
-            if(Sample()) { EndLeg(); ToggleFlight(); altitude=land.Top(data.X,data.Z)+40; pitch=.2f; data.Yaw=-Mathf.Pi/2; }
-        }
-        if(frame==BenchStart+BenchFrames+4) BeginLeg("flight");
-        else if(benchLeg=="flight")
-        {
-            data.X-=1.9; // Shift flight, about 115 m/s at 60 fps: the streaming worst case
-            altitude=Math.Max(altitude,land.Top(data.X,data.Z)+40);
-            if(Sample()) { EndLeg(); FinishBench(); }
+            case null when frame>BenchStart && !StreamBusy: BeginLeg("walk"); break;
+            case "walk":
+                data.X-=.58; // running pace, same as the older traverse checks
+                if(Sample()) { EndLeg(); ToggleFlight(); altitude=land.Top(data.X,data.Z)+40; pitch=.2f; data.Yaw=-Mathf.Pi/2; benchLeg="settle flight"; }
+                break;
+            case "settle flight": if(!StreamBusy) BeginLeg("flight"); break;
+            case "flight":
+                data.X-=1.9; // Shift flight, about 115 m/s at 60 fps: the streaming worst case
+                altitude=Math.Max(altitude,land.Top(data.X,data.Z)+40);
+                if(Sample())
+                {
+                    EndLeg();
+                    var lake=land.Viewpoint(1);
+                    data.X=lake.X; data.Z=lake.Z; data.Yaw=lake.Yaw; pitch=.38f;
+                    altitude=land.Top(data.X,data.Z)+5; benchLeg="settle water";
+                }
+                break;
+            case "settle water": if(!StreamBusy) { BeginLeg("water"); overWater=0; } break;
+            case "water":
+                // Every 10 frames steer toward the deepest of five headings 40 m ahead.
+                if(benchSamples.Count%10==0)
+                {
+                    float best=data.Yaw, deepest=float.NegativeInfinity;
+                    for(int k=-2;k<=2;k++)
+                    {
+                        float yaw=data.Yaw+k*.22f;
+                        float depth=land.Depth(data.X+Mathf.Sin(yaw)*40,data.Z-Mathf.Cos(yaw)*40)-Math.Abs(k)*.4f;
+                        if(depth>deepest) { deepest=depth; best=yaw; }
+                    }
+                    data.Yaw=best;
+                }
+                data.X+=Mathf.Sin(data.Yaw)*.9; data.Z-=Mathf.Cos(data.Yaw)*.9;
+                altitude=land.Top(data.X,data.Z)+5;
+                if(land.Depth(data.X,data.Z)>.3f) overWater++;
+                if(Sample())
+                {
+                    EndLeg();
+                    Snapshot("BenchWater"); // after timing, so the capture does not count
+                    Check(overWater>=BenchFrames*.6,$"water leg spent {100*overWater/BenchFrames}% over water (60% needed)");
+                    FinishBench();
+                }
+                break;
         }
     }
+    int overWater;
 
     bool StreamBusy => pending.Count+queue.Count+distantQueue.Count+distantJobs.Count>0;
 
