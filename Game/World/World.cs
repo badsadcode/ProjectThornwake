@@ -40,17 +40,32 @@ public partial class Main
         env = new()
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
-            Sky = new Sky { SkyMaterial = sky },
-            AmbientLightSource = Godot.Environment.AmbientSource.Color,
+            // Light from the sky itself: blue fill at noon, warm fill at dusk. The radiance map
+            // refreshes over several frames, which suits a sky that changes slowly.
+            Sky = new Sky { SkyMaterial = sky, ProcessMode = Sky.ProcessModeEnum.Incremental, RadianceSize = Sky.RadianceSizeEnum.Size128 },
+            AmbientLightSource = Godot.Environment.AmbientSource.Sky,
+            AmbientLightSkyContribution = .75f,
             AmbientLightColor = C("b4d2ff"),
-            ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled,
+            ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
             FogEnabled = true,
             FogDensity = .0045f,
             FogSkyAffect = .06f,
             FogSunScatter = .055f,
-            TonemapMode = Godot.Environment.ToneMapper.Filmic,
-            TonemapExposure = .93f,
-            TonemapWhite = 5f,
+            // AgX keeps bright sunsets and warm windows from turning garish.
+            TonemapMode = Godot.Environment.ToneMapper.Agx,
+            TonemapExposure = 1.1f,
+            TonemapAgxWhite = 7f,
+            TonemapAgxContrast = 1.38f,
+            // Short-range volumetric fog for light shafts and mist; High detail only.
+            VolumetricFogEnabled = true,
+            VolumetricFogLength = 120,
+            VolumetricFogAnisotropy = .62f,
+            VolumetricFogAlbedo = C("e8ecf2"),
+            VolumetricFogTemporalReprojectionEnabled = true,
+            VolumetricFogSkyAffect = 0,
+            SsilEnabled = true,
+            SsilRadius = 4,
+            SsilIntensity = .8f,
             GlowEnabled = true,
             GlowIntensity = .49f,
             GlowBloom = .015f,
@@ -58,8 +73,8 @@ public partial class Main
             SsaoRadius = 1.65f,
             SsaoIntensity = 1.8f,
             AdjustmentEnabled = true,
-            AdjustmentSaturation = 1.13f,
-            AdjustmentContrast = 1.04f
+            AdjustmentSaturation = 1.26f,
+            AdjustmentContrast = 1.02f
         };
         Add(this, new WorldEnvironment { Environment = env });
         MakeBuildings();
@@ -100,6 +115,16 @@ public partial class Main
             env.FogLightEnergy=.15f+.66f*day;
             env.FogSunScatter=.19f;
             env.FogSkyAffect=.15f;
+            // Valley mist: height fog sits on the local valley floor, thickest after dawn
+            // and burnt off by mid-morning. Distance takes on the colour of the sky.
+            float mist=Mathf.SmoothStep(4.8f,6.3f,data.Hour)*(1-Mathf.SmoothStep(7.6f,10.4f,data.Hour));
+            if(--floorTimer<=0) { floorTimer=30; floorTarget=ValleyFloor(); }
+            valleyFloor=Mathf.Abs(floorTarget-valleyFloor)>40 ? floorTarget : Mathf.Lerp(valleyFloor,floorTarget,.08f);
+            env.FogHeight=valleyFloor+4+14*mist;
+            env.FogHeightDensity+=.016f*mist;
+            env.FogAerialPerspective=.35f*day;
+            env.VolumetricFogEnabled=quality;
+            env.VolumetricFogDensity=.006f*mist+.003f*twilight*day+.006f*storm;
         }
         else env.FogHeightDensity=0;
         if (distantMaterial != null && land.Atlas)
@@ -109,6 +134,18 @@ public partial class Main
         }
         sky.SetShaderParameter("sun", dir); sky.SetShaderParameter("day", day); sky.SetShaderParameter("storm", storm);
         spray.SetShaderParameter("daylight", day); water.SetShaderParameter("sunlight", dir); water.SetShaderParameter("day", day * (1 - storm * .79f));
+    }
+    float valleyFloor, floorTarget; int floorTimer;
+    // The lowest ground within 300 m of the camera, where cold air and mist collect.
+    float ValleyFloor()
+    {
+        float low=land.Top(data.X,data.Z);
+        for(int k=0;k<12;k++)
+        {
+            double a=k*Mathf.Tau/12, r=k%2==0?150:300;
+            low=Mathf.Min(low,land.Top(data.X+Math.Cos(a)*r,data.Z+Math.Sin(a)*r));
+        }
+        return low;
     }
     int radius = 10;
     void Stream()

@@ -204,7 +204,7 @@ public partial class Main : Node3D
 		if (!Flying && WorkshopKey(k)) return;
 		switch (key)
 		{
-			case Key.F3: quality = !quality; env.SsaoEnabled = quality; sun.DirectionalShadowMaxDistance = quality ? 108 : 56; GetViewport().Msaa3D = quality ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled; Tell(quality ? "High detail" : "Performance mode"); break;
+			case Key.F3: quality = !quality; env.SsaoEnabled = env.SsilEnabled = quality; sun.DirectionalShadowMaxDistance = quality ? 108 : 56; GetViewport().Msaa3D = quality ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled; Tell(quality ? "High detail" : "Performance mode"); break;
 			case Key.M: map = !map; break;
 			case Key.F5: Save(); if (saveTimer == 0) Tell("World saved"); break;
 			case Key.E: if (plan >= 0) Place(); else Use(); break;

@@ -57,6 +57,7 @@ public partial class Main
         }
         lookShots.Enqueue(($"{seed}-lakeshore",()=>View(1,26,.28f)));
         lookShots.Enqueue(($"{seed}-riverside",()=>View(0,14,.2f)));
+        lookShots.Enqueue(($"{seed}-dawn",()=>{ data.Hour=6.7f; View(0,30,.12f); }));
         lookShots.Enqueue(($"{seed}-dusk",()=>{ data.Hour=17.7f; View(2,60,.22f); }));
     }
 

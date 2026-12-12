@@ -58,7 +58,7 @@ The save prefix identifies the landscape a player settled. These development lab
 
 Use Valheim as a visual reference for the way light, fog and atmosphere give simple forms emotional weight. Develop our own models, construction pieces, scenery and shaders. The lower panorama in [Alden’s original concept sheet](Art/Alden-Wayfarer.png) is a particularly useful target. Look for stacked mountain silhouettes, islands receding into haze, a thread of river, low cloud, colourful forest, long shadows and warm low sun.
 
-**Playable.** Godot Forward+ renders a stylised low-poly landscape with a changing sky, sunlight, rain, wind in foliage, water, fog and warm village lights. Headwaters, Atlas and the Divide use a coarser distant landscape beyond the detailed tiles. F3 trades some range and rendering detail for performance.
+**Playable.** Godot Forward+ renders a stylised low-poly landscape with a changing sky, sunlight, rain, wind in foliage, water, fog and warm village lights. Since 12 December 2026 the image uses AgX tonemapping, ambient light and reflections taken from the sky, and aerial perspective that tints distance toward the sky colour. Height fog follows the local valley floor and gathers into morning mist that clears by mid-morning. High detail adds short-range volumetric fog for light shafts and screen-space bounce light. Judge changes on the reference shots (`-- test look wake`). Headwaters, Atlas and the Divide use a coarser distant landscape beyond the detailed tiles. F3 trades some range and rendering detail for performance.
 
 | Habitat | Recognisable cues |
 | --- | --- |
