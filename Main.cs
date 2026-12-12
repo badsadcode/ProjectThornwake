@@ -73,26 +73,26 @@ public partial class Main : Node3D
         if (File.Exists(path + "last.txt"))
         {
             var slot = File.ReadAllText(path + "last.txt").Trim();
-            if (System.Text.RegularExpressions.Regex.IsMatch(slot, @"^(valley|wild)-\d+-\d+\.json$")) last = slot;
+            if (System.Text.RegularExpressions.Regex.IsMatch(slot, @"^(valley|wild|reach)-\d+-\d+\.json$")) last = slot;
         }
         Reset(new()); GetTree().AutoAcceptQuit = false;
     }
 
     string last = "";
-    bool oldSlot;
+    string generation = "reach";
     void SelectSave()
     {
-        var files = Directory.GetFiles(path, "valley-*.json").Concat(Directory.GetFiles(path, "wild-*.json")).OrderByDescending(File.GetLastWriteTimeUtc).Select(f => Path.GetFileName(f)).ToArray();
+        var files = Directory.GetFiles(path, "valley-*.json").Concat(Directory.GetFiles(path, "wild-*.json")).Concat(Directory.GetFiles(path, "reach-*.json")).OrderByDescending(File.GetLastWriteTimeUtc).Select(f => Path.GetFileName(f)).ToArray();
         if (files.Length == 0) { Tell("No saved worlds yet"); return; }
         string file = files[(Array.IndexOf(files, Slot) + 1) % files.Length];
         var parts = Path.GetFileNameWithoutExtension(file).Split('-');
-        if (parts.Length == 3 && int.TryParse(parts[1], out var s) && int.TryParse(parts[2], out var n)) { size = n; seed = s; oldSlot = parts[0] == "valley"; }
+        if (parts.Length == 3 && int.TryParse(parts[1], out var s) && int.TryParse(parts[2], out var n)) { size = n; seed = s; generation = parts[0]; }
     }
-    string Slot => $"{(oldSlot ? "valley" : "wild")}-{seed}-{size}.json";
+    string Slot => $"{generation}-{seed}-{size}.json";
     bool Exists(string s) => s != "" && File.Exists(path + s);
-    void Reset(Journey d, bool classic = false)
+    void Reset(Journey d, bool classic = false, bool highlands = true)
     {
-        grounded = null; data = d; hero.Rotation = V.Zero; anim.Play("Idle"); close = null; focus = default; land = new(d.Seed, classic); ox = (int)d.X; oz = (int)d.Z; cx = int.MinValue;
+        grounded = null; data = d; hero.Rotation = V.Zero; anim.Play("Idle"); close = null; focus = default; land = new(d.Seed, classic, highlands); ox = (int)d.X; oz = (int)d.Z; cx = int.MinValue;
         foreach (var t in loaded.Values) t.node.QueueFree();
         loaded.Clear(); pending.Clear(); loading = true; Rebuild(); ResetLife();
         action = flash = saveTimer = storm = velocity = lift = 0; pitch = .21f; zoom = 5.1f; map = false; plan = -1;
@@ -103,7 +103,7 @@ public partial class Main : Node3D
         try
         {
             var d = Exists(file) ? JsonSerializer.Deserialize<Journey>(File.ReadAllText(path + file)) : new Journey { Seed = seed, Size = size };
-            Reset(d, file.StartsWith("valley-")); last = file; Mode("play"); hero.Rotation = new(0, Mathf.Pi - data.Yaw, 0); Save();
+            Reset(d, file.StartsWith("valley-"), file.StartsWith("reach-")); last = file; Mode("play"); hero.Rotation = new(0, Mathf.Pi - data.Yaw, 0); Save();
         }
         catch (Exception e) { GD.PrintErr(e); Tell("Could not open this world."); }
     }
@@ -157,6 +157,7 @@ public partial class Main : Node3D
         }
         if (mode != "play") return;
         if (key == Key.F6) { ToggleFlight(); return; }
+        if (Flying && key == Key.J) { SurveyRiver(); return; }
         if (Flying && key == Key.T) { data.Hour = data.Hour < 9 ? 12 : data.Hour < 16 ? 17.45f : data.Hour < 19 ? 22 : 7; return; }
         if (loading || Flying && key != Key.M && key != Key.H && key != Key.F3) return;
         switch (key)
@@ -178,7 +179,7 @@ public partial class Main : Node3D
             case Key.U: Upgrade(); break;
             case Key.R: if (close?.Tier > 0) Rest(); else Tell("Rest beside your shelter."); break;
             case Key.F: if (data.Food > 0 && data.Vitality < 100) { data.Food--; data.Vitality = Min(100, data.Vitality + 37); Do("Eat"); Tell("A good meal"); } else Tell(data.Food == 0 ? "Forage berry bushes or cook a catch." : "Already full"); break;
-            case Key.Space: if (lift == 0 && hero.Position.Y >= 0) velocity = 5.2f; break;
+            case Key.Space: if (lift == 0 && land.Depth(data.X, data.Z) < 1.05f) velocity = 5.2f; break;
             case Key.H: watch = !watch; break;
         }
     }
@@ -263,11 +264,11 @@ public partial class Main : Node3D
         target = hero.Position + Forward * (plan == 0 ? 2.4f : 4.7f);
         double x = ox + (double)target.X, z = oz + (double)target.Z;
         target.Y = land.Height(x, z);
-        valid = target.Y > .36 && Abs(x) < data.Size * 500 - 4 && Abs(z) < data.Size * 500 - 4;
+        valid = target.Y > land.Level(x, z) + .36 && Abs(x) < data.Size * 500 - 4 && Abs(z) < data.Size * 500 - 4;
         float r = plan == 0 ? .85f : 3;
         foreach (var s in Nearby(x, z, 16)) if (s.Kind == 10 || s.Kind < 4 && Abs(s.X - x) < r + .4 && s.Z - z > -r - .4 && s.Z - z < r + (plan == 0 ? .4 : 1.15)) valid = false;
         foreach (var b in data.Camp) if (Abs(b.X - x) < r + (b.Tier == 0 ? 1 : 3) && Abs(b.Z - z) < r + (b.Tier == 0 ? 1 : 3)) valid = false;
-        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (Abs(land.Height(x + i * r, z + j * r) - target.Y) > 1.24) valid = false;
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (land.Depth(x + i * r, z + j * r) >= 0 || Abs(land.Height(x + i * r, z + j * r) - target.Y) > 1.24) valid = false;
         ghost.Mesh = homes[plan]; ghost.Position = target;
         ((StandardMaterial3D)ghost.MaterialOverride).AlbedoColor = valid ? new(.47f, 1, .77f, .54f) : new(1, .24f, .08f, .55f);
         prompt = $"1   Fire     2   Lean-to      /      {names[plan]}   ·   {timber[plan]} wood   {stone[plan]} stone      /      Left click   Build     RMB   Cancel";
@@ -276,17 +277,19 @@ public partial class Main : Node3D
     {
         int Held(Key k) => Input.IsPhysicalKeyPressed(k) ? 1 : 0;
         V dir = (Forward * (Held(Key.W) - Held(Key.S)) + Forward.Cross(V.Up) * (Held(Key.D) - Held(Key.A))).Normalized();
-        bool run = Held(Key.Shift) > 0, swim = land.Height(data.X, data.Z) < -1.05f;
+        bool run = Held(Key.Shift) > 0, swim = land.Depth(data.X, data.Z) > 1.05f;
         float speed = swim ? 2.7f : run ? 7.4f : 3.85f;
         if (data.Vitality < 20) speed *= .74f;
         if (Held(Key.Ctrl) > 0) speed *= .47f;
-        if (dir != V.Zero)
+        var flow = swim ? land.Water(data.X, data.Z, true) : default;
+        V drift = new V(flow.Flow.X, 0, flow.Flow.Y) * (.46f + 1.26f * flow.Rapids);
+        if (dir != V.Zero || drift != V.Zero)
         {
             float edge = data.Size * 500 - 1;
-            double x = Clamp(data.X + dir.X * dt * speed, -edge, edge), z = Clamp(data.Z + dir.Z * dt * speed, -edge, edge);
+            double x = Clamp(data.X + (dir.X * speed + drift.X) * dt, -edge, edge), z = Clamp(data.Z + (dir.Z * speed + drift.Z) * dt, -edge, edge);
             if (!Blocked(x, data.Z)) data.X = x;
             if (!Blocked(data.X, z)) data.Z = z;
-            hero.Rotation = new(0, Mathf.LerpAngle(hero.Rotation.Y, Mathf.Atan2(dir.X, dir.Z), dt * 14), 0);
+            if (dir != V.Zero) hero.Rotation = new(0, Mathf.LerpAngle(hero.Rotation.Y, Mathf.Atan2(dir.X, dir.Z), dt * 14), 0);
         }
         velocity -= dt * 14; lift = Max(0, lift + dt * velocity); if (lift == 0) velocity = 0;
         action -= dt;
@@ -319,7 +322,7 @@ public partial class Main : Node3D
     }
     void Camera(float dt)
     {
-        V p = Pos(data.X, data.Z); p.Y = Max(-.97f, FloorY(data.X, data.Z)) + lift;
+        V p = Pos(data.X, data.Z); p.Y = Max(land.Level(data.X, data.Z) - .97f, FloorY(data.X, data.Z)) + lift;
         hero.Position = p;
         V look = p + V.Up * 1.38f;
         V ray = -Forward * Mathf.Cos(pitch) + V.Up * Mathf.Sin(pitch);
@@ -328,7 +331,7 @@ public partial class Main : Node3D
         for (float d = .45f; d < len; d += .22f)
         {
             V q = look + ray * d; double x = ox + (double)q.X, z = oz + (double)q.Z;
-            if (q.Y < Max(.15, land.Height(x, z) + .23f) || q.Y < p.Y + 4 && CameraBlocked(x, z, q.Y)) { len = d; break; }
+            if (q.Y < Max(land.Level(x, z) + .15, land.Height(x, z) + .23f) || q.Y < p.Y + 4 && CameraBlocked(x, z, q.Y)) { len = d; break; }
         }
         cam.Position = look + ray * len; cam.LookAt(look); hero.Visible = len > 1.08f;
     }

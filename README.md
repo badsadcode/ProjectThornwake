@@ -6,9 +6,13 @@ Thornwake is the internal project name and the original save folder. Alden Wayfa
 
 Run **Play.bat** on this PC. It uses .NET 10, the local Godot 4.8 Mono packages in NuGet.Config and the engine in F:\Godot4.8. The first launch includes an asset import. You can also open project.godot in the Mono editor and press F5.
 
-## New wilderness and debug flight
+## River highlands and debug flight
 
-Choose **Settle a new world** to see the new generation. **Continue original valley** opens a previous-generation save with its original terrain and resources. Both generations can coexist at the same seed and size. The original files use the valley prefix and new ones use wild.
+Choose **Settle the river highlands** for the newest geography. The **Continue** button returns to the last played world. The three save generations use separate prefixes (`valley`, `wild`, `reach`) so even the same seed and size can have separate homes.
+
+Walk south from the opening meadow to follow the river uphill. The water forks near Z 86 and runs over a rocky shelf near Z 186. The upper lake sits at Z 436, 55 m above the lower lake. Swimmers drift downstream, faster through whitewater. The current is a gameplay approximation. Water levels follow the generated terrain profile and do not yet respond to digging.
+
+In the highlands, press **F6**, then **J** repeatedly to visit the rapids, upper lake, confluence and lower lake. Press **F6** again to return to your original position.
 
 Press **F6** in play to enter a free camera. WASD moves horizontally, the mouse looks around, Space or E ascends and Ctrl or Q descends. Hold Shift to speed up or Alt to slow down. **T** cycles daylight, dusk, night and morning. **M** opens the chart. **H** hides the flight overlay. F6 returns you to Alden. Flight pauses the survival clock and preserves the grounded position even if you save and quit from the pause menu.
 

@@ -7,13 +7,31 @@ public partial class Main
     Journey grounded;
     bool Flying => grounded != null;
     float altitude, groundPitch;
+    int lookout;
+    void SurveyRiver()
+    {
+        if (!land.Highlands) return;
+        switch (lookout++ % 4)
+        {
+            case 0:
+                data.Z = 155; data.X = land.StreamX(data.Z) - 4; altitude = 26;
+                data.Yaw = Mathf.Pi - .075f; pitch = -.046f; break;
+            case 1:
+                data.Z = 555; data.X = land.StreamX(436) + 30; altitude = 147; data.Yaw = -.18f; pitch = .54f; break;
+            case 2:
+                data.Z = 48; data.X = land.StreamX(86) + 34; altitude = 80; data.Yaw = Mathf.Pi + .1f; pitch = .77f; break;
+            default:
+                data.Z = -89; data.X = -36; altitude = 154; data.Yaw = 0; pitch = .73f; break;
+        }
+        map = false;
+    }
     void ToggleFlight()
     {
         plan = -1; ghost.Visible = false; prompt = ""; map = false; flash = 0;
         if (!Flying)
         {
-            Save(); grounded = data; data = data.ScoutCopy();
-            groundPitch = pitch; pitch = .51f; altitude = Max(0, land.Height(data.X, data.Z)) + 31;
+            lookout = 0; Save(); grounded = data; data = data.ScoutCopy();
+            groundPitch = pitch; pitch = .51f; altitude = land.Top(data.X, data.Z) + 31;
             hero.Visible = false; close = null;
         }
         else
@@ -30,7 +48,7 @@ public partial class Main
             V.Up * (Max(Held(Key.Space), Held(Key.E)) - Max(Held(Key.Ctrl), Held(Key.Q)))).Normalized() * speed * dt;
         double edge = data.Size * 500 - 1;
         data.X = Clamp(data.X + delta.X, -edge, edge); data.Z = Clamp(data.Z + delta.Z, -edge, edge);
-        altitude = Clamp(altitude + delta.Y, Max(0, land.Height(data.X, data.Z)) + 1.4f, 440);
+        altitude = Clamp(altitude + delta.Y, land.Top(data.X, data.Z) + 1.4f, 440);
     }
     void FlightCamera()
     {

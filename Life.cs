@@ -135,7 +135,7 @@ public partial class Main
         if (frame == 73) Check(keeper.Visible && traderSpot == keeper.Position && anim.HasAnimation("Walk") && anim.HasAnimation("Run"), "stationary trader and regular clips");
         if (frame == 76)
         {
-            last = "wild-1729-32.json";
+            last = "reach-1729-32.json";
             var log = Nearby(-36, 6, 40).First(s => s.Kind < 3);
             focus = log; action = 0; prey = null; Use();
             Check(data.Wood == 5 && data.Taken.Contains(log.Id), "tree harvest");
@@ -181,7 +181,7 @@ public partial class Main
             Check(loaded.Count == 441 && hero.Position.Length() < 300 && float.IsFinite(hero.Position.Y), "4096 km corner stream and origin");
             Check(new Land(911).Height(data.X, data.Z) == land.Height(data.X, data.Z), "seed repeatability");
             Reset(new Journey { Hour = 15.8f });
-            last = "wild-1729-32.json";
+            last = "reach-1729-32.json";
         }
         if (frame is 421 or 452 or 483 or 514 && pending.Count + queue.Count > 0) { frame--; return; }
         if (frame == 422)
@@ -208,8 +208,45 @@ public partial class Main
             _Input(new InputEventKey { Pressed = true, Keycode = Key.F6 });
             Check(!Flying && data.X == -36 && data.Z == 6 && hero.Visible, "return to Alden");
         }
-        if (frame == 513) { Reset(new(), true); }
-        if (frame == 525)
+        if (frame == 495)
+        {
+            bool downhill = true, wet = true;
+            foreach (int seed in new[] { 1, 73, 911, 1729, 7777, 997313 })
+            {
+                Land testLand = new(seed); float previous = 100;
+                for (int z = 436; z >= -210; z--)
+                {
+                    double x = testLand.StreamX(z); float l = testLand.Level(x, z);
+                    downhill &= l <= previous + .001; wet &= testLand.Depth(x, z) > .05;
+                    previous = l;
+                }
+            }
+            Check(downhill && wet, "six connected downhill river profiles");
+            data.Hour = 15.3f; _Input(new InputEventKey { Pressed = true, Keycode = Key.F6 }); SurveyRiver();
+        }
+        if (frame is 496 or 517 or 539 or 566 && pending.Count + queue.Count > 0) { frame--; return; }
+        if (frame == 515) Snapshot("Rapids");
+        if (frame == 516) SurveyRiver();
+        if (frame == 537) Snapshot("Tarn");
+        if (frame == 538) SurveyRiver();
+        if (frame == 559) Snapshot("Fork");
+        if (frame == 565)
+        {
+            Reset(new Journey { Z = 436, X = land.StreamX(436), Hour = 15 });
+        }
+        if (frame == 585)
+        {
+            Check(anim.CurrentAnimation == "Swim" && Math.Abs(hero.Position.Y - 54.03) < .1, "Alden swims on the raised lake");
+            Snapshot("Swim");
+            data.X = land.StreamX(120); data.Z = 120;
+            Move(.05f);
+            Check(data.Z < 120 && land.Depth(data.X, data.Z) > 1, "river current carries the swimmer downstream");
+            Reset(new(), false, false);
+            Check(!land.Highlands && land.Level(0, 200) == 0, "wilderness generation preserved");
+            Reset(new(), true);
+        }
+        if (frame == 603 && pending.Count + queue.Count > 0) { frame--; return; }
+        if (frame == 603)
         {
             Check(land.Classic && land.Height(-36, 6) == 8.404568f, "original valley compatible");
             GetTree().Quit(fail ? 1 : 0);

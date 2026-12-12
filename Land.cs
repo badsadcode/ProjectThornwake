@@ -9,10 +9,11 @@ record struct Spot(double X, double Z, float Size, int Kind, string Id, float Sp
 record struct Cell(int X, int Z, int Lod);
 class Tile
 {
-    public Shape Ground = new();
+    public Shape Ground = new(), Surface = new(), Spray = new();
     public List<Spot> Things = new();
+    public float[] Elevations;
 }
-partial class Land(int seed, bool classic = false)
+partial class Land(int seed, bool classic = false, bool highlands = true)
 {
     public const int Span = 64;
     public uint Hash(int x, int z)
@@ -70,6 +71,55 @@ partial class Land(int seed, bool classic = false)
             {
                 int k = x / step + 1; V b = row[k], c = Pt(x + step, z + step); row[k] = c;
                 float y = (a.Y + b.Y + c.Y + d.Y) / 4;
+                float shore = y;
+                if (Highlands)
+                {
+                    var flow = Water(x0 + x + step * .5, z0 + z + step * .5, true);
+                    shore -= flow.Level;
+                    if (shore < step * 2.5f || flow.Bank < step * 2.5f)
+                    {
+                        V SurfacePoint(V pt) => new(pt.X, Level(x0 + pt.X, z0 + pt.Z), pt.Z);
+                        V wa = SurfacePoint(a), wb = SurfacePoint(b), wc = SurfacePoint(c), wd = SurfacePoint(d);
+                        if (wa.Y >= a.Y || wb.Y >= b.Y || wc.Y >= c.Y || wd.Y >= d.Y)
+                        {
+                            if (cell.Lod == 0 && flow.Rapids > .7f && flow.Bank < -.4)
+                            {
+                                // A small cloud of spray where fast water breaks over the rock shelf.
+                                for (int puff = 0; puff < 2; puff++)
+                                {
+                                    float jitter = (Hash(x + x0 + 137 * puff, z + z0) % 1024) / 1024f;
+                                    V source = new(x + .98f, flow.Level + .32f, z + 1);
+                                    source += new V(flow.Flow.X, 0, flow.Flow.Y) * (jitter * 1.25f);
+                                    t.Spray.Tri(source, source, source, Colors.White);
+                                    t.Spray.Tri(source, source, source, Colors.White);
+                                    int first = t.Spray.colors.Count - 6;
+                                    for (int m = 0; m < 6; m++) t.Spray.colors[first + m] = new(m is 1 or 2 or 4 ? 1 : 0, m is 2 or 4 or 5 ? 1 : 0, jitter);
+                                }
+                            }
+                            // Shared borders always sample the same two-metre waterline.
+                            // Vertical skirts show through translucent water at steep drops.
+                            if (step == 2 || x > 0 && z > 0 && x + step < Span && z + step < Span)
+                                t.Surface.Quad(wa, wb, wc, wd, flow.Packed);
+                            else
+                            {
+                                V middle = new(x + step * .5f, flow.Level, z + step * .5f);
+                                void Edge(V p, V q, bool border)
+                                {
+                                    int parts = border ? step / 2 : 1;
+                                    V from = p;
+                                    for (int n = 1; n <= parts; n++)
+                                    {
+                                        V to = n == parts ? q : SurfacePoint(p.Lerp(q, n / (float)parts));
+                                        t.Surface.Tri(from, to, middle, flow.Packed);
+                                        from = to;
+                                    }
+                                }
+                                Edge(wa, wb, z == 0); Edge(wb, wc, x + step == Span);
+                                Edge(wc, wd, z + step == Span); Edge(wd, wa, x == 0);
+                            }
+                        }
+                    }
+                }
                 float slope = Max(Abs(c.Y - a.Y), Abs(b.Y - d.Y)) / step;
                 float n = (float)Noise(x0 + x, z0 + z, 17);
                 var col = green.Lerp(moss, n).Lerp(rock, (float)S((slope - .47f) * 1.4f + y / 250)).Lerp(sand, (float)S((1.85 - y) * .95));
@@ -81,7 +131,7 @@ partial class Land(int seed, bool classic = false)
                     var baseColor = Palette(zone);
                     var stone = zone == Region.Redrock ? C("90402a").Lerp(C("d38c57"), .5f + .45f * MathF.Sin(y * 1.04f)) : rock;
                     col = Tint(baseColor, .77f + .4f * n).Lerp(stone, cliff);
-                    if (zone != Region.Fen && zone != Region.Frostfell) col = col.Lerp(sand, (float)S((1.55 - y) * .95));
+                    if (zone != Region.Fen && zone != Region.Frostfell) col = col.Lerp(sand, (float)S((1.55 - shore) * .95));
                 }
                 if (y > 99) col = col.Lerp(C("dfdfd1"), (float)S((y - 99) / 18));
                 t.Ground.Quad(a, b, c, d, Tint(col, .95f + Hash(x + x0, z + z0) % 10 * .01f));
@@ -98,7 +148,15 @@ partial class Land(int seed, bool classic = false)
         for (int i = 0; i < (cell.Lod == 0 ? 3300 : 320); i++)
         {
             double x = x0 + Span * R(), z = z0 + Span * R(), p = R(), size = R(), spin = R() * 6.28;
-            double b = Bank(x, z); if (b < -2) continue;
+            double b = Bank(x, z);
+            if (Highlands && i < 235 && b > -5.8 && b < 5 && p < .78 && Water(x, z, true).Rapids > .18)
+            {
+                float radius = (float)(1.4 + size * 2.35);
+                if (b < 0) radius = Math.Max(radius, (float)(-b * .67));
+                t.Things.Add(new(x, z, radius, 3, $"{cell.X}/{cell.Z}/{i}", (float)spin));
+                continue;
+            }
+            if (b < -2) continue;
             double forest = Noise(x + 343, z, 75);
             bool clearing = village.Id != null && Abs(x - village.X) < 21 && Abs(z - village.Z) < 22;
             if (i < 320 && Abs(x + 36) < 8 && Abs(z - 6) < 11) continue;
@@ -123,7 +181,7 @@ partial class Land(int seed, bool classic = false)
             }
             else
             {
-                if (b < .2 || clearing && p < .89 || Noise(x, z, 6) < .25) continue;
+                if (b < .2 || (Highlands && b < 5 && Water(x, z, true).Rapids > .2) || clearing && p < .89 || Noise(x, z, 6) < .25) continue;
                 kind = p < .048 ? 6 : 5; scale = (float)(.44 + size * .87) * (b < 2 ? 1.65f : 1);
             }
             if (cell.Lod == 1 && kind > 3) continue;
@@ -159,6 +217,12 @@ partial class Land(int seed, bool classic = false)
                 else if (kind == 3 && zone == Region.Redrock) { skin = 23; scale *= 1.28f; }
             }
             t.Things.Add(new(x, z, scale, kind, i < 320 ? $"{cell.X}/{cell.Z}/{i}" : "", (float)spin, skin));
+        }
+        // Keep terrain and river sampling off the render thread, including remounts after harvesting.
+        t.Elevations = new float[t.Things.Count];
+        for (int index = 0; index < t.Things.Count; index++)
+        {
+            var item = t.Things[index]; t.Elevations[index] = Height(item.X, item.Z);
         }
         return t;
     }

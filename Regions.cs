@@ -31,7 +31,7 @@ partial class Land
         double fade = S((Max(Abs(x) / 530, Abs(z) / 630) - .78) / .22);
         return local + (field - local) * fade;
     }
-    public double Bank(double x, double z) => classic ? OldBank(x, z) : Drainage(x, z);
+    public double Bank(double x, double z) => Water(x, z).Bank;
     double Relief(double x, double z) => Noise(x + 457, z - 540, 426) * .78 + Noise(x + 53, z + 338, 173) * .22;
     double Heat(double x, double z) => Noise(.85 * x - .53 * z - 517, .53 * x + .85 * z + 306, 395) * .81 + Noise(x, z + 110, 115) * .19;
     double Moisture(double x, double z) => Noise(.8 * x + .6 * z + 233, .8 * z - .6 * x - 846, 348) * .8 + Noise(x + 71, z, 120) * .2;
@@ -50,14 +50,17 @@ partial class Land
     public string NameAt(double x, double z)
     {
         if (classic) return "Old valley";
-        return Bank(x, z) < 0 ? "Open water" : RegionAt(x, z).ToString();
+        var w = Water(x, z, true);
+        if (w.Bank < 0 && w.Rapids > .5f) return "Rapids";
+        if (w.Bank < 0 && w.Flow.LengthSquared() > .1f) return "River";
+        return w.Bank < 0 ? "Open water" : RegionAt(x, z).ToString();
     }
     static readonly Color[] ground = [C("648040"), C("b4a74b"), C("526f48"), C("ca7547"), C("bfced1"), C("a77b32")];
     public static Color Palette(Region r) => ground[(int)r];
     float WildHeight(double x, double z)
     {
-        double b = Bank(x, z);
-        if (b < 0) return (float)Max(-8, b * .4);
+        var sample = Water(x, z); double b = sample.Bank;
+        if (b < 0) return sample.Level + (float)Max(-8, b * .4);
         double low = Noise(x, z, 39), rough = Noise(x + 18, z, 11), high = Relief(x, z);
         double heat = Heat(x, z), wet = Moisture(x, z);
         double arid = S((heat - .49) * 7) * S((.57 - wet) * 7);
@@ -72,7 +75,8 @@ partial class Land
         y = y * (1 - marsh) + marsh * (Min(1.3, b * .19) + rough * .53 * S(b / 5));
         double blend = S((Sqrt(x * x + z * z) - 74) / 64);
         if (blend < 1) y = y * blend + Base(x, z) * (1 - blend);
-        return (float)y;
+        if (Highlands && sample.Level > 20) y = y * (1 - .48 * S((sample.Level - 20) / 18)) + S(b / 30) * 12 * S((sample.Level - 20) / 18);
+        return (float)y + sample.Level;
     }
     public Spot Village(int i, int j, bool siteOnly = false)
     {
@@ -93,7 +97,7 @@ partial class Land
         if (v.Id == null) return h;
         double radius = Max(Abs(x - v.X), Abs(z - v.Z));
         if (radius >= 19 || Village(i, j).Id == null) return h;
-        float center = i == 0 && j == 0 ? 5.1f : WildHeight(v.X, v.Z);
+        float center = i == 0 && j == 0 ? 5.1f + Level(v.X, v.Z) : WildHeight(v.X, v.Z);
         return (float)(center + (h - center) * S((radius - 11) / 8));
     }
 }

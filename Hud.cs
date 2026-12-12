@@ -57,7 +57,7 @@ public partial class Main
             {
                 if (g.Exists(g.last)) g.Begin(g.last); else g.Begin(g.Slot);
             }
-            if (Row(485) || Row(550)) g.oldSlot = false;
+            if (Row(485) || Row(550)) g.generation = "reach";
             if (Row(485)) g.size = p.X < 287 ? Math.Max(8, g.size / 2) : Math.Min(4096, g.size * 2);
             if (Row(550)) g.seed = Random.Shared.Next(1, 999999);
             if (Row(630)) g.Begin(g.Slot);
@@ -83,7 +83,7 @@ public partial class Main
                     Panel(95, 485, 384, 55); Text("−", 117, 522, 28, gold); Text("+", 438, 522, 26, gold);
                     Text($"{g.size:N0} × {g.size:N0} km", 287, 521, 22, paper, false, true);
                     Button("Seed    " + g.seed + "      ·      Reroll", 550);
-                    Button(g.Exists(g.Slot) ? g.oldSlot ? "Open original valley" : "Open this world" : "Settle a new world", 630);
+                    Button(g.Exists(g.Slot) ? g.generation == "valley" ? "Open original valley" : g.generation == "wild" ? "Open wilderness" : "Open river highlands" : "Settle the river highlands", 630);
                     Text("Quit", 97, 752, 21, paper); Text("Cycle saved worlds", 271, 752, 21, gold);
                 }
             }
@@ -96,7 +96,7 @@ public partial class Main
                         Panel(34, 31, 803, 62);
                         Text($"FLIGHT     /     {g.land.NameAt(d.X, d.Z)}     ·     X {d.X:F0}    Z {d.Z:F0}     ·     {g.altitude:F0} m     ·     {Engine.GetFramesPerSecond():F0} FPS", 53, 70, 21, gold);
                         Panel(105, 815, 1390, 53);
-                        Text("WASD   Move      Space / Ctrl   Rise / descend      Shift   Fast      Alt   Slow      T   Light      M   Map      H   Hide      F6   Return to Alden", 800, 849, 21, paper, false, true);
+                        Text("WASD   Move     Space / Ctrl   Rise / fall     Shift   Fast     Alt   Slow     T   Light     M   Map     H   Hide" + (g.land.Highlands ? "     J   River tour" : "") + "     F6   Return", 800, 849, 21, paper, false, true);
                     }
                     if (g.map) Map(); return;
                 }
@@ -139,7 +139,7 @@ public partial class Main
                 {
                     double x = chartX + (i - 72) * 10, z = chartZ + (j - 72) * 10;
                     float h = g.land.Height(x, z);
-                    Color c = h < 0 ? C("337d97") : Land.Palette(g.land.RegionAt(x, z)).Darkened(Mathf.Clamp(h / 280, 0, .45f));
+                    Color c = h < g.land.Level(x, z) ? C("337d97") : Land.Palette(g.land.RegionAt(x, z)).Darkened(Mathf.Clamp(h / 280, 0, .45f));
                     pixels.SetPixel(i, j, c);
                 }
                 if (chart == null) chart = ImageTexture.CreateFromImage(pixels); else chart.Update(pixels);

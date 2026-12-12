@@ -49,7 +49,9 @@ public partial class Main
     {
         float bank = (float)Math.Max(0, land.Bank(data.X, data.Z));
         wind.VolumeDb = -19 + storm * 6;
-        brook.VolumeDb = -10 - Math.Min(55, bank * .98f);
+        float rush = land.Water(data.X, data.Z, true).Rapids;
+        brook.VolumeDb = -10 + 5 * rush - Math.Min(55, bank * .98f);
+        brook.PitchScale = .94f + .33f * rush;
         shower.VolumeDb = -68 + storm * 55;
         birds.VolumeDb = data.Hour > 5 && data.Hour < 18 ? -25 - 24 * storm : -70;
         hearth.VolumeDb = close?.Tier is 0 or >= 2 ? -11 : -64;

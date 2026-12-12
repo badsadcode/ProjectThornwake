@@ -17,7 +17,7 @@ public partial class Main
     int ox, oz, cx = int.MinValue, cz;
     Mesh[] assets = new Mesh[24];
     StandardMaterial3D solid = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled, Roughness = 1 };
-    ShaderMaterial water = new(), sky = new();
+    ShaderMaterial water = new(), sky = new(), spray;
     MeshInstance3D lake;
     Camera3D cam = new() { Near = .08f, Far = 1100, Fov = 66 };
     DirectionalLight3D sun = new() { ShadowEnabled = true, DirectionalShadowMaxDistance = 108, ShadowBlur = 1.6f, ShadowBias = .05f };
@@ -34,7 +34,7 @@ public partial class Main
         var grass = ShaderOf("Grass");
         for (int i = 0; i < assets.Length; i++) assets[i] = (i < 11 ? Plant(i) : RegionalPlant(i)).Bake(i is 5 or 6 or 16 or 17 or 18 or 22 ? grass : i < 3 || i is >= 11 and <= 15 ? foliage : solid);
         Add(this, structures); Add(this, cam); Add(this, sun);
-        sky = ShaderOf("Sky"); water = ShaderOf("Water");
+        sky = ShaderOf("Sky"); water = ShaderOf("Water"); spray = ShaderOf("Spray"); spray.RenderPriority = 1;
         lake = Model(this, new PlaneMesh { Size = new(1700, 1700), Material = water });
         lake.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         env = new()
@@ -76,14 +76,15 @@ public partial class Main
         env.AmbientLightEnergy = .16f + .48f * day;
         env.FogLightColor = C("445579").Lerp(C("ffc694").Lerp(C("a7c7de"), Mathf.SmoothStep(.07f, .43f, alt)).Lerp(C("9caebb"), storm), day);
         env.FogLightEnergy = .22f + .61f * day;
-        env.FogMode = Flying ? Godot.Environment.FogModeEnum.Depth : Godot.Environment.FogModeEnum.Exponential;
-        env.FogSkyAffect = Flying ? 1 : .06f;
+        bool aerial = Flying && altitude > 65;
+        env.FogMode = aerial ? Godot.Environment.FogModeEnum.Depth : Godot.Environment.FogModeEnum.Exponential;
+        env.FogSkyAffect = aerial ? 1 : .06f;
         env.FogDepthBegin = Flying ? Mathf.Max(80, altitude * .88f) : 0;
         env.FogDepthEnd = Flying ? 575 + altitude * .21f : 600;
         env.FogDepthCurve = 1.44f;
-        env.FogDensity = Flying ? 1 : .0032f + .007f * storm + .002f * (1 - day);
+        env.FogDensity = aerial ? 1 : .0032f + .007f * storm + .002f * (1 - day);
         sky.SetShaderParameter("sun", dir); sky.SetShaderParameter("day", day); sky.SetShaderParameter("storm", storm);
-        water.SetShaderParameter("sunlight", dir); water.SetShaderParameter("day", day * (1 - storm * .79f));
+        spray.SetShaderParameter("daylight", day); water.SetShaderParameter("sunlight", dir); water.SetShaderParameter("day", day * (1 - storm * .79f));
     }
     int radius = 10;
     void Stream()
@@ -96,7 +97,9 @@ public partial class Main
             {
                 ox = x * 64; oz = z * 64; Rebuild();
             }
+            lake.Visible = !land.Highlands;
             lake.Position = new(x * 64 - ox, 0, z * 64 - oz);
+            water.SetShaderParameter("channels", land.Highlands);
             water.SetShaderParameter("offset", new Vector2(ox % 6283, oz % 6283));
             wanted.Clear(); queue.Clear();
             for (int d = 0; d <= radius; d++)
@@ -149,14 +152,21 @@ public partial class Main
                 tile.Ground.points[i] = v;
             }
         }
+        if (tile.Surface.points.Count > 0) Model(node, tile.Surface.Bake(water)).CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        if (tile.Spray.points.Count > 0)
+        {
+            var mist = Model(node, tile.Spray.Bake(spray)); mist.ExtraCullMargin = 5;
+            mist.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        }
         var ground = Model(node, tile.Ground.Bake(solid));
         if (key.Lod > 0) ground.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         List<Transform3D>[] groups = new List<Transform3D>[assets.Length];
-        foreach (var s in tile.Things)
+        for (int index = 0; index < tile.Things.Count; index++)
         {
+            var s = tile.Things[index];
             int k = s.Kind;
             if (nearby.Length > 0 && Array.Exists(nearby, b => Abs(b.X - s.X) < 3.05 && s.Z - b.Z > -2.95 && s.Z - b.Z < 4.1)) continue;
-            V p = Local(s) - node.Position;
+            V p = new((float)(s.X - x * 64), tile.Elevations[index], (float)(s.Z - z * 64));
             if (k == 10) { Village(node, p, key.Lod); continue; }
             if (k < 9 && s.Id != "" && data.Taken.Contains(s.Id))
             {

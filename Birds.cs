@@ -61,7 +61,7 @@ public partial class Main
             }
             float t = time * (b.species == 0 ? .23f : .41f) + i * 2.4f;
             double x = b.x + Math.Sin(t) * 19, z = b.z + Math.Cos(t) * 19;
-            float y = Math.Max(0, land.Height(x, z));
+            float y = land.Top(x, z);
             float height = b.species == 1 && y < 1 ? 3 : 19 + i % 4 * 3;
             b.body.Position = new((float)(x - ox), y + height, (float)(z - oz));
             b.body.Rotation = new(0, t + Mathf.Pi / 2, .12f);
