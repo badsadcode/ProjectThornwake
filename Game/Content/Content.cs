@@ -62,6 +62,8 @@ public sealed class Part
     public bool Solid { get; init; } = true;   // false: you can walk over or through it (a rug)
     public bool WallMount { get; init; }       // hangs on a wall panel where you aim (a painting)
     public bool Door { get; init; }            // fits a doorway's opening and opens with E
+    public int Rest { get; init; }             // a shelter: R sleeps here (+vitality), and it counts as home
+    public bool Warm { get; init; }            // a fire: standing near it slowly restores vitality
     public PieceLight Light { get; init; }
     public Profile Profile { get; init; }
     // Per joint: the outward direction (yaw, local) of the deck edge it sits on, NaN for corners.
@@ -189,6 +191,8 @@ public sealed class Part
                 Solid = !e.TryGetProperty("solid", out var so) || so.GetBoolean(),
                 WallMount = e.TryGetProperty("mount", out var mo) && mo.GetString() == "wall",
                 Door = e.TryGetProperty("door", out var dr) && dr.GetBoolean(),
+                Rest = e.TryGetProperty("rest", out var rs) ? rs.GetInt32() : 0,
+                Warm = e.TryGetProperty("warm", out var wm) && wm.GetBoolean(),
                 Light = e.TryGetProperty("light", out var li) ? new PieceLight(new Color(li.GetProperty("color").GetString()),
                     li.GetProperty("energy").GetSingle(), li.GetProperty("range").GetSingle(),
                     li.TryGetProperty("at", out var at) ? new V(at[0].GetSingle(), at[1].GetSingle(), at[2].GetSingle()) : V.Zero) : null,

@@ -9,6 +9,7 @@
     {"id": "planks", "name": "Planks", "station": "workbench", "inputs": {"wood": 2}, "outputs": {"plank": 3}},
     {"id": "shingles", "name": "Shingles", "station": "carpenter_bench", "inputs": {"plank": 2}, "outputs": {"shingle": 4}},
     {"id": "bench_planks", "name": "Planks", "station": "carpenter_bench", "inputs": {"wood": 2}, "outputs": {"plank": 4}},
+    {"id": "cook_catch", "name": "Cook the catch", "station": "campfire", "inputs": {"raw_meat": 1}, "outputs": {"meal": 2}},
     {"id": "roast", "name": "Roast meat", "station": "cooking_station", "inputs": {"raw_meat": 1}, "outputs": {"meal": 2}},
     {"id": "berry_bake", "name": "Berry bake", "station": "hearth_oven", "inputs": {"meal": 2, "wood": 1}, "outputs": {"meal": 3}},
     {"id": "charcoal", "name": "Charcoal", "station": "kiln", "inputs": {"wood": 3}, "outputs": {"charcoal": 2}},

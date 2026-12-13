@@ -140,6 +140,23 @@ public partial class Main
         Check(rendered[lantern].GetChildren().OfType<OmniLight3D>().Any(l=>l.IsInGroup("homelight")),"a lantern carries a light that comes on at dusk");
         Check(!TimberBlocks(rug.X,rug.Z,rug.Y,false),"you can walk across a rug");
 
+        // Camp pieces: a campfire cooks (a recipe at its station), warms and glows; a lean-to is somewhere
+        // to sleep and counts as home.
+        double fx=dx+7, fz=dz+5;
+        var fire=new Timber(Part.Get("campfire"),fx,land.Height(fx,fz),fz,0);
+        var shelter=new Timber(Part.Get("lean_to"),fx-4,land.Height(fx-4,fz),fz,0);
+        data.Pieces.Add(fire); data.Pieces.Add(shelter); StreamTimber();
+        data.X=fx; data.Z=fz+1.2; Camera(0); Interact();
+        Check(NearStation()==fire && Part.RecipesAt("campfire").Any(r=>r.Inputs.ContainsKey("raw_meat")),"a campfire is a station where you cook the catch");
+        Check(NearWarmth() && rendered[fire].GetChildren().OfType<OmniLight3D>().Any(),"a campfire warms you and glows");
+        data.X=shelter.X; data.Z=shelter.Z; Camera(0); Interact();
+        Check(NearShelter()==shelter && RestHere()==9 && !TimberBlocks(shelter.X,shelter.Z,shelter.Y,false),"you can crawl into a lean-to to sleep");
+        float before=data.Vitality=40; int day=data.Day; data.Hour=21;
+        _Input(new InputEventKey { Pressed=true, Keycode=Key.R });
+        Check(data.Vitality==before+9 && data.Day==day+1 && data.Hour<7,"R sleeps until dawn in a lean-to");
+        if(!data.Camp.Any(b=>b.Tier>0)) Check(Home() is { } h && h.X==shelter.X && h.Z==shelter.Z,"a lean-to is home when you collapse");
+        data.Hour=15;
+
         // T steps the time of day on foot (it used to work only in flight).
         data.Hour=15;
         _Input(new InputEventKey { Pressed=true, Keycode=Key.T });

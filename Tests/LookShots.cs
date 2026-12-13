@@ -114,6 +114,20 @@ public partial class Main
             Look(0,9,4.5f,.32f,0);
         }));
         lookShots.Enqueue(("pieces-side",()=>Look(19,4,6f,.4f,-1.1f)));
+        // The camp pieces up close: a little camp by the landing, a lean-to with a fire in front.
+        void Camp(float hour)
+        {
+            if(!data.Pieces.Any(p=>p.Kind.Id=="lean_to" && p.Z>oz0+5))
+            {
+                double fx=ox0-.6, fz=oz0+8.6, lx=ox0+1.4, lz=oz0+7;
+                data.Pieces.Add(new Timber(Part.Get("campfire"),fx,land.Height(fx,fz),fz,0));
+                data.Pieces.Add(new Timber(Part.Get("lean_to"),lx,land.Height(lx,lz),lz,-.5f));
+                StreamTimber();
+            }
+            Look(1.2,13.5,1.5f,.22f,0); data.Hour=hour;
+        }
+        lookShots.Enqueue(("pieces-camp",()=>Camp(14)));
+        lookShots.Enqueue(("pieces-camp-dusk",()=>Camp(19.4f)));
         // Built with the real snapping code: two floors side by side, triangles off their front edges,
         // diagonal walls along the triangles' long edges, and walls, a window and a doorway.
         lookShots.Enqueue(("pieces-assembly",()=>

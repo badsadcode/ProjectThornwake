@@ -247,7 +247,7 @@ public partial class Main : Node3D
 				}
 				break;
 			case Key.U: Upgrade(); break;
-			case Key.R: if (close?.Tier > 0) Rest(); else Tell("Rest beside your shelter."); break;
+			case Key.R: if (RestHere() > 0) Rest(); else Tell("Rest beside your shelter."); break;
 			case Key.F: if (data.Food > 0 && data.Vitality < 100) { data.Food--; data.Vitality = Min(100, data.Vitality + 37); Do("Eat"); Tell("A good meal"); } else Tell(data.Food == 0 ? "Forage berry bushes or cook a catch." : "Already full"); break;
 			case Key.Space: if (lift == 0 && WaterAtFeet() < 1.05f) velocity = 5.2f; break;
 			case Key.H: watch = !watch; break;
@@ -271,7 +271,7 @@ public partial class Main : Node3D
 			else Tell("The fire is warm. Bring a catch to cook."); return;
 		}
 		if (Hunt()) return;
-		if (focus.Id == null) { if (close?.Tier > 0) Rest(); return; }
+		if (focus.Id == null) { if (RestHere() > 0) Rest(); return; }
 		data.Taken.Add(focus.Id);
 		// What each thing in the world yields comes from "gather" in Content/items.json.
 		string source = focus.Kind switch { 3 => "rock", 4 => "berry_bush", 8 => "fallen_log", _ => "tree" };
@@ -311,7 +311,7 @@ public partial class Main : Node3D
 	}
 	void Rest()
 	{
-		data.Day += (data.Hour > 6 ? 1 : 0); data.Hour = 6.2f; data.Vitality = Min(100, data.Vitality + close.Tier * 9);
+		data.Day += (data.Hour > 6 ? 1 : 0); data.Hour = 6.2f; data.Vitality = Min(100, data.Vitality + RestHere());
 		Tell("Dawn   /   Day " + data.Day); Save();
 	}
 	void Interact()
@@ -332,6 +332,7 @@ public partial class Main : Node3D
 			if (focus.Id == null) prompt = "R   Sleep until dawn";
 			if (n <= 3) prompt += $"     U   {names[n]}   ·   {timber[n]} wood   {stone[n]} stone";
 		}
+		else if (focus.Id == null && NearShelter() != null) prompt = "R   Sleep until dawn";
 		if (prey != null) prompt = "E   Hunt hare";
 		if (AtFire()) prompt = data.Raw > 0 ? "E   Cook catch" : "Campfire   ·   Warm";
 		if (keeper.Visible && hero.Position.DistanceTo(keeper.Position) < 3.4f) prompt = "E   Trade 2 meals with Mara";
@@ -380,10 +381,10 @@ public partial class Main : Node3D
 		string clip = swim ? "Swim" : lift > 0 ? "Jump" : dir == V.Zero ? action > 0 ? act : "Idle" : run ? "Run" : "Walk";
 		if (anim.CurrentAnimation != clip) anim.Play(clip, .17);
 		data.Vitality -= dt * (.055f + storm * .07f + (run && dir != V.Zero ? .055f : 0));
-		if (close != null) data.Vitality = Min(100, data.Vitality + dt * .16f);
+		if (close != null || NearWarmth()) data.Vitality = Min(100, data.Vitality + dt * .16f);
 		if (data.Vitality <= 0)
 		{
-			var home = data.Camp.LastOrDefault(b => b.Tier > 0); data.X = home?.X ?? (land.Atlas?land.Landing.X:-36); data.Z = home?.Z ?? (land.Atlas?land.Landing.Z:6); data.Vitality = 50; data.Day++; data.Hour = 7; Tell("Exhausted   /   You wake at dawn");
+			var home = Home(); data.X = home?.X ?? (land.Atlas?land.Landing.X:-36); data.Z = home?.Z ?? (land.Atlas?land.Landing.Z:6); data.Vitality = 50; data.Day++; data.Hour = 7; Tell("Exhausted   /   You wake at dawn");
 		}
 	}
 	List<Spot> blockers = new();

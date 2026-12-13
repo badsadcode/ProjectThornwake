@@ -20,7 +20,7 @@ public partial class Main
         Check(recipes.Select(r=>r.Id).Distinct().Count()==recipes.Count,"recipe ids are unique");
         Check(recipes.All(r=>r.Inputs.Keys.Concat(r.Outputs.Keys).All(Part.Items.ContainsKey)),"recipes name known items");
         Check(recipes.All(r=>r.Station=="hand" || Part.All.Any(p=>p.Id==r.Station && p.Type==PieceType.Fixture)),"recipes are made at real stations");
-        Check(parts.Where(p=>p.Category=="Stations").All(p=>Part.RecipesAt(p.Id).Any()),"every station has recipes");
+        Check(parts.Where(p=>p.Category=="Camp" && p.Rest==0).All(p=>Part.RecipesAt(p.Id).Any()),"every camp station has recipes");
         // The pack: saves from before it stored wood, stone, meals and raw meat as fields.
         var oldPack=JsonSerializer.Deserialize<Journey>("{\"Wood\":7,\"Stone\":3,\"Food\":1,\"Raw\":2}");
         Check(oldPack.Count("wood")==7 && oldPack.Count("stone")==3 && oldPack.Count("meal")==1 && oldPack.Count("raw_meat")==2,"old saves' wood, stone, meals and raw meat move into the pack");
