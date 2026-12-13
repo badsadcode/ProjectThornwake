@@ -16,6 +16,7 @@ public record Timber(Part Kind, double X, float Y, double Z, float Angle, bool P
 // material: a saved "thatch" loads as a roof in thatch (see "aliases" in pieces.json).
 public sealed class TimberJson : System.Text.Json.Serialization.JsonConverter<Timber>
 {
+    const string OlderDefault="tile";
     public override Timber Read(ref System.Text.Json.Utf8JsonReader r, Type type, System.Text.Json.JsonSerializerOptions o)
     {
         string id=null, material=null; double x=0, z=0; float y=0, angle=0; bool paid=false;
@@ -35,6 +36,9 @@ public sealed class TimberJson : System.Text.Json.Serialization.JsonConverter<Ti
             }
         }
         var (part,aliasMaterial)=Part.Lookup(id);
+        // Thatch became the default roof material on 13 Dec 2026. Roofs saved before materials existed
+        // carry no material and were tile then, so they load as tile, not as the new default.
+        if(material==null && aliasMaterial==null && part.Materials.Contains(OlderDefault)) material=OlderDefault;
         return new Timber(part,x,y,z,angle,paid,material??aliasMaterial);
     }
     public override void Write(System.Text.Json.Utf8JsonWriter w, Timber t, System.Text.Json.JsonSerializerOptions o)

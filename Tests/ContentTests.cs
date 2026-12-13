@@ -31,6 +31,11 @@ public partial class Main
         var needed=parts.SelectMany(p=>p.Cost.Keys.Concat(p.MaterialCosts.Values.SelectMany(c=>c.Keys))).Distinct().ToList();
         Check(needed.All(reachable.Contains),"everything a piece costs can be gathered or crafted"+string.Concat(needed.Where(i=>!reachable.Contains(i)).Select(i=>" (missing "+i+")")));
         Check(new[]{"plank","shingle","nail","lime","charcoal","rope"}.All(needed.Contains),"crafted goods are used in building costs");
+        // Thatch is the default roof, so a first roof needs no shingles; roofs saved before materials existed stay tile.
+        var roofKind=Part.Get("roof");
+        Check(roofKind.DefaultMaterial=="thatch" && !roofKind.CostFor(null).ContainsKey("shingle") && roofKind.CostFor("tile").ContainsKey("shingle"),"a new roof is thatch by default and needs no shingles");
+        var oldRoof=JsonSerializer.Deserialize<Timber>("{\"Kind\":\"roof\",\"X\":1,\"Y\":0,\"Z\":1,\"Angle\":0}",new JsonSerializerOptions{Converters={new TimberJson()}});
+        Check(oldRoof.Material=="tile","an old roof saved without a material still loads as tile");
         // The pack: saves from before it stored wood, stone, meals and raw meat as fields.
         var oldPack=JsonSerializer.Deserialize<Journey>("{\"Wood\":7,\"Stone\":3,\"Food\":1,\"Raw\":2}");
         Check(oldPack.Count("wood")==7 && oldPack.Count("stone")==3 && oldPack.Count("meal")==1 && oldPack.Count("raw_meat")==2,"old saves' wood, stone, meals and raw meat move into the pack");

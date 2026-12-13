@@ -88,7 +88,7 @@
         {"box": [0, 0.93, 0.045, 0.12, 1.2, 0.035], "color": "heart", "roll": 0.72},
         {"box": [0.38, 0.95, -0.05, 0.05, 0.14, 0.04], "color": "iron"},
         {"box": [0.38, 0.95, 0.07, 0.05, 0.14, 0.04], "color": "iron"} ] } },
-    {"id": "roof", "name": "Roof", "category": "Roofs", "slot": 8, "type": "deck", "surface": "roof", "rise": 1, "cost": {"wood": 1, "shingle": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 2, "plant_fibre": 5}, "slate": {"wood": 1, "stone": 2}},
+    {"id": "roof", "name": "Roof", "category": "Roofs", "slot": 8, "type": "deck", "surface": "roof", "rise": 1, "cost": {"branch": 2, "plant_fibre": 5}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 3}, "slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"box": [-0.863, 0.393, 0, 0.144, 0.156, 2.236], "color": "heart", "tilt": 0.463648, "repeat": 2, "step": [1.726, 0, 0]},
         {"box": [-0.8, 0.036, 0.9, 0.397, 0.078, 0.274], "color": "tile", "tilt": 0.32, "repeat": 10, "step": [0, 0.1, -0.2], "tints": [0.8, 0.865, 0.93, 0.995, 1.06, 1.125, 0.8, 0.865, 0.93, 0.995]},
@@ -218,7 +218,7 @@
         {"box": [1.344, 0.5, 0, 0.13, 1, 0.14], "color": "edge", "repeat": 3, "step": [-1.344, 0, 0]},
         {"box": [0, 0.3, 0, 2.828, 0.17, 0.092], "color": "plank", "repeat": 2, "step": [0, 0.45, 0]},
         {"box": [0, 0.96, 0, 2.828, 0.08, 0.194], "color": "heart"} ] } },
-    {"id": "steep_roof", "name": "Steep roof", "category": "Roofs", "type": "deck", "surface": "roof", "rise": 2, "cost": {"wood": 1, "shingle": 5}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 3, "plant_fibre": 6}, "slate": {"wood": 1, "stone": 3}},
+    {"id": "steep_roof", "name": "Steep roof", "category": "Roofs", "type": "deck", "surface": "roof", "rise": 2, "cost": {"branch": 3, "plant_fibre": 6}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 5}, "slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"box": [0.863, 0.93, 0, 0.144, 0.156, 2.828], "color": "heart", "tilt": 0.785, "repeat": 2, "step": [-1.726, 0, 0]},
         {"box": [-0.8, 0.09, 0.88, 0.397, 0.078, 0.31], "color": "tile", "tilt": 0.6, "repeat": 10, "step": [0, 0.2, -0.2], "tints": [0.8, 1.06, 0.93, 0.87, 1.0, 0.9]},
@@ -236,7 +236,7 @@
         {"box": [0, 0.05, 0.95, 2.04, 0.1, 0.1], "color": "heart", "repeat": 2, "step": [0, 0, -1.9]},
         {"box": [0.95, 0.05, 0, 0.1, 0.1, 1.8], "color": "heart", "repeat": 2, "step": [-1.9, 0, 0]},
         {"box": [0, -0.16, 0, 2, 0.12, 0.18], "color": "edge", "repeat": 3, "step": [0, 0, 0], "tints": [1]} ] } },
-    {"id": "ridge", "name": "Ridge", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "ridge", "cost": {"wood": 1, "shingle": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 2, "plant_fibre": 5}, "slate": {"wood": 1, "stone": 2}},
+    {"id": "ridge", "name": "Ridge", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "ridge", "cost": {"branch": 2, "plant_fibre": 5}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 3}, "slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"polygon": [[-1, 0.0, 1.0], [1, 0.0, 1.0], [1, 0.1, 0.8], [-1, 0.1, 0.8]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[-1, 0.0, -1.0], [1, 0.0, -1.0], [1, 0.1, -0.8], [-1, 0.1, -0.8]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -250,7 +250,7 @@
         {"polygon": [[-1, 0.4, -0.2], [1, 0.4, -0.2], [1, 0.5, -0.0], [-1, 0.5, -0.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
         {"box": [0, 0.53, 0, 2.04, 0.1, 0.22], "color": "heart"},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge", "repeat": 2, "step": [0, 0, -1.96]} ] } },
-    {"id": "steep_ridge", "name": "Steep ridge", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "ridge", "cost": {"wood": 1, "shingle": 5}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 3, "plant_fibre": 6}, "slate": {"wood": 1, "stone": 3}},
+    {"id": "steep_ridge", "name": "Steep ridge", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "ridge", "cost": {"branch": 3, "plant_fibre": 6}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 5}, "slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"polygon": [[-1, 0.0, 1.0], [1, 0.0, 1.0], [1, 0.2, 0.8], [-1, 0.2, 0.8]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[-1, 0.0, -1.0], [1, 0.0, -1.0], [1, 0.2, -0.8], [-1, 0.2, -0.8]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -264,7 +264,7 @@
         {"polygon": [[-1, 0.8, -0.2], [1, 0.8, -0.2], [1, 1.0, -0.0], [-1, 1.0, -0.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
         {"box": [0, 1.03, 0, 2.04, 0.1, 0.22], "color": "heart"},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge", "repeat": 2, "step": [0, 0, -1.96]} ] } },
-    {"id": "outer_corner", "name": "Outer corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "outer", "cost": {"wood": 1, "shingle": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 2, "plant_fibre": 5}, "slate": {"wood": 1, "stone": 2}},
+    {"id": "outer_corner", "name": "Outer corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "outer", "cost": {"branch": 2, "plant_fibre": 5}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 3}, "slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"polygon": [[-1, 0.0, 1.0], [1.0, 0.0, 1.0], [0.6, 0.2, 0.6], [-1, 0.2, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[1.0, 0.0, 1.0], [1.0, 0.0, -1], [0.6, 0.2, -1], [0.6, 0.2, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -279,7 +279,7 @@
         {"box": [0, 0.53, 0, 0.16, 0.1, 3.0], "color": "heart", "yaw": 0.7854, "tilt": 0.3398},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge"},
         {"box": [0.98, -0.06, 0, 0.06, 0.12, 2], "color": "edge"} ] } },
-    {"id": "steep_outer_corner", "name": "Steep outer corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "outer", "cost": {"wood": 1, "shingle": 5}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 3, "plant_fibre": 6}, "slate": {"wood": 1, "stone": 3}},
+    {"id": "steep_outer_corner", "name": "Steep outer corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "outer", "cost": {"branch": 3, "plant_fibre": 6}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 5}, "slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"polygon": [[-1, 0.0, 1.0], [1.0, 0.0, 1.0], [0.6, 0.4, 0.6], [-1, 0.4, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[1.0, 0.0, 1.0], [1.0, 0.0, -1], [0.6, 0.4, -1], [0.6, 0.4, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -294,7 +294,7 @@
         {"box": [0, 1.03, 0, 0.16, 0.1, 3.4641], "color": "heart", "yaw": 0.7854, "tilt": 0.6155},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge"},
         {"box": [0.98, -0.06, 0, 0.06, 0.12, 2], "color": "edge"} ] } },
-    {"id": "inner_corner", "name": "Inner corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "inner", "cost": {"wood": 1, "shingle": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 2, "plant_fibre": 5}, "slate": {"wood": 1, "stone": 2}},
+    {"id": "inner_corner", "name": "Inner corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "inner", "cost": {"branch": 2, "plant_fibre": 5}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 3}, "slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"polygon": [[1.0, 0.0, 1.0], [1, 0.0, 1.0], [1, 0.2, 0.6], [0.6, 0.2, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[1.0, 0.0, 1.0], [1.0, 0.0, 1], [0.6, 0.2, 1], [0.6, 0.2, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -307,7 +307,7 @@
         {"polygon": [[-0.6, 0.8, -0.6], [1, 0.8, -0.6], [1, 1.0, -1.0], [-1.0, 1.0, -1.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.0]},
         {"polygon": [[-0.6, 0.8, -0.6], [-0.6, 0.8, 1], [-1.0, 1.0, 1], [-1.0, 1.0, -1.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
         {"box": [0, 0.46, 0, 0.16, 0.1, 3.0], "color": "heart", "yaw": 0.7854, "tilt": 0.3398} ] } },
-    {"id": "steep_inner_corner", "name": "Steep inner corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "inner", "cost": {"wood": 1, "shingle": 5}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 3, "plant_fibre": 6}, "slate": {"wood": 1, "stone": 3}},
+    {"id": "steep_inner_corner", "name": "Steep inner corner", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "inner", "cost": {"branch": 3, "plant_fibre": 6}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 5}, "slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"polygon": [[1.0, 0.0, 1.0], [1, 0.0, 1.0], [1, 0.4, 0.6], [0.6, 0.4, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[1.0, 0.0, 1.0], [1.0, 0.0, 1], [0.6, 0.4, 1], [0.6, 0.4, 0.6]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.93]},
@@ -320,7 +320,7 @@
         {"polygon": [[-0.6, 1.6, -0.6], [1, 1.6, -0.6], [1, 2.0, -1.0], [-1.0, 2.0, -1.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.0]},
         {"polygon": [[-0.6, 1.6, -0.6], [-0.6, 1.6, 1], [-1.0, 2.0, 1], [-1.0, 2.0, -1.0]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
         {"box": [0, 0.96, 0, 0.16, 0.1, 3.4641], "color": "heart", "yaw": 0.7854, "tilt": 0.6155} ] } },
-    {"id": "roof_peak", "name": "Roof peak", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "peak", "cost": {"wood": 1, "shingle": 3}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 2, "plant_fibre": 5}, "slate": {"wood": 1, "stone": 2}},
+    {"id": "roof_peak", "name": "Roof peak", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 1, "profile": "peak", "cost": {"branch": 2, "plant_fibre": 5}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 3}, "slate": {"wood": 1, "stone": 2}},
       "shape": { "recipe": [
         {"polygon": [[-1.0, 0.0, 1.0], [1.0, 0.0, 1.0], [0.75, 0.125, 0.75], [-0.75, 0.125, 0.75]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[-0.75, 0.125, 0.75], [0.75, 0.125, 0.75], [0.5, 0.25, 0.5], [-0.5, 0.25, 0.5]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
@@ -341,7 +341,7 @@
         {"box": [0, 0.55, 0, 0.18, 0.18, 0.18], "color": "heart"},
         {"box": [0, -0.06, 0.98, 2, 0.12, 0.06], "color": "edge", "repeat": 2, "step": [0, 0, -1.96]},
         {"box": [0.98, -0.06, 0, 0.06, 0.12, 2], "color": "edge", "repeat": 2, "step": [-1.96, 0, 0]} ] } },
-    {"id": "steep_roof_peak", "name": "Steep roof peak", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "peak", "cost": {"wood": 1, "shingle": 5}, "materials": ["tile", "thatch", "slate"], "materialCosts": {"thatch": {"branch": 3, "plant_fibre": 6}, "slate": {"wood": 1, "stone": 3}},
+    {"id": "steep_roof_peak", "name": "Steep roof peak", "category": "Roof shapes", "type": "deck", "surface": "roof", "rise": 2, "profile": "peak", "cost": {"branch": 3, "plant_fibre": 6}, "materials": ["thatch", "tile", "slate"], "materialCosts": {"tile": {"wood": 1, "shingle": 5}, "slate": {"wood": 1, "stone": 3}},
       "shape": { "recipe": [
         {"polygon": [[-1.0, 0.0, 1.0], [1.0, 0.0, 1.0], [0.75, 0.25, 0.75], [-0.75, 0.25, 0.75]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [0.8]},
         {"polygon": [[-0.75, 0.25, 0.75], [0.75, 0.25, 0.75], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]], "extrude": [0, -0.08, 0], "color": "tile", "tints": [1.06]},
