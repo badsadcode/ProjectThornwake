@@ -59,9 +59,11 @@ partial class Land
         col=col.Lerp(C("567555"),marsh);
         float canopy=Fade(Noise(x+343,z,75),.48,.46);
         col=col.Lerp(C("384c2d"),canopy*.56f*(1-Fade(heat,.55,.18))*Fade(wet,.34,.15));
-        col=col.Lerp(C("62806e"),1-Fade(heat,.32,.11));
-        col=col.Lerp(C("d3e2e8"),1-Fade(heat,.274,.079));
-        return col.Lerp(C("8a9994"),Fade(elevation,91,35)*.52f);
+        // Cold and high ground: an alpine meadow of olive green, not grey (Tom, 13 Dec: "everything looks very pale").
+        // Rock faces get their stone colour from the cliff blend; snow only where it is really cold.
+        col=col.Lerp(C("5d7f47"),1-Fade(heat,.32,.11));
+        col=col.Lerp(C("d3e2e8"),(float)S(.5-(heat-.262)/.022));   // a crisp snowline: no white wash on the hills below it
+        return col.Lerp(C("7f8c55"),Fade(elevation,91,35)*.3f);
     }
 }
 

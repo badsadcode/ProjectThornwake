@@ -103,6 +103,10 @@ public partial class Main
             GD.Print(System.FormattableString.Invariant($"SAVED grid corners {land.Height(gx,gz):0.00} {land.Height(gx+2,gz):0.00} {land.Height(gx+2,gz+2):0.00} {land.Height(gx,gz+2):0.00}  at {(x-gx):0.00},{(z-gz):0.00}"));
             for(int k=-3;k<=3;k++) GD.Print(System.FormattableString.Invariant($"SAVED  dx {k*2,3}  height {land.Height(x+k*2,z):0.00}  level {land.Level(x+k*2,z):0.00}"));
         }));
+        // The same view with fog off, then with the distance haze off (F8's layers), to tell atmosphere from colour.
+        lookShots.Enqueue(($"saved-{file.Replace(".json","")}-nofog",()=>lookDebug=2));
+        lookShots.Enqueue(($"saved-{file.Replace(".json","")}-nohaze",()=>lookDebug=5));
+        lookShots.Enqueue(($"saved-{file.Replace(".json","")}-again",()=>lookDebug=0));
     }
 
     // `-- test look wake pieces`: every workshop piece laid out on open ground, plus the catalogue.

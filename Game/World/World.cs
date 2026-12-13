@@ -131,12 +131,12 @@ public partial class Main
             // which keeps the sun's disc and glare out), so far land turns lighter and bluer, not darker.
             env.FogDepthBegin=Flying ? Max(30,altitude*.35f) : 30;
             env.FogDepthEnd=Mathf.Lerp(limit,495,storm);
-            env.FogDepthCurve=Mathf.Lerp(1.1f+.15f*(1-low),1f,storm);
+            env.FogDepthCurve=Mathf.Lerp(1.55f+.15f*(1-low),1f,storm);   // late: middle distance stays clear
             env.FogDensity=1;
             env.FogHeight=8;
             env.FogHeightDensity=.0008f+.004f*twilight+.005f*storm;   // a trace by day; mist is a dawn event
-            env.FogLightColor=C("354462").Lerp(C("a7cbe3").Lerp(C("ffaf77"),twilight).Lerp(C("8fa4b2"),storm),day);
-            env.FogLightEnergy=.12f+.7f*day;
+            env.FogLightColor=C("354462").Lerp(C("86b0dc").Lerp(C("ffaf77"),twilight).Lerp(C("8fa4b2"),storm),day);   // blue, not milk
+            env.FogLightEnergy=.12f+.6f*day;
             env.FogSunScatter=.07f;
             env.FogSkyAffect=.15f;
             // Valley mist: height fog sits on the local valley floor, thickest after dawn
