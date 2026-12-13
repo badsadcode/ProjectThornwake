@@ -9,17 +9,8 @@ using Thornwake.WorldGen;
 // overhead map of each (Artifacts/Captures/v2map-*.png) to judge the terrain before wiring it into Land.
 public partial class Main
 {
-    static WorldProfile SmallProfile(WorldProfile b) => b with
-    {
-        Id = "small", WorldSize = 32000, Continents = 3, Islands = 6, ContinentRadius = 8900, IslandRadius = 750,
-        OceanDepth = 260, LowlandHeight = 55, HillHeight = 45, HillScale = 1400, RangesPerContinent = 2,
-        MountainHeight = 230, MountainWidth = 1700,
-    };
-    static readonly TerrainStyle SmallStyle = new()
-    {
-        LowlandDetail = 14, DetailWavelength = 650, RegionWavelength = 4200, RiverMinCatchmentKm2 = 1.2,
-        RiverMinWidth = 2.5, RiverMaxWidth = 38, DeltaMinCatchmentKm2 = 90,
-    };
+    static WorldProfile SmallProfile(WorldProfile b) => Land.IslesProfile(b);
+    static readonly TerrainStyle SmallStyle = Land.IslesStyle with { Landforms = null };
 
     void V2Probe()
     {

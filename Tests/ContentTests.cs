@@ -24,6 +24,20 @@ public partial class Main
         // Wedge walls close the side of a single-pitch roof: solid at the tall end, open at the low end.
         var wedge=Part.Get("steep_wedge_wall");
         Check(wedge.WedgeOutline && Sockets(wedge).Points.Length==4 && Inside(wedge,new Vector3(-.8f,1.6f,0),0) && !Inside(wedge,new Vector3(.8f,1.6f,0),0),"a wedge wall is solid at its tall end and open at its low end");
+        // The Isles (v2's terrain, Isles.cs): a landing on dry ground near water, a real river at the river lookout,
+        // heights in v3's range, the same land from the same seed, and tiles that build with plants and grass.
+        var isles=new Land(911,false,true,true,true,true,true); isles.UseIsles();
+        var landing=isles.Landing; var landWater=isles.Water(landing.X,landing.Z);
+        Check(landWater.Bank>=14 && landWater.Bank<=83 && isles.Height(landing.X,landing.Z)>landWater.Level,"the Isles land you on dry ground near water");
+        var riverView=isles.Viewpoint(0); var riverWater=isles.Water(riverView.X,riverView.Z,true);
+        Check(riverWater.Bank<0 && riverWater.Flow.LengthSquared()>.5f,"the Isles' river lookout is on a flowing river");
+        float lowest=float.MaxValue, highest=float.MinValue;
+        for(int k=0;k<400;k++) { float y=isles.Height((k%20-10)*1300.0,(k/20-10)*1300.0); lowest=Mathf.Min(lowest,y); highest=Mathf.Max(highest,y); }
+        Check(highest>120 && highest<420 && lowest<0,$"the Isles rise from the sea to hills and peaks ({lowest:0} to {highest:0} m)");
+        var islesAgain=new Land(911,false,true,true,true,true,true); islesAgain.UseIsles();
+        Check(islesAgain.Height(1234.5,-987.25)==isles.Height(1234.5,-987.25) && islesAgain.Landing==isles.Landing,"the same seed gives the same Isles");
+        var tile=isles.Make(new((int)Mathf.Floor(landing.X/64f),(int)Mathf.Floor(landing.Z/64f),0));
+        Check(tile.Things.Count>50 && tile.TuftAt.Count>20,$"an Isles tile builds with plants ({tile.Things.Count}) and grass ({tile.TuftAt.Count})");
         // No dead ends: everything a piece costs can be gathered (or hunted), or crafted from things that can.
         var reachable=Part.Gather.Values.SelectMany(g=>g.Keys).Append("raw_meat").ToHashSet();
         for(bool grew=true;grew;)

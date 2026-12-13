@@ -162,10 +162,12 @@ public partial class Main
         Check(ironRocks.Count>0,$"iron-bearing rocks are scattered through the land ({ironRocks.Count} of {loaded.Values.SelectMany(v=>v.tile.Things).Count(s=>s.Kind==3 && s.Id!="")} rocks nearby)");
         if(ironRocks.Count>0)
         {
-            var vein=ironRocks[0]; int ore=data.Count("iron_ore");
+            var vein=ironRocks.OrderBy(r=>Math.Abs(r.X-data.X)+Math.Abs(r.Z-data.Z)).First(); int ore=data.Count("iron_ore");
+            double backX=data.X, backZ=data.Z;
             data.X=vein.X; data.Z=vein.Z+1.2; Camera(0); Interact();
             focus=vein; action=0; Use();
             Check(data.Count("iron_ore")==ore+2,"mining an iron rock yields iron ore");
+            data.X=backX; data.Z=backZ; Camera(0);   // walk back, so later key checks do not land mid-stream (keys wait while loading)
         }
 
         // Feet meet the ground as drawn: the 2 m mesh, not the full-detail height that can rise above it.
@@ -202,7 +204,7 @@ public partial class Main
         double ux=sx-9, uz=sz+6;
         var over=new Timber(Part.Get("log_foundation"),ux,land.Height(ux,uz)+1.1f,uz,0);
         data.Pieces.Add(over); StreamTimber();
-        data.X=ux; data.Z=uz; lift=velocity=0; Camera(0);
+        data.X=ux; data.Z=uz; lift=velocity=0; data.Footing=land.Ground(ux,uz); Camera(0);   // arriving on the ground beneath it
         Check(Blocked(ux,uz),"standing under a low foundation counts as inside it");
         testWalk=V.Right;
         for(int f=0;f<90;f++) Move(1/30f);

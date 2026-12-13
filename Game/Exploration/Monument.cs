@@ -19,6 +19,7 @@ partial class Land
             Summit = (sx, sz);
             return;
         }
+        if (Isles) { Summit = islesSummit; return; }   // surveyed with the island (SurveyIsles)
         int range = journey.Size * 125 - 24;
         double best = double.NegativeInfinity;
         for (int i = 1; i <= 768 || best == double.NegativeInfinity; i++)

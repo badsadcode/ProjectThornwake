@@ -29,6 +29,7 @@ partial class Land
 
     (float Height,Channel Water) SampleDivide(double x,double z,bool movement)
     {
+        if (v2 != null) return IslesSample(x,z,movement);   // the Isles family: v2's terrain (Isles.cs)
         var (u,v)=Warp(x,z);
         int i=(int)Floor(u/RegionSpan+.5), j=(int)Floor(v/RegionSpan+.5);
         var map=BasinAt(i,j);

@@ -95,7 +95,7 @@ public partial class Main : Node3D
 		if (File.Exists(path + "last.txt"))
 		{
 			var slot = File.ReadAllText(path + "last.txt").Trim();
-			if (System.Text.RegularExpressions.Regex.IsMatch(slot, @"^(valley|wild|reach|atlas|divide|headwaters|wake)-\d+-\d+\.json$")) last = slot;
+			if (System.Text.RegularExpressions.Regex.IsMatch(slot, @"^(valley|wild|reach|atlas|divide|headwaters|wake|isles)-\d+-\d+\.json$")) last = slot;
 		}
 		Reset(new()); GetTree().AutoAcceptQuit = false;
 	}
@@ -112,9 +112,10 @@ public partial class Main : Node3D
 	}
 	string Slot => $"{generation}-{seed}-{size}.json";
 	bool Exists(string s) => s != "" && File.Exists(path + s);
-	void Reset(Journey d, bool classic = false, bool highlands = true, bool atlas = false, bool fresh = false, bool divide = false, bool headwaters = false, bool wake = false)
+	void Reset(Journey d, bool classic = false, bool highlands = true, bool atlas = false, bool fresh = false, bool divide = false, bool headwaters = false, bool wake = false, bool isles = false)
 	{
 		grounded = null; data = d; hero.Rotation = V.Zero; anim.Play("Idle"); close = null; focus = default; land = new(d.Seed, classic, highlands,atlas,divide,headwaters,wake);
+		if (isles) { land.UseIsles(); d.Size = 32; }   // v2's terrain (Isles.cs), always a 32 km world
 		if(atlas) { land.FindLanding(); if(fresh) (d.X,d.Z,d.Yaw)=land.Landing; }
 		ox = (int)d.X; oz = (int)d.Z; cx = int.MinValue;
 		readingPlaque = creative = false; StopBuilding(); land.ChooseSummit(d);
@@ -128,11 +129,12 @@ public partial class Main : Node3D
 		try
 		{
 			var d = Exists(file) ? JsonSerializer.Deserialize<Journey>(File.ReadAllText(path + file)) : new Journey { Seed = seed, Size = size };
-			bool wake=file.StartsWith("wake-");
+			bool isles=file.StartsWith("isles-");
+			bool wake=isles || file.StartsWith("wake-");
 			bool headwaters=wake || file.StartsWith("headwaters-");
 			bool divide=headwaters || file.StartsWith("divide-");
 			bool atlas=divide || file.StartsWith("atlas-");
-			Reset(d, file.StartsWith("valley-"), atlas || file.StartsWith("reach-"),atlas,!Exists(file),divide,headwaters,wake); last = file; Mode("play"); hero.Rotation = new(0, Mathf.Pi - data.Yaw, 0); Save();
+			Reset(d, file.StartsWith("valley-"), atlas || file.StartsWith("reach-"),atlas,!Exists(file),divide,headwaters,wake,isles); last = file; Mode("play"); hero.Rotation = new(0, Mathf.Pi - data.Yaw, 0); Save();
 		}
 		catch (Exception e) { GD.PrintErr(e); Tell("Could not open this world."); }
 	}

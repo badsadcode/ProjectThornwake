@@ -20,7 +20,7 @@ public partial class Main
         if(frame==LookStart)
         {
             var args=OS.GetCmdlineUserArgs();
-            lookFamily=args.Contains("wake")?"wake":"headwaters";
+            lookFamily=args.Contains("isles")?"isles":args.Contains("wake")?"wake":"headwaters";
             ui.Visible=false;
             if(args.Contains("pieces")) { QueuePieces(); return; }
             if(args.Contains("pier")) { QueuePier(); return; }
@@ -29,10 +29,10 @@ public partial class Main
         }
         if(lookCurrent!=null)
         {
-            if(StreamBusy) { lookSettle=0; return; }
+            if(StreamBusy) { lookSettle=0; lookStreamed=lookClock.Elapsed.TotalSeconds; return; }
             if(++lookSettle<40) return; // let fades, shadows, LOD swaps and the sky radiance (several frames) finish
             Snapshot($"{lookFamily}-{lookCurrent}");
-            GD.Print("LOOK ",lookFamily,"-",lookCurrent);
+            GD.Print("LOOK ",lookFamily,"-",lookCurrent,System.FormattableString.Invariant($"   streamed in {lookStreamed:0.0} s"));
             lookCurrent=null;
         }
         if(lookShots.Count==0) { GetTree().Quit(fail?1:0); return; }
@@ -40,8 +40,9 @@ public partial class Main
         // A shot whose setup throws would silently capture the previous camera; fail loudly instead.
         try { setup(); }
         catch(Exception e) { GD.PrintErr($"LOOK setup failed for {name}: {e}"); Check(false,$"shot {name} set up"); }
-        lookCurrent=name; lookSettle=0;
+        lookCurrent=name; lookSettle=0; lookStreamed=0; lookClock.Restart();
     }
+    readonly System.Diagnostics.Stopwatch lookClock=new(); double lookStreamed;
 
     void QueueLook(int seed)
     {
@@ -296,8 +297,8 @@ public partial class Main
 
     void StartWorld(int seed,string family)
     {
-        bool wake=family=="wake";
-        Reset(new Journey { Seed=seed, Hour=15 },atlas:true,fresh:true,divide:true,headwaters:true,wake:wake);
+        bool isles=family=="isles", wake=isles || family=="wake";
+        Reset(new Journey { Seed=seed, Hour=15 },atlas:true,fresh:true,divide:true,headwaters:true,wake:wake,isles:isles);
         last=$"{family}-{seed}-32.json";
     }
 }

@@ -61,7 +61,8 @@ public partial class Main
             if (Row(485) || Row(550)) g.generation = "wake";
             if (Row(485)) g.size = p.X < 287 ? Math.Max(8, g.size / 2) : Math.Min(4096, g.size * 2);
             if (Row(550)) g.seed = Random.Shared.Next(1, 999999);
-            if (Row(630)) g.Begin(g.Slot);
+            // Settle: the left half is a Wake world, the right half the Isles (v2's terrain, Isles.cs).
+            if (Row(630)) { if (p.X > 287) g.generation = "isles"; else if (g.generation == "isles") g.generation = "wake"; g.Begin(g.Slot); }
             if (Row(715)) { if (p.X < 210) GetTree().Quit(); else g.SelectSave(); }
         }
         public override void _Draw()
@@ -84,7 +85,7 @@ public partial class Main
                     Panel(95, 485, 384, 55); Text("−", 117, 522, 28, gold); Text("+", 438, 522, 26, gold);
                     Text($"{g.size:N0} × {g.size:N0} km", 287, 521, 22, paper, false, true);
                     Button("Seed    " + g.seed + "      ·      Reroll", 550);
-                    Button(g.Exists(g.Slot) ? g.generation == "valley" ? "Open original valley" : g.generation == "wild" ? "Open wilderness" : g.generation=="atlas"?"Open atlas world":g.generation=="divide"?"Open the Divide":g.generation=="headwaters"?"Open Headwaters":g.generation=="wake"?"Return to this world":"Open river highlands" : "Settle a new world", 630);
+                    Button(g.Exists(g.Slot) ? g.generation == "valley" ? "Open original valley" : g.generation == "wild" ? "Open wilderness" : g.generation=="atlas"?"Open atlas world":g.generation=="divide"?"Open the Divide":g.generation=="headwaters"?"Open Headwaters":g.generation=="wake"?"Return to this world":g.generation=="isles"?"Return to the Isles":"Open river highlands" : "Settle a new world      ·      Settle the Isles", 630);
                     Text("Quit", 97, 752, 21, paper); Text("Cycle saved worlds", 271, 752, 21, gold);
                 }
             }

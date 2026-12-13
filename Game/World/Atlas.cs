@@ -32,6 +32,7 @@ partial class Land
 
     public (double X,double Z,float Yaw) Viewpoint(int index)
     {
+        if(islesViews!=null) return islesViews[index & 3];
         if(divide) return RiverView(index);
         uint key=Hash(231,-139);
         double angle=key*(Tau/uint.MaxValue);
@@ -49,6 +50,7 @@ partial class Land
 
     public void FindLanding()
     {
+        if(Isles) return;   // surveyed with the island (SurveyIsles)
         double best=double.NegativeInfinity;
         // Score dry shoulders looking into open country, well inside even an 8 km map.
         for(int i=1;i<=640 || double.IsNegativeInfinity(best);i++)
