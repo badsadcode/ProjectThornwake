@@ -357,11 +357,13 @@ public partial class Main : Node3D
 		((StandardMaterial3D)ghost.MaterialOverride).AlbedoColor = valid ? new(.47f, 1, .77f, .54f) : new(1, .24f, .08f, .55f);
 		prompt = $"1   Fire     2   Lean-to      /      {names[plan]}   ·   {timber[plan]} wood   {stone[plan]} stone      /      Left click   Build     RMB   Cancel";
 	}
+	V testWalk;
 	void Move(float dt)
 	{
 		int Held(Key k) => Input.IsPhysicalKeyPressed(k) ? 1 : 0;
 		V dir = (Forward * (Held(Key.W) - Held(Key.S)) + Forward.Cross(V.Up) * (Held(Key.D) - Held(Key.A))).Normalized();
 		if (choosing) dir=V.Zero;
+		if (testWalk != V.Zero) dir = testWalk;   // tests walk without a keyboard
 		bool run = !workshop && Held(Key.Shift) > 0, swim = WaterAtFeet() > 1.05f;
 		float speed = swim ? 2.7f : run ? 7.4f : 3.85f;
 		if (data.Vitality < 20) speed *= .74f;
@@ -372,8 +374,9 @@ public partial class Main : Node3D
 		{
 			float edge = data.Size * 500 - 1;
 			double x = Clamp(data.X + (dir.X * speed + drift.X) * dt, -edge, edge), z = Clamp(data.Z + (dir.Z * speed + drift.Z) * dt, -edge, edge);
-			if (!Blocked(x, data.Z)) data.X = x;
-			if (!Blocked(data.X, z)) data.Z = z;
+			bool stuck = Blocked(data.X, data.Z);   // already inside something (built over you): free to walk out
+			if (stuck || !Blocked(x, data.Z)) data.X = x;
+			if (stuck || !Blocked(data.X, z)) data.Z = z;
 			if (dir != V.Zero) hero.Rotation = new(0, Mathf.LerpAngle(hero.Rotation.Y, Mathf.Atan2(dir.X, dir.Z), dt * 14), 0);
 		}
 		velocity -= dt * 14; lift = Max(0, lift + dt * velocity); if (lift == 0) velocity = 0;

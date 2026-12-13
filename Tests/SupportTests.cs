@@ -168,6 +168,18 @@ public partial class Main
             Check(data.Count("iron_ore")==ore+2,"mining an iron rock yields iron ore");
         }
 
+        // Built over yourself (or wedged under a low foundation): you can always walk out.
+        double ux=sx-9, uz=sz+6;
+        var over=new Timber(Part.Get("log_foundation"),ux,land.Height(ux,uz)+1.1f,uz,0);
+        data.Pieces.Add(over); StreamTimber();
+        data.X=ux; data.Z=uz; lift=velocity=0; Camera(0);
+        Check(Blocked(ux,uz),"standing under a low foundation counts as inside it");
+        testWalk=V.Right;
+        for(int f=0;f<90;f++) Move(1/30f);
+        testWalk=V.Zero;
+        Check(!Blocked(data.X,data.Z),"and you can walk out from under it");
+        data.Pieces.Remove(over); StreamTimber();
+
         // T steps the time of day on foot (it used to work only in flight).
         data.Hour=15;
         _Input(new InputEventKey { Pressed=true, Keycode=Key.T });
