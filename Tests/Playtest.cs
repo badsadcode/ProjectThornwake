@@ -16,6 +16,7 @@ public partial class Main
     {
         if (pending.Count + queue.Count > 0 && frame == 0) return;
         frame++;
+        if(frame==1 && OS.GetCmdlineUserArgs().Contains("v2probe")) { V2Probe(); GetTree().Quit(0); return; }
         if(frame==1 && OS.GetCmdlineUserArgs().Contains("bench"))
         {
             Mode("play"); frame=BenchStart; TestBench(); return;
