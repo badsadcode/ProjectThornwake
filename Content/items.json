@@ -2,7 +2,7 @@
   "_comment": [
     "Items a traveller can carry. id is what costs, recipes and gathering refer to; add an item here, then use its id anywhere.",
     "name and plural are the words used in messages; label is the short name in the pack display; always shows it even at zero.",
-    "gather: what each kind of thing in the world yields when gathered (tree, fallen_log, rock, iron_rock, berry_bush)."
+    "gather: what each kind of thing in the world yields when gathered (tree, fallen_log, rock, iron_rock, berry_bush); sources: the words for each in hints (\"Needs 2 more lime (made at a kiln)\"). An item's own \"from\" overrides the hint."
   ],
   "items": [
     {"id": "wood", "name": "Wood", "plural": "wood", "always": true},
@@ -10,7 +10,7 @@
     {"id": "branch", "name": "Branch", "plural": "branches", "label": "Branches"},
     {"id": "plant_fibre", "name": "Plant fibre", "plural": "plant fibre", "label": "Fibre"},
     {"id": "meal", "name": "Meal", "plural": "meals", "label": "Meals", "always": true},
-    {"id": "raw_meat", "name": "Raw meat", "plural": "raw meat", "label": "Raw", "always": true},
+    {"id": "raw_meat", "name": "Raw meat", "plural": "raw meat", "label": "Raw", "always": true, "from": "from hunting hares"},
     {"id": "rope", "name": "Rope", "plural": "rope"},
     {"id": "plank", "name": "Plank", "plural": "planks", "label": "Planks"},
     {"id": "shingle", "name": "Shingle", "plural": "shingles", "label": "Shingles"},
@@ -19,6 +19,7 @@
     {"id": "iron_ore", "name": "Iron ore", "plural": "iron ore", "label": "Ore"},
     {"id": "nail", "name": "Nail", "plural": "nails", "label": "Nails"}
   ],
+  "sources": {"tree": "felling trees", "fallen_log": "fallen logs", "rock": "rocks", "iron_rock": "rust-streaked rocks, most common in the mountains", "berry_bush": "berry bushes"},
   "gather": {
     "tree": {"wood": 5, "branch": 2},
     "fallen_log": {"wood": 2, "branch": 1},

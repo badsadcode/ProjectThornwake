@@ -24,8 +24,7 @@ public partial class Main
     {
         if (!CanCraft(r))
         {
-            Tell("Needs " + string.Join(" and ", r.Inputs.Where(i => data.Count(i.Key) < i.Value)
-                .Select(i => $"{i.Value - data.Count(i.Key)} more {ItemWord(i.Key, i.Value - data.Count(i.Key))}")));
+            Tell(Needs(r.Inputs));
             return;
         }
         foreach (var (item, n) in r.Inputs) data.Add(item, -n);

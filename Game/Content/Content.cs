@@ -35,7 +35,7 @@ public sealed record Recipe(string Id, string Name, string Station, IReadOnlyDic
 // It switches with the lights of home: on from dusk, at night and in storms.
 public sealed record PieceLight(Color Color, float Energy, float Range, V At);
 
-public sealed record Item(string Id, string Name, string Plural, string Label, bool Always);
+public sealed record Item(string Id, string Name, string Plural, string Label, bool Always, string From = null);
 
 // A material a piece can be built in (X cycles them in the workshop): its name, and palette colours
 // it overrides in the piece's recipe (slate turns the "tile" colour slate-grey).
@@ -111,6 +111,21 @@ public sealed class Part
     public static IReadOnlyList<Item> ItemOrder { get; private set; }
     // What gathering each kind of thing yields: source -> item -> count.
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Gather { get; private set; }
+    public static IReadOnlyDictionary<string, string> Sources { get; private set; }   // gather source id -> words ("rocks")
+
+    // Where an item comes from, in words, for "Needs 2 more lime (made at a kiln)": an item's own
+    // "from", else what yields it in the land, else the stations whose recipes make it.
+    public static string Origin(string item)
+    {
+        Ensure();
+        if (Items.TryGetValue(item, out var it) && it.From != null) return it.From;
+        var found = Gather.Where(g => g.Value.ContainsKey(item)).Select(g => Sources.TryGetValue(g.Key, out var w) ? w : g.Key).ToList();
+        if (found.Count > 0) return "from " + string.Join(" or ", found);
+        var made = Recipes.Where(r => r.Outputs.ContainsKey(item))
+            .Select(r => r.Station == "hand" ? "by hand (C)" : "at a " + All.First(p => p.Id == r.Station).Name.ToLowerInvariant())
+            .Distinct().ToList();
+        return made.Count > 0 ? "made " + string.Join(" or ", made) : null;
+    }
     public static IReadOnlyDictionary<string, BuildMaterial> MaterialsById { get; private set; }
     public static IReadOnlyList<Recipe> Recipes { get; private set; }
     public static IEnumerable<Recipe> RecipesAt(string station) { Ensure(); return Recipes.Where(r => r.Station == station); }
@@ -137,11 +152,13 @@ public sealed class Part
         ItemOrder = items.RootElement.GetProperty("items").EnumerateArray()
             .Select(e => new Item(e.GetProperty("id").GetString(), e.GetProperty("name").GetString(), e.GetProperty("plural").GetString(),
                 e.TryGetProperty("label", out var l) ? l.GetString() : e.GetProperty("name").GetString(),
-                e.TryGetProperty("always", out var a) && a.GetBoolean()))
+                e.TryGetProperty("always", out var a) && a.GetBoolean(),
+                e.TryGetProperty("from", out var f) ? f.GetString() : null))
             .ToArray();
         Items = ItemOrder.ToDictionary(i => i.Id);
         Gather = items.RootElement.GetProperty("gather").EnumerateObject().ToDictionary(g => g.Name,
             g => (IReadOnlyDictionary<string, int>)g.Value.EnumerateObject().ToDictionary(i => i.Name, i => i.Value.GetInt32()));
+        Sources = items.RootElement.GetProperty("sources").EnumerateObject().ToDictionary(s => s.Name, s => s.Value.GetString());
 
         using var recipes = JsonDocument.Parse(Read("recipes.json"));
         IReadOnlyDictionary<string, int> Counts(JsonElement e) => e.EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32());

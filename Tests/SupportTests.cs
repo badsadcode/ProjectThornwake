@@ -67,7 +67,7 @@ public partial class Main
         data.X=bx; data.Z=bz; Camera(0);
         selected=Part.Get("floor"); angle=yaw; target=Origin(fourth);
         data.Wood=1; data.Stone=0;
-        Check(PlacementError()=="Needs 1 more wood","workshop names the missing wood");
+        Check(PlacementError()=="Needs 1 more wood (from felling trees or fallen logs)","workshop names the missing wood and where it comes from");
         data.Wood=5;
         Check(PlacementError()=="","with enough wood the floor can be built");
         var paid=new Timber(Part.Get("roof"),bx,deck,bz,yaw,Paid:true,Material:"slate");
@@ -78,7 +78,7 @@ public partial class Main
         Check(data.Wood==wood+1 && data.Stone==stone+2,"a free piece refunds nothing");
         // Thatch costs branches and plant fibre, as in the original Thornwake.
         selected=Part.Get("roof"); material="thatch"; data.Items.Remove("branch"); data.Items.Remove("plant_fibre");
-        Check(Shortfall(selected,material)=="Needs 2 more branches and 5 more plant fibre","thatch names the branches and fibre it needs");
+        Check(Shortfall(selected,material)=="Needs 2 more branches (from felling trees or fallen logs) and 5 more plant fibre (from berry bushes)","thatch names the branches and fibre it needs");
         data.Add("branch",2); data.Add("plant_fibre",5);
         Check(Affordable(selected,material),"with branches and fibre the thatch can be built");
         Spend(selected,material);
@@ -101,7 +101,7 @@ public partial class Main
         CraftingKey(Key.Key1+CraftList.FindIndex(r=>r.Id=="planks"));
         Check(data.Count("wood")==0 && data.Count("plank")==3,"crafting planks spends wood and adds planks");
         Craft(CraftList.First(r=>r.Id=="planks"));
-        Check(notice=="Needs 2 more wood" && data.Count("plank")==3,"a recipe names what it is missing");
+        Check(notice.StartsWith("Needs 2 more wood (") && data.Count("plank")==3,"a recipe names what it is missing");
         CraftingKey(Key.Escape);
         Check(craftingAt==null,"Esc closes the workbench");
         data.SetCount("plant_fibre",3);

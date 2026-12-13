@@ -31,6 +31,8 @@ public partial class Main
         var needed=parts.SelectMany(p=>p.Cost.Keys.Concat(p.MaterialCosts.Values.SelectMany(c=>c.Keys))).Distinct().ToList();
         Check(needed.All(reachable.Contains),"everything a piece costs can be gathered or crafted"+string.Concat(needed.Where(i=>!reachable.Contains(i)).Select(i=>" (missing "+i+")")));
         Check(new[]{"plank","shingle","nail","lime","charcoal","rope"}.All(needed.Contains),"crafted goods are used in building costs");
+        Check(Part.ItemOrder.All(i=>Part.Origin(i.Id)!=null),"every item says where it comes from");
+        Check(Part.Origin("lime")=="made at a kiln" && Part.Origin("stone").StartsWith("from rocks") && Part.Origin("raw_meat")=="from hunting hares","lime is made at a kiln, stone comes from rocks, raw meat from hunting");
         // Thatch is the default roof, so a first roof needs no shingles; roofs saved before materials existed stay tile.
         var roofKind=Part.Get("roof");
         Check(roofKind.DefaultMaterial=="thatch" && !roofKind.CostFor(null).ContainsKey("shingle") && roofKind.CostFor("tile").ContainsKey("shingle"),"a new roof is thatch by default and needs no shingles");

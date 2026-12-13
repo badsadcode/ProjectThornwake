@@ -251,7 +251,7 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
             if (kind == 3 && i >= 235 && skin != 23)
             {
                 float y = float.IsNaN(elevation) ? Height(x, z) : elevation;
-                if (Hash(i * 71 + cell.X * 13, cell.Z * 29 + i) % 100 < (y > 90 ? 24 : y > 45 ? 9 : 2)) { skin = 25; scale = Math.Max(scale, .55f); }
+                if (Hash(i * 71 + cell.X * 13, cell.Z * 29 + i) % 100 < (y > 90 ? 24 : y > 45 ? 10 : 4)) { skin = 25; scale = Math.Max(scale, .55f); }
             }
             if(divide && i<320 && kind!=3)
             {

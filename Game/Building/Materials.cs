@@ -18,9 +18,12 @@ public partial class Main
     static string CostText(Part k, string material = null) =>
         string.Join(" · ", Cost(k, material).Select(c => $"{c.Value} {ItemWord(c.Key, c.Value)}"));
     bool Affordable(Part k, string material = null) => creative || Cost(k, material).All(c => data.Count(c.Key) >= c.Value);
-    string Shortfall(Part k, string material = null) =>
-        "Needs " + string.Join(" and ", Cost(k, material).Where(c => data.Count(c.Key) < c.Value)
-            .Select(c => $"{c.Value - data.Count(c.Key)} more {ItemWord(c.Key, c.Value - data.Count(c.Key))}"));
+    string Shortfall(Part k, string material = null) => Needs(Cost(k, material));
+    // "Needs 2 more lime (made at a kiln) and 1 more nail (made at a forge)": what is missing, and where it comes from.
+    string Needs(IReadOnlyDictionary<string, int> cost) =>
+        "Needs " + string.Join(" and ", cost.Where(c => data.Count(c.Key) < c.Value)
+            .Select(c => $"{c.Value - data.Count(c.Key)} more {ItemWord(c.Key, c.Value - data.Count(c.Key))}"
+                + (Part.Origin(c.Key) is { } from ? $" ({from})" : "")));
     void Spend(Part k, string material = null) { foreach (var (item, n) in Cost(k, material)) data.Add(item, -n); }
     void Refund(Timber p)
     {
