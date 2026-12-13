@@ -155,6 +155,20 @@ public partial class Main
         }
         lookShots.Enqueue(("pieces-camp",()=>Camp(14)));
         lookShots.Enqueue(("pieces-camp-dusk",()=>Camp(19.4f)));
+        // Wedge walls: a steep shed roof on two walls, closed at both ends by steep wedges (one turned round).
+        lookShots.Enqueue(("pieces-wedges",()=>
+        {
+            double bx=ox0-6, bz=oz0+9; float gy=land.Ground(bx,bz);
+            foreach(var p in new[]{
+                new Timber(Part.Get("floor"),bx,gy+.19f,bz,0),
+                new Timber(Part.Get("wall"),bx,gy+.19f,bz+1,0), new Timber(Part.Get("wall"),bx,gy+.19f,bz-1,0),
+                new Timber(Part.Get("steep_roof"),bx,gy+2.19f,bz,0),
+                new Timber(Part.Get("steep_wedge_wall"),bx-1,gy+2.19f,bz,Mathf.Pi/2), new Timber(Part.Get("steep_wedge_wall"),bx+1,gy+2.19f,bz,Mathf.Pi/2),
+                new Timber(Part.Get("wedge_wall"),bx+3,gy+.05f,bz,0)})
+                data.Pieces.Add(p);
+            StreamTimber();
+            Look(-3.5,15.5,2.4f,.2f,.25f); data.Hour=14;
+        }));
         // The iron-bearing rock nearest the landing, with a plain rock for comparison if one is close.
         lookShots.Enqueue(("pieces-iron",()=>
         {

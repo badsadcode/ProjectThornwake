@@ -79,6 +79,7 @@ public sealed class Part
         System.Math.Abs(x) <= HalfWidth + margin && System.Math.Abs(z) <= HalfDepth + margin &&
         (Footprint != Footprint.Triangle || x / HalfWidth - z / HalfDepth <= margin * 2 / HalfWidth);
     public bool GableOutline { get; init; }
+    public bool WedgeOutline { get; init; }   // a right triangle: full height at -X, none at +X (turn it to mirror)
     public Opening? Opening { get; init; }
     public IReadOnlyDictionary<string, int> Cost { get; init; }
     public string Builder { get; init; }    // a hand-made mesh in Joinery.cs, or null for a recipe
@@ -216,6 +217,7 @@ public sealed class Part
                 // Floors and beams sit just above the ground by default, everything else just into it.
                 Lift = F("lift", type == PieceType.Beam || surface == Surface.Floor ? .19f : -.04f),
                 GableOutline = e.TryGetProperty("outline", out var ol) && ol.GetString() == "gable",
+                WedgeOutline = ol.ValueKind == JsonValueKind.String && ol.GetString() == "wedge",
                 Opening = opening,
                 Cost = e.GetProperty("cost").EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32()),
                 Builder = ReadShape(shape).Builder,

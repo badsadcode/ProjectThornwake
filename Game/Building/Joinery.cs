@@ -222,6 +222,7 @@ public partial class Main
         if(k.Type==PieceType.Beam) return ([left,right,V.Zero],None(3));
         V top=V.Up*HeightOf(k);
         if(k.GableOutline) return ([V.Zero,left,right,top],None(4));
+        if(k.WedgeOutline) return ([V.Zero,left,right,top+left],None(4));
         if(Panel(k)) return ([V.Zero,left,right,top,top+left,top+right],None(6));
         // Decks: the edge midpoints first, then the corners.
         float rise=k.Rise, pi=Mathf.Pi;
@@ -246,6 +247,7 @@ public partial class Main
         {
             if(Abs(q.Z)>.106f+margin || q.Y< -margin || q.Y>HeightOf(kind)+margin) return false;
             if(kind.GableOutline && Abs(q.X)*HeightOf(kind)/kind.HalfWidth+q.Y>HeightOf(kind)+.09f+margin) return false;
+            if(kind.WedgeOutline && q.Y>HeightOf(kind)*(kind.HalfWidth-q.X)/kind.Width+.09f+margin) return false;
             if(kind.Opening is { } gap && Abs(q.X)<gap.HalfWidth-margin && q.Y<gap.Top-margin && q.Y>gap.Bottom+margin) return false;
             return true;
         }

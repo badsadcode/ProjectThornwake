@@ -21,6 +21,9 @@ public partial class Main
         Check(recipes.All(r=>r.Inputs.Keys.Concat(r.Outputs.Keys).All(Part.Items.ContainsKey)),"recipes name known items");
         Check(recipes.All(r=>r.Station=="hand" || Part.All.Any(p=>p.Id==r.Station && p.Type==PieceType.Fixture)),"recipes are made at real stations");
         Check(parts.Where(p=>p.Category=="Camp" && p.Rest==0).All(p=>Part.RecipesAt(p.Id).Any()),"every camp station has recipes");
+        // Wedge walls close the side of a single-pitch roof: solid at the tall end, open at the low end.
+        var wedge=Part.Get("steep_wedge_wall");
+        Check(wedge.WedgeOutline && Sockets(wedge).Points.Length==4 && Inside(wedge,new Vector3(-.8f,1.6f,0),0) && !Inside(wedge,new Vector3(.8f,1.6f,0),0),"a wedge wall is solid at its tall end and open at its low end");
         // No dead ends: everything a piece costs can be gathered (or hunted), or crafted from things that can.
         var reachable=Part.Gather.Values.SelectMany(g=>g.Keys).Append("raw_meat").ToHashSet();
         for(bool grew=true;grew;)
