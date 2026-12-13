@@ -23,6 +23,7 @@ public partial class Main
             lookFamily=args.Contains("wake")?"wake":"headwaters";
             ui.Visible=false;
             if(args.Contains("pieces")) { QueuePieces(); return; }
+            if(args.Contains("pier")) { QueuePier(); return; }
             foreach(int seed in new[]{911,1729}) if(args.Contains("night")) QueueNight(seed); else QueueLook(seed);
         }
         if(lookCurrent!=null)
@@ -69,6 +70,24 @@ public partial class Main
         lookShots.Enqueue(($"{seed}-dawn",()=>{ storm=0; data.Hour=6.7f; View(0,30,.12f); }));
         lookShots.Enqueue(($"{seed}-dusk",()=>{ data.Hour=17.7f; View(2,60,.22f); }));
     }
+
+    // `-- test look pier`: the joinery test's pier on the 1729 reach lake (an older, non-atlas world),
+    // in Tom's afternoon light, turning a full circle so one view faces the sun.
+    void QueuePier()
+    {
+        for(int i=0;i<4;i++)
+        {
+            int k=i;
+            lookShots.Enqueue(($"pier-{k*90}",()=>
+            {
+                if(k==0) { Begin("reach-1729-32.json"); pierYaw=data.Yaw; }
+                data.Hour=16.28f; storm=0; data.Yaw=pierYaw+k*Mathf.Pi/2; pitch=.12f; map=false;
+                hero.Rotation=new(0,Mathf.Pi-data.Yaw,0);
+            }));
+        }
+        lookShots.Enqueue(("pier-high",()=>{ if(!Flying) ToggleFlight(); data.Yaw=pierYaw; altitude=land.Top(data.X,data.Z)+140; pitch=.35f; }));
+    }
+    float pierYaw;
 
     // `-- test look wake pieces`: every workshop piece laid out on open ground, plus the catalogue.
     void QueuePieces()

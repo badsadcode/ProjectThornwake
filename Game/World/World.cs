@@ -116,12 +116,14 @@ public partial class Main
         env.FogDepthEnd = Flying ? 575 + altitude * .21f : 600;
         env.FogDepthCurve = 1.44f;
         env.FogDensity = aerial ? 1 : .0032f + .007f * storm + .002f * (1 - day);
-        if(land.Atlas)
+        // Every world family shares this atmosphere. (Older valley/reach/wild worlds used to fall back to
+        // dense exponential fog, white toward the sun, and full depth fog when flying above 65 m.)
         {
             // The strongest haze hangs near the ground, with clearer air above it.
             float low = 1-Mathf.SmoothStep(12,150,cam.Position.Y);
             float twilight = 1-Mathf.SmoothStep(.01f,.43f,alt);
-            float limit=quality?1910:1180;
+            // Older families only draw land about 640 m out, so their haze is full by that edge.
+            float limit=land.Atlas ? (quality?1910:1180) : Flying ? 760+altitude*.5f : 700;
             env.FogMode=Godot.Environment.FogModeEnum.Depth;
             // Distance fog builds late (curve above 1): nearby and middle distance stay crisp, far hills
             // fade, and it still reaches full at the edge of the streamed world. Storms bring it close.
@@ -149,7 +151,6 @@ public partial class Main
             env.VolumetricFogDensity=.006f*mist+.003f*twilight*day+.006f*storm;
             ApplyLookDebug(mist,twilight);   // F8 (LookDebug.cs)
         }
-        else env.FogHeightDensity=0;
         if (distantMaterial != null && land.Atlas)
         {
             distantMaterial.SetShaderParameter("sunlight",dir);
