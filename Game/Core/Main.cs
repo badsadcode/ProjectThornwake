@@ -218,7 +218,13 @@ public partial class Main : Node3D
 		if (key == Key.F6) { StopBuilding(); ToggleFlight(); return; }
 		if (Flying && key == Key.J) { SurveyRiver(); return; }
 		if (Flying && key == Key.K) { SurveyAlden(); return; }
-		if (Flying && key == Key.T) { data.Hour = data.Hour < 9 ? 12 : data.Hour < 16 ? 17.45f : data.Hour < 19 ? 22 : 7; return; }
+		// T steps the time of day (morning, noon, golden hour, night), on foot and in flight.
+		if (key == Key.T && !workshop && craftingAt == null)
+		{
+			data.Hour = data.Hour < 9 ? 12 : data.Hour < 16 ? 17.45f : data.Hour < 19 ? 22 : 7;
+			if (grounded != null) grounded.Hour = data.Hour;   // flying moves a copy; keep the real clock in step
+			Tell($"Time   {(int)data.Hour:00}:{(int)(data.Hour % 1 * 60):00}"); return;
+		}
 		if (loading || Flying && key != Key.M && key != Key.H && key != Key.F3 && key != Key.F8) return;
 		if (!Flying && key is Key.Pageup or Key.Pagedown) { ZoomBy(key==Key.Pageup?-1:1); return; }
 		if (!Flying && WorkshopKey(k)) return;

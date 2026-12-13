@@ -140,6 +140,12 @@ public partial class Main
         Check(rendered[lantern].GetChildren().OfType<OmniLight3D>().Any(l=>l.IsInGroup("homelight")),"a lantern carries a light that comes on at dusk");
         Check(!TimberBlocks(rug.X,rug.Z,rug.Y,false),"you can walk across a rug");
 
+        // T steps the time of day on foot (it used to work only in flight).
+        data.Hour=15;
+        _Input(new InputEventKey { Pressed=true, Keycode=Key.T });
+        Check(data.Hour==17.45f && notice.StartsWith("Time"),"T steps the time of day on foot");
+        data.Hour=15;
+
         // F8 look debug: shows the live values, then switches layers off one at a time.
         _Input(new InputEventKey { Pressed=true, Keycode=Key.F8 }); Light(0);
         Check(lookValues.StartsWith("VALUES") && lookValues.Contains("rain") && lookValues.Contains("haze"),"F8 shows the live atmosphere values");
