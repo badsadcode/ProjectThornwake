@@ -168,6 +168,18 @@ public partial class Main
             Check(data.Count("iron_ore")==ore+2,"mining an iron rock yields iron ore");
         }
 
+        // Feet meet the ground as drawn: the 2 m mesh, not the full-detail height that can rise above it.
+        double gx0=Mathf.Floor((float)(sx-20)/2)*2, gz0=Mathf.Floor((float)(sz-20)/2)*2;
+        bool corners=true, follows=true; float worst=0;
+        for(int k=0;k<200;k++)
+        {
+            double qx=gx0+(k%20)*1.37, qz=gz0+(k/20)*1.91;
+            if(k<20) corners&=Mathf.IsEqualApprox(land.Ground(gx0+k*2,gz0),land.Height(gx0+k*2,gz0));
+            if(!rendered.Keys.Any(p=>Math.Abs(p.X-qx)<4 && Math.Abs(p.Z-qz)<4)) follows&=Mathf.IsEqualApprox(FloorY(qx,qz),land.Ground(qx,qz));
+            worst=Mathf.Max(worst,land.Height(qx,qz)-land.Ground(qx,qz));
+        }
+        Check(corners && follows,$"feet follow the drawn ground (full detail rises up to {worst:0.00} m above it here)");
+
         // Built over yourself (or wedged under a low foundation): you can always walk out.
         double ux=sx-9, uz=sz+6;
         var over=new Timber(Part.Get("log_foundation"),ux,land.Height(ux,uz)+1.1f,uz,0);

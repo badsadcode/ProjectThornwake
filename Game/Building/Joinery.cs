@@ -269,7 +269,7 @@ public partial class Main
             _             => pitch*fromBack
         };
     }
-    float WaterAtFeet() => land.Level(data.X,data.Z) - WalkingSurface(data.X,data.Z,land.Height(data.X,data.Z));
+    float WaterAtFeet() => land.Level(data.X,data.Z) - WalkingSurface(data.X,data.Z,land.Ground(data.X,data.Z));
     float WalkingSurface(double x,double z,float ground)
     {
         if (rendered.Count==0) return ground;

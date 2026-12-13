@@ -24,6 +24,7 @@ public partial class Main
             ui.Visible=false;
             if(args.Contains("pieces")) { QueuePieces(); return; }
             if(args.Contains("pier")) { QueuePier(); return; }
+            if(args.FirstOrDefault(a=>a.EndsWith(".json")) is { } saved) { QueueSaved(saved); return; }
             foreach(int seed in new[]{911,1729}) if(args.Contains("night")) QueueNight(seed); else QueueLook(seed);
         }
         if(lookCurrent!=null)
@@ -88,6 +89,21 @@ public partial class Main
         lookShots.Enqueue(("pier-high",()=>{ if(!Flying) ToggleFlight(); data.Yaw=pierYaw; altitude=land.Top(data.X,data.Z)+140; pitch=.35f; }));
     }
     float pierYaw;
+
+    // `-- test look <save>.json`: open a save copied into user://verification/, print what is under the
+    // traveller's feet, and shoot the view as saved. For reproducing a player's screenshot.
+    void QueueSaved(string file)
+    {
+        lookShots.Enqueue(($"saved-{file.Replace(".json","")}",()=>
+        {
+            Begin(file);
+            double x=data.X, z=data.Z;
+            GD.Print(System.FormattableString.Invariant($"SAVED at {x:0.0},{z:0.0} {data.Hour:0.00}h  height {land.Height(x,z):0.00}  level {land.Level(x,z):0.00}  depth {land.Depth(x,z):0.00}  floor {FloorY(x,z):0.00}  footing {data.Footing:0.00}  hero {hero.Position.Y:0.00}  blocked {Blocked(x,z)}  rapids {land.Water(x,z,true).Rapids:0.00}  bank {land.Bank(x,z):0.00}"));
+            double gx=Math.Floor(x/2)*2, gz=Math.Floor(z/2)*2;
+            GD.Print(System.FormattableString.Invariant($"SAVED grid corners {land.Height(gx,gz):0.00} {land.Height(gx+2,gz):0.00} {land.Height(gx+2,gz+2):0.00} {land.Height(gx,gz+2):0.00}  at {(x-gx):0.00},{(z-gz):0.00}"));
+            for(int k=-3;k<=3;k++) GD.Print(System.FormattableString.Invariant($"SAVED  dx {k*2,3}  height {land.Height(x+k*2,z):0.00}  level {land.Level(x+k*2,z):0.00}"));
+        }));
+    }
 
     // `-- test look wake pieces`: every workshop piece laid out on open ground, plus the catalogue.
     void QueuePieces()

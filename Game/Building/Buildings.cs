@@ -203,6 +203,6 @@ public partial class Main
         foreach (var b in data.Camp) if (b.Tier > 0 && Math.Abs(x - b.X) < (b.Tier == 1 ? 1.65 : 2.6) && z - b.Z > -(b.Tier == 1 ? 1.8 : 2.48) && z - b.Z < (b.Tier == 1 ? 1.8 : b.Tier == 3 ? 4.1 : 2.48)) return land.Height(b.X, b.Z) + .1f;
         foreach (var s in Nearby(x, z, 14)) if (s.Kind == 10)
             foreach (var (a, b) in houses) if (Math.Abs(x - s.X - a) < 2.6 && Math.Abs(z - s.Z - b) < 2.48) return land.Height(s.X + a, s.Z + b) + .1f;
-        return WalkingSurface(x,z,land.Height(x,z));
+        return WalkingSurface(x,z,land.Ground(x,z));
     }
 }

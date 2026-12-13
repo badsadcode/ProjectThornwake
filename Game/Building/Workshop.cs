@@ -229,7 +229,7 @@ public partial class Main
             if(host==null || !direct)
             {
                 double x=ox+(double)hit.X,z=oz+(double)hit.Z;
-                target.Y=land.Top(x,z)+selected.Lift;
+                target.Y=Max(land.Level(x,z),land.Ground(x,z))+selected.Lift;
             }
             if(socket>=0) target-=Turn(selected.Joints[socket],angle);
         }

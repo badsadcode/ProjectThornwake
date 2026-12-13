@@ -85,4 +85,13 @@ partial class Land
     public float Level(double x, double z) => Highlands ? Water(x, z).Level : 0;
     public float Depth(double x, double z) => Level(x, z) - Height(x, z);
     public float Top(double x, double z) => Max(Level(x, z), Height(x, z));
+    // The ground as drawn up close: the 2 m terrain mesh, split along the same diagonal (Shape.Quad:
+    // a-b-c and a-c-d), so feet and placed pieces meet the visible surface. The full-detail Height can
+    // rise most of a metre above the mesh on sharp, bumpy ridges, which left travellers floating.
+    public float Ground(double x, double z)
+    {
+        double gx = Floor(x / 2) * 2, gz = Floor(z / 2) * 2, u = (x - gx) / 2, v = (z - gz) / 2;
+        float a = Height(gx, gz), b = Height(gx + 2, gz), c = Height(gx + 2, gz + 2), d = Height(gx, gz + 2);
+        return (float)(u >= v ? a + u * (b - a) + v * (c - b) : a + u * (c - d) + v * (d - a));
+    }
 }
