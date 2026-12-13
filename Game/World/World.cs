@@ -15,7 +15,7 @@ public partial class Main
     Queue<Cell> queue = new();
     HashSet<Cell> wanted = new();
     int ox, oz, cx = int.MinValue, cz;
-    Mesh[] assets = new Mesh[25];
+    Mesh[] assets = new Mesh[26];   // 25: iron-bearing rock
     StandardMaterial3D solid = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled, Roughness = 1 };
     ShaderMaterial water = new(), sky = new(), spray, terrain;
     MeshInstance3D lake;

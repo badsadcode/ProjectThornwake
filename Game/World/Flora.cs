@@ -45,6 +45,15 @@ partial class Shape
                 m.Blob(V.Up*(4.6f+i*.91f)+D(i)*(1.55f-i*.3f),new(2.1f,1.96f,2.1f),
                     Tint(k==21 ? C("d1802a"):leaf,.74f+i*.09f),5);
         }
+        else if (k == 25)
+        {
+            // Iron-bearing rock: a grey boulder with rust-red patches where the ore shows.
+            m.Blob(V.Zero, new(1, .72f, .89f), C("6e6a66"));
+            m.Blob(new(.62f, .2f, .42f), new(.46f, .34f, .42f), C("7c3b24"), 5);
+            m.Blob(new(-.6f, .26f, -.3f), new(.42f, .32f, .38f), C("8a4429"), 5);
+            m.Blob(new(.12f, .58f, .18f), new(.4f, .2f, .36f), C("6b3320"), 5);
+            m.Blob(new(-.2f, .14f, .74f), new(.3f, .24f, .22f), C("94502f"), 5);
+        }
         else if (k == 23)
         {
             for (int i = 0; i < 3; i++) m.Pole(V.Up * (i * .46f - .37f), V.Up * (i * .46f + .13f), 1 - i * .14f, .97f - i * .16f, i == 1 ? C("963f2a") : C("d67e46"), 6);

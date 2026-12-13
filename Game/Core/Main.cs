@@ -274,7 +274,7 @@ public partial class Main : Node3D
 		if (focus.Id == null) { if (RestHere() > 0) Rest(); return; }
 		data.Taken.Add(focus.Id);
 		// What each thing in the world yields comes from "gather" in Content/items.json.
-		string source = focus.Kind switch { 3 => "rock", 4 => "berry_bush", 8 => "fallen_log", _ => "tree" };
+		string source = focus.Kind switch { 3 when focus.Skin == 25 => "iron_rock", 3 => "rock", 4 => "berry_bush", 8 => "fallen_log", _ => "tree" };
 		var yield = Part.Gather.TryGetValue(source, out var y) ? y : new Dictionary<string, int>();
 		foreach (var (item, n) in yield) data.Add(item, n);
 		Tell(string.Join("   ", yield.Select(g => $"+{g.Value} {ItemWord(g.Key, g.Value)}")));
@@ -325,7 +325,7 @@ public partial class Main : Node3D
 			double d = Dist(s.X, s.Z) - .45 * Forward.Dot((Local(s) - hero.Position).Normalized());
 			if (d < best) { best = d; focus = s; }
 		}
-		prompt = focus.Id == null ? "" : focus.Kind switch { 3 => "E   Gather stone", 4 => "E   Pick berries", 8 => "E   Gather log", _ => "E   Fell tree" };
+		prompt = focus.Id == null ? "" : focus.Kind switch { 3 when focus.Skin == 25 => "E   Mine iron ore", 3 => "E   Gather stone", 4 => "E   Pick berries", 8 => "E   Gather log", _ => "E   Fell tree" };
 		if (close?.Tier > 0)
 		{
 			int n = close.Tier + 1;

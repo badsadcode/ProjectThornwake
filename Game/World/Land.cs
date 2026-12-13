@@ -246,6 +246,13 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
                 }
                 else if (kind == 3 && zone == Region.Redrock) { skin = 23; scale *= 1.28f; }
             }
+            // Iron-bearing rocks (skin 25): rust-streaked boulders that yield iron ore, common high in the
+            // mountains, rare in the lowlands, so ore is worth an expedition.
+            if (kind == 3 && i >= 235 && skin != 23)
+            {
+                float y = float.IsNaN(elevation) ? Height(x, z) : elevation;
+                if (Hash(i * 71 + cell.X * 13, cell.Z * 29 + i) % 100 < (y > 90 ? 24 : y > 45 ? 9 : 2)) { skin = 25; scale = Math.Max(scale, .55f); }
+            }
             if(divide && i<320 && kind!=3)
             {
                 double grade=Max(Abs(Height(x+2,z)-Height(x-2,z)),Abs(Height(x,z+2)-Height(x,z-2)));

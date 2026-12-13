@@ -2,7 +2,7 @@
   "_comment": [
     "Items a traveller can carry. id is what costs, recipes and gathering refer to; add an item here, then use its id anywhere.",
     "name and plural are the words used in messages; label is the short name in the pack display; always shows it even at zero.",
-    "gather: what each kind of thing in the world yields when gathered (tree, fallen_log, rock, berry_bush)."
+    "gather: what each kind of thing in the world yields when gathered (tree, fallen_log, rock, iron_rock, berry_bush)."
   ],
   "items": [
     {"id": "wood", "name": "Wood", "plural": "wood", "always": true},
@@ -23,6 +23,7 @@
     "tree": {"wood": 5, "branch": 2},
     "fallen_log": {"wood": 2, "branch": 1},
     "rock": {"stone": 2},
+    "iron_rock": {"stone": 1, "iron_ore": 2},
     "berry_bush": {"meal": 3, "plant_fibre": 2}
   }
 }

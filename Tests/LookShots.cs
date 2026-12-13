@@ -128,6 +128,15 @@ public partial class Main
         }
         lookShots.Enqueue(("pieces-camp",()=>Camp(14)));
         lookShots.Enqueue(("pieces-camp-dusk",()=>Camp(19.4f)));
+        // The iron-bearing rock nearest the landing, with a plain rock for comparison if one is close.
+        lookShots.Enqueue(("pieces-iron",()=>
+        {
+            var rocks=loaded.Values.SelectMany(v=>v.tile.Things).Where(s=>s.Kind==3 && s.Skin==25 && s.Id!="" && land.Depth(s.X,s.Z)<0)
+                .OrderBy(s=>Math.Abs(s.X-ox0)+Math.Abs(s.Z-oz0)).ToList();
+            if(rocks.Count==0) return;
+            var r=rocks[0]; data.Hour=14; storm=0; map=false;
+            data.X=r.X; data.Z=r.Z+3.2+r.Size; data.Yaw=0; altitude=land.Top(data.X,data.Z)+1.6f; pitch=.3f;
+        }));
         // Built with the real snapping code: two floors side by side, triangles off their front edges,
         // diagonal walls along the triangles' long edges, and walls, a window and a doorway.
         lookShots.Enqueue(("pieces-assembly",()=>

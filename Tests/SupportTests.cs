@@ -157,6 +157,17 @@ public partial class Main
         if(!data.Camp.Any(b=>b.Tier>0)) Check(Home() is { } h && h.X==shelter.X && h.Z==shelter.Z,"a lean-to is home when you collapse");
         data.Hour=15;
 
+        // Iron ore: rust-streaked rocks in the land yield it, so the forge's nails can be made.
+        var ironRocks=loaded.Values.SelectMany(v=>v.tile.Things).Where(s=>s.Kind==3 && s.Skin==25 && s.Id!="").ToList();
+        Check(ironRocks.Count>0,$"iron-bearing rocks are scattered through the land ({ironRocks.Count} of {loaded.Values.SelectMany(v=>v.tile.Things).Count(s=>s.Kind==3 && s.Id!="")} rocks nearby)");
+        if(ironRocks.Count>0)
+        {
+            var vein=ironRocks[0]; int ore=data.Count("iron_ore");
+            data.X=vein.X; data.Z=vein.Z+1.2; Camera(0); Interact();
+            focus=vein; action=0; Use();
+            Check(data.Count("iron_ore")==ore+2,"mining an iron rock yields iron ore");
+        }
+
         // T steps the time of day on foot (it used to work only in flight).
         data.Hour=15;
         _Input(new InputEventKey { Pressed=true, Keycode=Key.T });

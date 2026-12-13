@@ -21,6 +21,16 @@ public partial class Main
         Check(recipes.All(r=>r.Inputs.Keys.Concat(r.Outputs.Keys).All(Part.Items.ContainsKey)),"recipes name known items");
         Check(recipes.All(r=>r.Station=="hand" || Part.All.Any(p=>p.Id==r.Station && p.Type==PieceType.Fixture)),"recipes are made at real stations");
         Check(parts.Where(p=>p.Category=="Camp" && p.Rest==0).All(p=>Part.RecipesAt(p.Id).Any()),"every camp station has recipes");
+        // No dead ends: everything a piece costs can be gathered (or hunted), or crafted from things that can.
+        var reachable=Part.Gather.Values.SelectMany(g=>g.Keys).Append("raw_meat").ToHashSet();
+        for(bool grew=true;grew;)
+        {
+            grew=false;
+            foreach(var r in recipes) if(r.Inputs.Keys.All(reachable.Contains)) foreach(var o in r.Outputs.Keys) grew|=reachable.Add(o);
+        }
+        var needed=parts.SelectMany(p=>p.Cost.Keys.Concat(p.MaterialCosts.Values.SelectMany(c=>c.Keys))).Distinct().ToList();
+        Check(needed.All(reachable.Contains),"everything a piece costs can be gathered or crafted"+string.Concat(needed.Where(i=>!reachable.Contains(i)).Select(i=>" (missing "+i+")")));
+        Check(new[]{"plank","shingle","nail","lime","charcoal","rope"}.All(needed.Contains),"crafted goods are used in building costs");
         // The pack: saves from before it stored wood, stone, meals and raw meat as fields.
         var oldPack=JsonSerializer.Deserialize<Journey>("{\"Wood\":7,\"Stone\":3,\"Food\":1,\"Raw\":2}");
         Check(oldPack.Count("wood")==7 && oldPack.Count("stone")==3 && oldPack.Count("meal")==1 && oldPack.Count("raw_meat")==2,"old saves' wood, stone, meals and raw meat move into the pack");
