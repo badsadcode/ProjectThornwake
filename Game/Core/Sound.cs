@@ -2,7 +2,7 @@ using Godot;
 using System;
 public partial class Main
 {
-    AudioStreamPlayer brook, shower, birds, hearth, foot, work;
+    AudioStreamPlayer shower, birds, hearth, foot, work;
     AudioStreamPlayer Track(int kind, float seconds, bool loop = true)
     {
         const int rate = 22050;
@@ -43,15 +43,12 @@ public partial class Main
     void Sound()
     {
         // The constant wind loop (kind 0) was removed on 12 Dec 2026 at Tom's request: it read as noise.
-        brook = Track(1, 6); shower = Track(2, 7); birds = Track(3, 14); hearth = Track(4, 5); foot = Track(5, .35f, false); work = Track(6, .32f, false);
+        // The water loop (kind 1, a hiss near rivers, louder at rapids) was removed on 13 Dec 2026 for the same reason.
+        shower = Track(2, 7); birds = Track(3, 14); hearth = Track(4, 5); foot = Track(5, .35f, false); work = Track(6, .32f, false);
     }
     float step;
     void Listen(float dt)
     {
-        float bank = (float)Math.Max(0, land.Bank(data.X, data.Z));
-        float rush = land.Water(data.X, data.Z, true).Rapids;
-        brook.VolumeDb = -10 + 5 * rush - Math.Min(55, bank * .98f);
-        brook.PitchScale = .94f + .33f * rush;
         shower.VolumeDb = -68 + storm * 55;
         birds.VolumeDb = data.Hour > 5 && data.Hour < 18 ? -25 - 24 * storm : -70;
         hearth.VolumeDb = close?.Tier is 0 or >= 2 ? -11 : -64;
