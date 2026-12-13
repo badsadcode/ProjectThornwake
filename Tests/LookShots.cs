@@ -176,6 +176,7 @@ public partial class Main
             data.SetCount("wood",4); data.SetCount("plant_fibre",1);
             craftingAt="workbench";
         }));
+        lookShots.Enqueue(("pieces-lookdebug",()=>{ craftingAt=null; lookDebug=1; }));   // the F8 overlay
     }
 
     void QueueNight(int seed)

@@ -219,11 +219,12 @@ public partial class Main : Node3D
 		if (Flying && key == Key.J) { SurveyRiver(); return; }
 		if (Flying && key == Key.K) { SurveyAlden(); return; }
 		if (Flying && key == Key.T) { data.Hour = data.Hour < 9 ? 12 : data.Hour < 16 ? 17.45f : data.Hour < 19 ? 22 : 7; return; }
-		if (loading || Flying && key != Key.M && key != Key.H && key != Key.F3) return;
+		if (loading || Flying && key != Key.M && key != Key.H && key != Key.F3 && key != Key.F8) return;
 		if (!Flying && key is Key.Pageup or Key.Pagedown) { ZoomBy(key==Key.Pageup?-1:1); return; }
 		if (!Flying && WorkshopKey(k)) return;
 		switch (key)
 		{
+			case Key.F8: CycleLookDebug(); break;
 			case Key.F3: quality = !quality; env.SsaoEnabled = env.SsilEnabled = quality; sun.DirectionalShadowMaxDistance = quality ? 108 : 56; GetViewport().Msaa3D = quality ? Viewport.Msaa.Msaa2X : Viewport.Msaa.Disabled; Tell(quality ? "High detail" : "Performance mode"); break;
 			case Key.M: map = !map; break;
 			case Key.F5: Save(); if (saveTimer == 0) Tell("World saved"); break;

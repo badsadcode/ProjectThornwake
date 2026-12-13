@@ -147,6 +147,7 @@ public partial class Main
             env.FogAerialPerspective=.7f*day;
             env.VolumetricFogEnabled=quality;
             env.VolumetricFogDensity=.006f*mist+.003f*twilight*day+.006f*storm;
+            ApplyLookDebug(mist,twilight);   // F8 (LookDebug.cs)
         }
         else env.FogHeightDensity=0;
         if (distantMaterial != null && land.Atlas)

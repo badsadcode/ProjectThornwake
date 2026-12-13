@@ -136,6 +136,11 @@ public partial class Main
                 if (g.map) Map();
             }
             if (g.flash > 0) { Panel(470, 135, 660, 54); Text(g.notice, 800, 171, 23, gold, false, true); }
+            if (g.lookValues != "")
+            {
+                float lw = sans.GetStringSize(g.lookValues, HorizontalAlignment.Left, -1, 16).X + 40;
+                Panel(800 - lw / 2, 772, lw, 34, .85f); Text(g.lookValues, 800, 795, 16, gold, false, true);
+            }
             if (g.loading) { Panel(0, 0, 1600, 900, 1); Emblem(800, 428); Text("Growing the valley", 800, 501, 35, paper, true, true); }
         }
 

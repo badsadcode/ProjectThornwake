@@ -140,6 +140,15 @@ public partial class Main
         Check(rendered[lantern].GetChildren().OfType<OmniLight3D>().Any(l=>l.IsInGroup("homelight")),"a lantern carries a light that comes on at dusk");
         Check(!TimberBlocks(rug.X,rug.Z,rug.Y,false),"you can walk across a rug");
 
+        // F8 look debug: shows the live values, then switches layers off one at a time.
+        _Input(new InputEventKey { Pressed=true, Keycode=Key.F8 }); Light(0);
+        Check(lookValues.StartsWith("VALUES") && lookValues.Contains("rain") && lookValues.Contains("haze"),"F8 shows the live atmosphere values");
+        _Input(new InputEventKey { Pressed=true, Keycode=Key.F8 }); Light(0);
+        Check(lookValues.StartsWith("NO FOG") && env.FogDensity==0,"pressing again switches the fog off");
+        while(lookDebug!=0) _Input(new InputEventKey { Pressed=true, Keycode=Key.F8 });
+        Light(0);
+        Check(lookValues=="" && env.FogDensity>0 && env.GlowEnabled,"cycling round returns to normal");
+
         // A floating piece from an older save stays, and does not count as support.
         data.Pieces.Add(floating);
         Check(!Standing.Contains(floating) && LeftHanging(post)==1,"older floating pieces stay but carry nothing");
