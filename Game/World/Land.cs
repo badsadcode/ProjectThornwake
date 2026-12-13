@@ -89,10 +89,11 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
                         V wa = SurfacePoint(a), wb = SurfacePoint(b), wc = SurfacePoint(c), wd = SurfacePoint(d);
                         if (wa.Y >= a.Y || wb.Y >= b.Y || wc.Y >= c.Y || wd.Y >= d.Y)
                         {
-                            if (cell.Lod == 0 && flow.Rapids > .7f && flow.Bank < -.4)
+                            // A hint of spray where fast water breaks: one faint puff on about a third of the
+                            // whitewater squares. (Two dense puffs per square made a white curtain over rivers.)
+                            if (cell.Lod == 0 && flow.Rapids > .8f && flow.Bank < -.4 && Hash(x0 + x, z0 + z + 71) % 3 == 0)
                             {
-                                // A small cloud of spray where fast water breaks over the rock shelf.
-                                for (int puff = 0; puff < 2; puff++)
+                                for (int puff = 0; puff < 1; puff++)
                                 {
                                     float jitter = (Hash(x + x0 + 137 * puff, z + z0) % 1024) / 1024f;
                                     V source = new(x + .98f, flow.Level + .32f, z + 1);

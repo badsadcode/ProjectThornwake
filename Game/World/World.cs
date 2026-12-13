@@ -105,6 +105,7 @@ public partial class Main
         env.TonemapExposure = 1.1f + .55f * night;
         env.AdjustmentSaturation = 1.26f - .38f * night; // colour fades in moonlight
         Lamps(1 - Mathf.SmoothStep(-.04f, .2f, alt), storm);
+
         env.AmbientLightEnergy = .16f + .48f * day;
         env.FogLightColor = C("445579").Lerp(C("ffc694").Lerp(C("a7c7de"), Mathf.SmoothStep(.07f, .43f, alt)).Lerp(C("9caebb"), storm), day);
         env.FogLightEnergy = .22f + .61f * day;
@@ -124,14 +125,16 @@ public partial class Main
             env.FogMode=Godot.Environment.FogModeEnum.Depth;
             // Distance fog builds late (curve above 1): nearby and middle distance stay crisp, far hills
             // fade, and it still reaches full at the edge of the streamed world. Storms bring it close.
-            env.FogDepthBegin=Flying ? Max(60,altitude*.35f) : 60;
+            // Aerial perspective: distance fades toward the sky's own horizon colour (the radiance map,
+            // which keeps the sun's disc and glare out), so far land turns lighter and bluer, not darker.
+            env.FogDepthBegin=Flying ? Max(30,altitude*.35f) : 30;
             env.FogDepthEnd=Mathf.Lerp(limit,495,storm);
-            env.FogDepthCurve=Mathf.Lerp(1.8f+.2f*(1-low),1f,storm);
+            env.FogDepthCurve=Mathf.Lerp(1.1f+.15f*(1-low),1f,storm);
             env.FogDensity=1;
             env.FogHeight=8;
             env.FogHeightDensity=.0008f+.004f*twilight+.005f*storm;   // a trace by day; mist is a dawn event
             env.FogLightColor=C("354462").Lerp(C("a7cbe3").Lerp(C("ffaf77"),twilight).Lerp(C("8fa4b2"),storm),day);
-            env.FogLightEnergy=.12f+.48f*day;   // dimmer, so far land fades toward the sky instead of milk-white
+            env.FogLightEnergy=.12f+.7f*day;
             env.FogSunScatter=.07f;
             env.FogSkyAffect=.15f;
             // Valley mist: height fog sits on the local valley floor, thickest after dawn
@@ -141,7 +144,7 @@ public partial class Main
             valleyFloor=Mathf.Abs(floorTarget-valleyFloor)>40 ? floorTarget : Mathf.Lerp(valleyFloor,floorTarget,.08f);
             env.FogHeight=valleyFloor+4+14*mist;
             env.FogHeightDensity+=.016f*mist;
-            env.FogAerialPerspective=.2f*day;
+            env.FogAerialPerspective=.7f*day;
             env.VolumetricFogEnabled=quality;
             env.VolumetricFogDensity=.006f*mist+.003f*twilight*day+.006f*storm;
         }
