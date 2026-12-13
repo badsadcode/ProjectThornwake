@@ -12,6 +12,7 @@ class Tile
     public Shape Ground = new(), Surface = new(), Spray = new();
     public List<Spot> Things = new();
     public float[] Elevations;
+    public List<Transform3D> TuftAt = new(); public List<Color> TuftColor = new();   // grass (Tufts.cs), LOD 0 only
 }
 partial class Land(int seed, bool classic = false, bool highlands = true, bool atlas = false, bool divide = false, bool headwaters = false, bool wake = false)
 {
@@ -63,7 +64,11 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
     {
         Tile t = new(); int step = cell.Lod == 0 ? 2 : cell.Lod == 1 ? 4 : 8;
         int x0 = cell.X * Span, z0 = cell.Z * Span;
-        V Pt(int x, int z) => new(x, Height(x0 + x, z0 + z), z);
+        // LOD 0 keeps its vertex heights, colours and shore per square for the grass (Tufts.cs).
+        bool near = cell.Lod == 0;
+        float[] grid = near ? new float[(Span / 2 + 1) * (Span / 2 + 1)] : null, shores = near ? new float[Span / 2 * (Span / 2)] : null;
+        Color[] shades = near ? new Color[Span / 2 * (Span / 2)] : null;
+        V Pt(int x, int z) { V v = new(x, Height(x0 + x, z0 + z), z); if (near) grid[z / 2 * (Span / 2 + 1) + x / 2] = v.Y; return v; }
         var green = C("7d903e"); var moss = C("516e39"); var sand = C("b59b70"); var rock = C("747477");
         // Wake: one ground colour per corner instead of per square (see WakeGround).
         int corners = Span / step + 1;
@@ -128,8 +133,10 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
                         }
                     }
                 }
+                if (near) shores[z / 2 * (Span / 2) + x / 2] = Highlands ? shore : y;
                 if (wake)
                 {
+                    if (near) shades[z / 2 * (Span / 2) + x / 2] = (Corner(a) + Corner(b) + Corner(c) + Corner(d)) / 4;
                     t.Ground.Quad(a, b, c, d, Corner(a), Corner(b), Corner(c), Corner(d));
                     void Side(V p, V q) => t.Ground.Quad(p, q, q + V.Down * 6, p + V.Down * 6, Corner(p), Corner(q), Corner(q), Corner(p));
                     if (z == 0) Side(a, b); if (z + step == Span) Side(c, d); if (x == 0) Side(d, a); if (x + step == Span) Side(b, c);
@@ -154,12 +161,14 @@ partial class Land(int seed, bool classic = false, bool highlands = true, bool a
                     else if (zone != Region.Fen && zone != Region.Frostfell) col = col.Lerp(sand, (float)S((1.55 - shore) * .95));
                 }
                 if (y > 90 && !wake) col = col.Lerp(C("dfdfd1"), (float)S((y - 99 - (atlas?RidgeLine(x0+x,z0+z):0)) / 18));
+                if (near) shades[z / 2 * (Span / 2) + x / 2] = col;
                 t.Ground.Quad(a, b, c, d, Tint(col, .95f + Hash(x + x0, z + z0) % 10 * .01f));
                 void Skirt(V p, V q) => t.Ground.Quad(p, q, q + V.Down * 6, p + V.Down * 6, col);
                 if (z == 0) Skirt(a, b); if (z + step == Span) Skirt(c, d); if (x == 0) Skirt(d, a); if (x + step == Span) Skirt(b, c);
                 a = b; d = c;
             }
         }
+        if (near) Tufts(t, x0, z0, grid, shades, shores);
         if (cell.Lod == 2 && !atlas) return t;
         Random r = new((int)Hash(cell.X, cell.Z)); double R() => r.NextDouble();
         int vi = (int)Round((x0 + 32) / 896d), vj = (int)Round((z0 + (classic ? 98 : 32)) / 487d);

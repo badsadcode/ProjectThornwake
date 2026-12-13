@@ -3,6 +3,23 @@ using static System.MathF;
 using V = Godot.Vector3;
 partial class Shape
 {
+    // A grass tuft as in v2: five curved blades, 25-45 cm, white so the instance colour (the ground) shows.
+    public static Shape Tuft()
+    {
+        Shape m = new();
+        for (int i = 0; i < 5; i++)
+        {
+            float angle = i * 2.39996f, height = .25f + i * .05f;
+            V across = new(Cos(angle), 0, Sin(angle)), bend = new V(-Sin(angle), 0, Cos(angle)) * (.035f + i * .007f);
+            V center = new(Sin(i * 3.1f) * .115f, 0, Cos(i * 2.7f) * .11f);
+            V left = center - across * .035f, right = center + across * .035f;
+            V upperLeft = center + bend * .5f + V.Up * height * .58f - across * .019f, upperRight = upperLeft + across * .038f;
+            V tip = center + bend + V.Up * height;
+            m.Tri(left, right, upperRight, Colors.White); m.Tri(left, upperRight, upperLeft, Colors.White); m.Tri(upperLeft, upperRight, tip, Colors.White);
+        }
+        return m;
+    }
+
     public static Shape RegionalPlant(int k)
     {
         Shape m = new();

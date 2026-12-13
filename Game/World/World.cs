@@ -16,6 +16,7 @@ public partial class Main
     HashSet<Cell> wanted = new();
     int ox, oz, cx = int.MinValue, cz;
     Mesh[] assets = new Mesh[26];   // 25: iron-bearing rock
+    Mesh tuft;                      // grass (Tufts.cs)
     StandardMaterial3D solid = new() { VertexColorUseAsAlbedo = true, VertexColorIsSrgb = true, CullMode = BaseMaterial3D.CullModeEnum.Disabled, Roughness = 1 };
     ShaderMaterial water = new(), sky = new(), spray, terrain;
     MeshInstance3D lake;
@@ -34,6 +35,7 @@ public partial class Main
     {
         var foliage = ShaderOf("Leaves");
         var grass = ShaderOf("Grass");
+        tuft = Shape.Tuft().Bake(ShaderOf("Tufts"));
         for (int i = 0; i < assets.Length; i++) assets[i] = (i < 11 ? Plant(i) : RegionalPlant(i)).Bake(i is 5 or 6 or 16 or 17 or 18 or 22 or 24 ? grass : i < 3 || i is >= 11 and <= 15 ? foliage : solid);
         Add(this, structures); Add(this, cam); Add(this, sun); Add(this, moon);
         sky = ShaderOf("Sky"); water = ShaderOf("Water");
@@ -275,6 +277,7 @@ public partial class Main
             if (k is >= 5 and <= 9 or >= 16 and <= 22 || key.Lod > 0) batch.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
             if (k is 5 or 6 or 16 or 17 or 18 or 22 or 24) batch.VisibilityRangeEnd = 75;
         }
+        Tufts(node, tile, x, z);
     }
     IEnumerable<Spot> Nearby(double x, double z, float reach)
     {

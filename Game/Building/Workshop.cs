@@ -96,11 +96,13 @@ public partial class Main
             if(hanging>0) { Tell(hanging==1?"Remove the piece resting on this first":$"Remove the {hanging} pieces resting on this first"); return; }
             data.Pieces.Remove(aimed);
             Refund(aimed);
+            if(aimed.Kind.Deck) RegrowTufts(aimed.X,aimed.Z);
         }
         else if(e.ButtonIndex==MouseButton.Left)
         {
             if(!valid) { Tell(reason); return; }
             data.Pieces.Add(new(selected,ox+(double)target.X,target.Y,oz+(double)target.Z,angle,!creative,selected.Resolve(material)));
+            if(selected.Deck) RegrowTufts(ox+(double)target.X,oz+(double)target.Z);
             if(!creative) Spend(selected,material);
         }
         else return;

@@ -104,7 +104,14 @@ public partial class Main
             for(int k=-3;k<=3;k++) GD.Print(System.FormattableString.Invariant($"SAVED  dx {k*2,3}  height {land.Height(x+k*2,z):0.00}  level {land.Level(x+k*2,z):0.00}"));
         }));
         // The same view with fog off, then with the distance haze off (F8's layers), to tell atmosphere from colour.
-        lookShots.Enqueue(($"saved-{file.Replace(".json","")}-nofog",()=>lookDebug=2));
+        lookShots.Enqueue(($"saved-{file.Replace(".json","")}-nofog",()=>
+        {
+            lookDebug=2; double x=data.X, z=data.Z;
+            var near=loaded.Values.Where(v=>v.key.Lod==0).ToList();
+            GD.Print($"SAVED near tiles {near.Count}  tufts per tile {(near.Count>0?near.Average(v=>v.tile.TuftAt.Count):0):0}  most {(near.Count>0?near.Max(v=>v.tile.TuftAt.Count):0)}");
+            if(loaded.TryGetValue(((int)Math.Floor(x/64),(int)Math.Floor(z/64)),out var here))
+                GD.Print($"SAVED tile lod {here.key.Lod} tufts {here.tile.TuftAt.Count} drawn {(here.node.FindChild("Tufts",false,false) is MultiMeshInstance3D t ? t.Multimesh.InstanceCount : -1)}");
+        }));
         lookShots.Enqueue(($"saved-{file.Replace(".json","")}-nohaze",()=>lookDebug=5));
         lookShots.Enqueue(($"saved-{file.Replace(".json","")}-again",()=>lookDebug=0));
     }

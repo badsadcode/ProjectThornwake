@@ -292,3 +292,6 @@ These are practical ways to judge the vision, rather than a promised release sch
 
 When a decision changes, update the relevant section. Keep experiments, future ambitions and what a player can do today distinguishable.
 
+
+
+**Grass like v2 (13 December 2026).** Tom asked for v2's grass distribution and density. Near (LOD 0) tiles now carry short tufts, v2's five-blade shape, at up to ~1.3 per m² on open ground, a third of that under forest, none in water, on beaches, snow or pale sand, sparse on red rock and dry ground, and thinning on slopes from ~35° to ~45° (measured over 8 m, so v3's fine 2 m bumps do not count; v3's hills are steeper than v2's, so v2's 26-35° cutoff left them bare). Built off the main thread from the tile's own mesh grid (heights follow the drawn triangles), coloured halfway between the ground and v2's green, dark at the root; drawn within ~75 m, so the benchmark barely moved (walk 2.60 to 2.65 ms). Floors, foundations and stairs hide the grass under them; building or dismantling one re-mounts its tile.

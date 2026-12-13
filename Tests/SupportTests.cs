@@ -180,6 +180,24 @@ public partial class Main
         }
         Check(corners && follows,$"feet follow the drawn ground (full detail rises up to {worst:0.00} m above it here)");
 
+        // Grass (v2-style tufts): plenty on open ground near you, none under a floor once it is built.
+        var nearTiles=loaded.Values.Where(v=>v.key.Lod==0).ToList();
+        Check(nearTiles.Sum(v=>v.tile.TuftAt.Count)>nearTiles.Count*500,$"grass grows on the near ground ({nearTiles.Sum(v=>v.tile.TuftAt.Count)/Math.Max(1,nearTiles.Count)} tufts a tile)");
+        var lawn=nearTiles.OrderByDescending(v=>v.tile.TuftAt.Count).First();
+        var tuftAt=lawn.tile.TuftAt[lawn.tile.TuftAt.Count/2].Origin;
+        double lx=lawn.key.X*64+tuftAt.X, lz=lawn.key.Z*64+tuftAt.Z;
+        var lawnFloor=new Timber(Part.Get("floor"),lx,land.Ground(lx,lz)+.19f,lz,0);
+        data.Pieces.Add(lawnFloor); RegrowTufts(lx,lz);
+        var drawnTufts=(MultiMeshInstance3D)loaded[(lawn.key.X,lawn.key.Z)].node.FindChild("Tufts",false,false);
+        bool under=false;
+        for(int i=0;i<drawnTufts.Multimesh.InstanceCount;i++)
+        {
+            var o=drawnTufts.Multimesh.GetInstanceTransform(i).Origin;
+            if(Math.Abs(lawn.key.X*64+o.X-lx)<.9 && Math.Abs(lawn.key.Z*64+o.Z-lz)<.9) under=true;
+        }
+        Check(!under && drawnTufts.Multimesh.InstanceCount<lawn.tile.TuftAt.Count,"no grass pokes through a floor built on it");
+        data.Pieces.Remove(lawnFloor); RegrowTufts(lx,lz); StreamTimber();
+
         // Built over yourself (or wedged under a low foundation): you can always walk out.
         double ux=sx-9, uz=sz+6;
         var over=new Timber(Part.Get("log_foundation"),ux,land.Height(ux,uz)+1.1f,uz,0);
